@@ -29,27 +29,29 @@ enum class Unit(val label: String, val code: String) {
     fun nameFor(quantity: BigDecimal, language: Language): String {
         val one = quantity.abs().compareTo(BigDecimal.ONE) == 0
         return when (language) {
-            Language.GERMAN -> {
-                when (this) {
-                    DAY -> if (one) "Tag" else label
-                    WEEK -> if (one) "Woche" else label
-                    MONTH -> if (one) "Monat" else label
-                    HOUR, PIECE, FLAT_RATE, KILOMETRE -> label
-                }
-            }
-            Language.BRITISH_ENGLISH, Language.AMERICAN_ENGLISH -> {
-                when (this) {
-                    HOUR -> if (one) "hr" else "hrs"
-                    DAY -> if (one) "day" else "days"
-                    WEEK -> if (one) "week" else "weeks"
-                    MONTH -> if (one) "month" else "months"
-                    PIECE -> if (one) "pc" else "pcs"
-                    FLAT_RATE -> "flat rate"
-                    KILOMETRE -> "km"
-                }
-            }
+            Language.GERMAN -> germanName(one)
+            Language.BRITISH_ENGLISH, Language.AMERICAN_ENGLISH -> englishName(one)
         }
     }
+
+    private fun germanName(one: Boolean): String =
+        when (this) {
+            DAY -> if (one) "Tag" else label
+            WEEK -> if (one) "Woche" else label
+            MONTH -> if (one) "Monat" else label
+            HOUR, PIECE, FLAT_RATE, KILOMETRE -> label
+        }
+
+    private fun englishName(one: Boolean): String =
+        when (this) {
+            HOUR -> if (one) "hr" else "hrs"
+            DAY -> if (one) "day" else "days"
+            WEEK -> if (one) "week" else "weeks"
+            MONTH -> if (one) "month" else "months"
+            PIECE -> if (one) "pc" else "pcs"
+            FLAT_RATE -> "flat rate"
+            KILOMETRE -> "km"
+        }
 
     override fun toString(): String = label
 }
