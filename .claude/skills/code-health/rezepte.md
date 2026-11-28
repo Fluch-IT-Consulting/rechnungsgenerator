@@ -20,7 +20,9 @@ Neue Einträge kommen mit dem Pull Request des Umbaus, der sie gefunden hat
 - **Befund:** Complex Method, Large Method, Bumpy Road
 - **Bedingungen:** Eine Funktion tut mehrere Dinge nacheinander, und die
   Abschnitte stehen schon da – als Kommentar, als Leerzeile, als Vorschrift
-  über einer Gruppe von Prüfungen. Kein ADR legt den Rumpf fest.
+  über einer Gruppe von Prüfungen – oder als Zweige eines `when`, die je
+  für sich entscheiden. Kein ADR legt den Rumpf fest; verlangt eines nur das
+  äußere `when`, ziehen die Rümpfe seiner Zweige trotzdem um.
 - **Grenzen:** Lesen mehrere Abschnitte dieselben Werte von weiter oben, gilt
   zusätzlich „Geteilte Werte als kleine Klasse“. Was nach dem Herausziehen
   bleibt, etwa eine Schleife mit Auswertung, kann die Komplexität auf genau 9
@@ -60,6 +62,10 @@ Neue Einträge kommen mit dem Pull Request des Umbaus, der sie gefunden hat
     `config.logo?.takeIf { … }?.let { … }.orEmpty()`, ließ `cc = 18` stehen
     und blieb in `run`. „Geprüft vor dem Satz“ stand am Überschreibschutz und
     steht jetzt über `protectedTarget()`.
+  - #592, `core/values/Unit.kt`: `nameFor` behält das `when` über `Language`
+    ohne `else` (ADR-0025) und ruft je Zweig `germanName` oder
+    `englishName`; die inneren `when` zogen unverändert um. 9.51 → 10.0,
+    Complex Method (`cc = 12`) und Bumpy Road (`bumps = 2`) sind weg.
 
 ### Geteilte Werte als kleine Klasse
 
@@ -116,7 +122,8 @@ Neue Einträge kommen mit dem Pull Request des Umbaus, der sie gefunden hat
   Kotlin-Parser von CodeScene sieht darin keinen Funktionsrumpf; Komplexität
   je Funktion misst er dort nicht, und der Wert der Datei stimmt nicht.
 - **Grenzen:** Nicht jedes Lambda: `fun check(…) = buildList { … }` misst er
-  als Funktion. Belegt ist die Falle nur für `= with(…)`.
+  als Funktion, ebenso einen Ausdrucksrumpf ohne Lambda wie
+  `= when (this) { … }`. Belegt ist die Falle nur für `= with(…)`.
 - **Mechanismus:** Blockrumpf, `fun f(facts: Facts) { with(facts) { … } }`.
   Taucht nach einem Umbau Global Conditionals auf, zuerst nach `= with(` und
   ähnlichen Ausdrucksrümpfen suchen.
@@ -125,6 +132,8 @@ Neue Einträge kommen mit dem Pull Request des Umbaus, der sie gefunden hat
   `TaxCategoryRules.kt`, `check` als `= buildList { … }` mit `cc = 16`
   gemessen; danach nannte der Befund die herausgezogene
   `exemptionReason`, ebenfalls ein `= buildList { … }`.
+  #592, `Unit.kt`: `germanName` und `englishName` als `= when (this)`,
+  10.0 ohne Befund.
 
 ### Komplexität 9 ist noch ein Befund
 
