@@ -16,6 +16,9 @@ internal object ServicePeriodRules {
                         item.servicePeriod?.let { Triple(Subject.Item(index, item.name), "Der Zeitraum", it) }
                     }
 
+            // Der Zeitraum eines Stornos stammt aus der Ursprungsrechnung und kann eine Prognose sein (#151).
+            val serviceRendered = invoice.type.chargesForService && !invoice.type.servicePeriodIsForecast
+
             zeitraeume.forEach { (subject, label, zeitraum) ->
                 if (zeitraum.start.isAfter(zeitraum.end)) {
                     add(
@@ -26,11 +29,7 @@ internal object ServicePeriodRules {
                         ),
                     )
                 }
-                // Der Zeitraum eines Stornos stammt aus der Ursprungsrechnung und kann eine Prognose sein (#151).
-                if (invoice.type.chargesForService &&
-                    !invoice.type.servicePeriodIsForecast &&
-                    zeitraum.end.isAfter(invoice.issueDate)
-                ) {
+                if (serviceRendered && zeitraum.end.isAfter(invoice.issueDate)) {
                     add(
                         Finding(
                             Rule.ZEITRAUM_NACH_RECHNUNGSDATUM,

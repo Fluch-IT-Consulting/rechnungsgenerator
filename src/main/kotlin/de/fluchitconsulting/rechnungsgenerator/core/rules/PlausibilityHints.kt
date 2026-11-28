@@ -41,10 +41,8 @@ internal object PlausibilityHints {
             // §14 Abs. 2 UStG. Gegen das Ende der Leistung, nicht gegen heute: So ergibt dieselbe Datei immer dieselben
             // Hinweise. Nicht bei der Abschlagsrechnung, deren Zeitraum eine Prognose ist, und nicht beim Storno.
             val serviceEnd = invoice.servicePeriod.end
-            if (invoice.type.chargesForService &&
-                !invoice.type.servicePeriodIsForecast &&
-                invoice.issueDate.isAfter(serviceEnd.plusMonths(6))
-            ) {
+            val serviceRendered = invoice.type.chargesForService && !invoice.type.servicePeriodIsForecast
+            if (serviceRendered && invoice.issueDate.isAfter(serviceEnd.plusMonths(6))) {
                 add(
                     Finding(
                         Rule.RECHNUNG_SPAET,
