@@ -31,6 +31,16 @@ class ItemRulesTest : FunSpec({
         message shouldContain "-95.00"
     }
 
+    test("der Befund an der zweiten Position nennt Position 2") {
+        // #596
+        val invoice = testInvoice(items = listOf(testItem(), testItem(unitPrice = "-95.00")))
+
+        val message = messageFor(invoice, Rule.EINZELPREIS_NEGATIV)
+
+        message shouldContain "Position 2"
+        message shouldNotContain "Position 1"
+    }
+
     test("ein Einzelpreis von null bleibt zulässig") {
         CalculatedInvoice(testInvoice(items = listOf(testItem(), testItem(unitPrice = "0.00"))), config)
             .aborts()
