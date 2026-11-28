@@ -35,7 +35,10 @@ Neue Einträge kommen mit dem Pull Request des Umbaus, der sie gefunden hat
   alte Funktion liest sich danach als Folge von Aufrufen. Ein lokaler Wert,
   der in einer Zeile aus dem Parameter folgt (`val customer =
   invoice.customer`), zieht in jede Funktion mit, die ihn liest; der Pfad
-  statt seiner änderte die Meldungszeile und machte sie zu lang.
+  statt seiner änderte die Meldungszeile und machte sie zu lang. Wird der
+  Rumpf einer Schleife die Funktion je Element, wird aus `return@forEach`
+  ein `return@buildList`: Ein bloßes `return` lässt Kotlin im
+  Ausdrucksrumpf `= buildList { … }` nicht zu.
 - **Beleg:**
   - #578, `generate/typesetting/LatexCompiler.kt`: `compile` prüft, schreibt
     und setzt; die ersten beiden wurden `requirePlainFileNames` und
@@ -66,6 +69,49 @@ Neue Einträge kommen mit dem Pull Request des Umbaus, der sie gefunden hat
     ohne `else` (ADR-0025) und ruft je Zweig `germanName` oder
     `englishName`; die inneren `when` zogen unverändert um. 9.51 → 10.0,
     Complex Method (`cc = 12`) und Bumpy Road (`bumps = 2`) sind weg.
+  - #594, `core/rules/FinalInvoiceRules.kt`: `prepayments` mit `cc = 11`
+    setzt `duplicates` und je Abschlag `prepaymentFindings` zusammen; die
+    beiden `return@forEach` wurden `return@buildList`. 9.68 → 10.0.
+  - #595, `setup/SetupCommand.kt`: `run` mit `cc = 11` ruft
+    `requireFolderFree` und `writeTemplate`; Ausgabe und Hinweis blieben in
+    `run`. 9.68 → 10.0.
+  - #596, `core/rules/ItemRules.kt`: `check` mit `cc = 9` behält
+    `KEINE_POSITION` und die Schleife und ruft je Zeile `lineFindings`; das
+    `when` über `Discount` musste nicht eigens heraus. 9.68 → 10.0.
+  - #597, `xml/XmlCommand.kt`: `run` mit `cc = 10` liest, ruft `judge` und
+    `write` und bricht dazwischen ab; weiter mit „Geteilte Werte als kleine
+    Klasse“. 9.68 → 10.0.
+  - #599, `core/model/InvoiceType.kt`: zweiter Beleg für die Zweige eines
+    `when`, mit vertauschten Rollen: `servicePeriodLabel` behält das `when`
+    über die Rechnungsart und ruft `originalPeriodLabel` oder
+    `ownPeriodLabel`. 9.84 → 10.0, Bumpy Road (`bumps = 2`) ist weg.
+
+### Benannte Bedingung
+
+- **Befund:** Complex Conditional
+- **Bedingungen:** Ein `if` fragt drei oder mehr Glieder mit zwei
+  Operatoren, und ein Teil davon hat eine eigene Bedeutung, etwa die Frage
+  nach der Rechnungsart oder nach dem Bereich eines Werts.
+- **Grenzen:** Ein Prädikat auf `InvoiceType` ist es nicht: Für zwei Regeln
+  mit derselben Kombination hat #151 das abgelehnt, und ADR-0009 will die
+  Antworten je Eintrag. Ein gemeinsamer Wert für zwei Regelgruppen fiele
+  darunter; jede Datei benennt ihren Teil selbst.
+- **Mechanismus:** Ein lokaler `val` nimmt den Teil auf, und sein Name sagt,
+  was er bedeutet, nicht wie er gebaut ist. Das `if` liest sich dann mit
+  einem Operator. Die Glieder behalten ihre Reihenfolge, damit `&&` und `||`
+  wie vorher abbrechen. Hängt der Teil nicht an der Schleife, steht der
+  `val` vor ihr. Begründet ein Kommentar ein Glied, das in den `val` zieht,
+  steht er am `val`.
+- **Beleg:**
+  - #584, `core/rules/TaxCategoryRules.kt`: `reasonMissing` für
+    `BEFREIUNGSGRUND_FEHLT`, im selben Umbau wie „Abschnitte als
+    Funktionen“.
+  - #585, `core/rules/VatIdCheckRules.kt`: `outsideEu`, ebenso.
+  - #598: `serviceRendered` in `core/rules/PlausibilityHints.kt`
+    (`RECHNUNG_SPAET`) und in `core/rules/ServicePeriodRules.kt`
+    (`ZEITRAUM_NACH_RECHNUNGSDATUM`, vor dem `forEach`, samt Kommentar zu
+    #151), `outOfRange` in `core/rules/SkontoRules.kt`
+    (`SKONTOSATZ_UNGUELTIG`). Alle drei 9.68 → 10.0.
 
 ### Geteilte Werte als kleine Klasse
 
@@ -75,7 +121,11 @@ Neue Einträge kommen mit dem Pull Request des Umbaus, der sie gefunden hat
 - **Bedingungen:** Mehrere herausgezogene Funktionen brauchen dieselben Werte,
   die vorher einmal oben in der Funktion entstanden.
 - **Grenzen:** Geöffnet wird die Klasse in einem Blockrumpf, sonst greift die
-  Messfalle „Ausdrucksrumpf mit Lambda“.
+  Messfalle „Ausdrucksrumpf mit Lambda“. Ein Smart Cast über eine lokale
+  Boolesche (`val warning = x != null && …`, danach `x.f()`) trägt keine
+  Funktionsgrenze. Die Klasse trägt den Wert dann nur, wenn er gilt
+  (`x?.takeIf { warning }`), und der Aufrufer fragt `!= null`; ein `!!`
+  behauptete nur, was der Compiler vorher bewies.
 - **Mechanismus:** Eine private Klasse bündelt die Werte und entsteht einmal;
   jede Funktion nimmt nur sie und öffnet sie mit
   `fun f(facts: Facts) { with(facts) { … } }`. Lesen die Funktionen nur die
@@ -89,6 +139,10 @@ Neue Einträge kommen mit dem Pull Request des Umbaus, der sie gefunden hat
     `missingCharactersReport` und `overflowHint` sind seine Funktionen. 9.38
     → 9.68, Primitive Obsession ist weg; String Heavy Function Arguments
     steht mit 47 % statt 63 %, über der Schwelle von 39 %.
+  - #597, `xml/XmlCommand.kt`: `judge` gibt `Verdict(checked, reasons,
+    pdfAWarning)` zurück, `run` öffnet es mit `with(judge(…)) { … }` im
+    Blockrumpf. `pdfAWarning` ersetzt den Smart Cast über `pdfAIsWarning`.
+    9.68 → 10.0.
 
 ### Prüfungen zählen
 
@@ -97,7 +151,10 @@ Neue Einträge kommen mit dem Pull Request des Umbaus, der sie gefunden hat
   Testcode, oder im Hauptcode, wo nicht jede Prüfung einen eigenen Test hat.
   Ein Netz, das beim Verschieben eine Prüfung verliert, bleibt grün.
 - **Grenzen:** Gezählt wird der Quelltext. Eine Prüfung, die zwar aufgerufen
-  wird, aber nie greift, findet nur der eingebaute Fehler.
+  wird, aber nie greift, findet nur der eingebaute Fehler. Der findet nur,
+  was ein Test fragt: Ein geänderter Wortlaut bleibt grün, wo der Test nur
+  die Pfade in der Meldung sucht. Bleibt das Netz grün, einen Fehler an
+  dem einbauen, was der Test hält, und die Lücke im Bericht nennen.
 - **Mechanismus:**
   1. Vor dem ersten Schritt die Aufrufe jeder Prüffunktion in der Datei
      zählen (`grep -c`), danach noch einmal: Die Zahlen sind gleich.
@@ -110,6 +167,9 @@ Neue Einträge kommen mit dem Pull Request des Umbaus, der sie gefunden hat
   Rot wurde das Netz mit unsichtbarem Leistungszeitraum vorn und ohne
   Rechnungsnummer im Kopf der Folgeseiten; 1079 Tests mit altem und neuem
   Stand (PR #581).
+  #595, `SetupCommand.kt`: Im Zweig `DanglingLink` blieb „und das fehlt“
+  statt „und das gibt es nicht“ grün; rot wurde das Netz erst ohne das Ziel
+  des Links in der Meldung.
 
 ## Messfallen
 
