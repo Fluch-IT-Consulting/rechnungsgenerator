@@ -96,6 +96,17 @@ class SetupCommandTest : FunSpec({
         missing.exists() shouldBe false
     }
 
+    test("eine Datei an Stelle des Ordners wird genannt, statt als eingerichtet zu gelten") {
+        // #595
+        val dir = createTempDirectory("einrichten-test")
+        val file = dir.resolve(Root.FOLDER).also { it.writeText("kein Ordner\n") }
+
+        val failure = shouldThrow<CliktError> { runSetup(dir) }
+
+        failure.message shouldBe "$file ist eine Datei und kein Ordner; die Wurzel lässt sich hier nicht einrichten."
+        file.readText() shouldBe "kein Ordner\n"
+    }
+
     test("ein nicht beschreibbarer Ort nennt die Zieldatei und den Grund") {
         // Ein Ort unter einer Datei braucht keine Dateirechte, die ein Lauf als root überginge.
         val blocked = createTempDirectory("einrichten-test").resolve("blockiert").also { it.writeText("") }
