@@ -9,7 +9,6 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
-import io.kotest.matchers.string.shouldNotContain
 import java.nio.file.Path
 import kotlin.io.path.createDirectories
 import kotlin.io.path.createSymbolicLinkPointingTo
@@ -90,9 +89,8 @@ class SetupCommandTest : FunSpec({
 
         val failure = shouldThrow<CliktError> { runSetup(dir) }
 
-        failure.message!! shouldContain link.toString()
-        failure.message!! shouldContain missing.toString()
-        failure.message!! shouldNotContain "eingerichtet ist hier also bereits"
+        failure.message shouldBe
+            "Der Link $link zeigt auf $missing, und das gibt es nicht; die Wurzel lässt sich hier nicht einrichten."
         missing.exists() shouldBe false
     }
 
