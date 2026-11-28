@@ -15,7 +15,9 @@ import de.fluchitconsulting.rechnungsgenerator.core.values.Money
 import de.fluchitconsulting.rechnungsgenerator.core.values.Percent
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
+import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.string.shouldContain
@@ -135,6 +137,17 @@ class FinalInvoiceRulesTest : FunSpec({
             message shouldContain "R26-009"
             message shouldContain "2026-09-01"
             message shouldContain "2026-08-14"
+        }
+
+        test("ohne Vereinnahmung entfallen die übrigen Prüfungen des Abschlags") {
+            // Später datiert und mit falscher Prüfsumme; gemeldet wird nur ABSCHLAG_OHNE_VEREINNAHMUNG (#594).
+            val abschlag = testPrepayment(receivedOn = null, issueDate = LocalDate.of(2026, 9, 1), vat = "670.00")
+
+            val rules = CalculatedInvoice(finalInvoice(abschlag), config).rules()
+
+            rules shouldContain Rule.ABSCHLAG_OHNE_VEREINNAHMUNG
+            rules shouldNotContain Rule.ABSCHLAG_SPAETER_DATIERT
+            rules shouldNotContain Rule.ABSCHLAG_PRUEFSUMME
         }
 
         test("auf einer anderen Rechnungsart schweigen die Regeln der Absetzung") {
