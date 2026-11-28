@@ -22,7 +22,7 @@ fällt eines weg, wird er rot.
 <https://www.apache.org/licenses/LICENSE-2.0>
 
 - `annotations-13.0.jar` – JetBrains Java Annotations
-- `clikt-jvm.jar` – Clikt
+- `clikt-jvm-5.2.1.jar` – Clikt
 - `commons-io-2.22.0.jar` – Apache Commons IO
 - `commons-logging-1.4.0.jar` – Apache Commons Logging
 - `fontbox-3.0.8.jar` – Apache PDFBox FontBox
