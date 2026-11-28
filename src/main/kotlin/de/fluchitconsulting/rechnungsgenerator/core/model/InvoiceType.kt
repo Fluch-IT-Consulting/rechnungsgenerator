@@ -106,21 +106,23 @@ enum class InvoiceType(
      */
     fun servicePeriodLabel(language: Language): String =
         when (this) {
-            CANCELLATION -> {
-                when (language) {
-                    Language.GERMAN -> "Zeitraum der Ursprungsrechnung"
-                    Language.BRITISH_ENGLISH, Language.AMERICAN_ENGLISH -> "Period of the original invoice"
-                }
+            CANCELLATION -> originalPeriodLabel(language)
+            INVOICE, PREPAYMENT, FINAL, PARTIAL -> ownPeriodLabel(language)
+        }
+
+    private fun originalPeriodLabel(language: Language): String =
+        when (language) {
+            Language.GERMAN -> "Zeitraum der Ursprungsrechnung"
+            Language.BRITISH_ENGLISH, Language.AMERICAN_ENGLISH -> "Period of the original invoice"
+        }
+
+    private fun ownPeriodLabel(language: Language): String =
+        when (language) {
+            Language.GERMAN -> {
+                if (servicePeriodIsForecast) "Voraussichtlicher Leistungszeitraum" else "Leistungszeitraum"
             }
-            INVOICE, PREPAYMENT, FINAL, PARTIAL -> {
-                when (language) {
-                    Language.GERMAN -> {
-                        if (servicePeriodIsForecast) "Voraussichtlicher Leistungszeitraum" else "Leistungszeitraum"
-                    }
-                    Language.BRITISH_ENGLISH, Language.AMERICAN_ENGLISH -> {
-                        if (servicePeriodIsForecast) "Expected service period" else "Service period"
-                    }
-                }
+            Language.BRITISH_ENGLISH, Language.AMERICAN_ENGLISH -> {
+                if (servicePeriodIsForecast) "Expected service period" else "Service period"
             }
         }
 
