@@ -26,6 +26,19 @@ class SetupCommand(
     override fun run() {
         val target = workingDir.resolve(Root.FOLDER).resolve(Root.SELLER_CONFIG)
 
+        requireFolderFree(target)
+        writeTemplate(target)
+
+        // Auf stdout allein der Pfad, damit $(rechnungsgenerator einrichten) ihn liefert.
+        echo("$target")
+
+        // Verschachteln ist der vorgesehene Weg für einen zweiten Rechnungssteller, deshalb ein Hinweis und kein Abbruch.
+        Root.above(workingDir)?.let {
+            echo("Hinweis: Oberhalb liegt schon eine Wurzel ($it). Für Rechnungen ab hier gilt von nun an die neue.", err = true)
+        }
+    }
+
+    private fun requireFolderFree(target: Path) {
         when (val folder = Root.folderIn(workingDir)) {
             // Den Ordner ohne die Datei richtet einrichten fertig ein: der Ausweg aus „Ordner ohne Stammdaten“.
             RootFolder.Missing, is RootFolder.WithoutSellerConfig -> Unit
@@ -38,7 +51,9 @@ class SetupCommand(
                 "${folder.path} ist eine Datei und kein Ordner; die Wurzel lässt sich hier nicht einrichten.",
             )
         }
+    }
 
+    private fun writeTemplate(target: Path) {
         // Derselbe Wortlaut wie bei erzeuge, gehalten von einem Test (#327).
         try {
             target.parent.createDirectories()
@@ -53,14 +68,6 @@ class SetupCommand(
         } catch (e: IOException) {
             val reason = if (e is FileSystemException) e.reason else e.message
             throw CliktError("Die Datei $target konnte nicht geschrieben werden" + (reason?.let { ": $it" } ?: "."))
-        }
-
-        // Auf stdout allein der Pfad, damit $(rechnungsgenerator einrichten) ihn liefert.
-        echo("$target")
-
-        // Verschachteln ist der vorgesehene Weg für einen zweiten Rechnungssteller, deshalb ein Hinweis und kein Abbruch.
-        Root.above(workingDir)?.let {
-            echo("Hinweis: Oberhalb liegt schon eine Wurzel ($it). Für Rechnungen ab hier gilt von nun an die neue.", err = true)
         }
     }
 
