@@ -8,6 +8,7 @@ import com.github.ajalt.clikt.parameters.types.path
 import de.fluchitconsulting.rechnungsgenerator.toolchain.validation.BuiltInPdfAValidator
 import de.fluchitconsulting.rechnungsgenerator.toolchain.validation.EInvoiceValidationResult
 import de.fluchitconsulting.rechnungsgenerator.toolchain.validation.EInvoiceValidator
+import de.fluchitconsulting.rechnungsgenerator.toolchain.validation.ValidationResult
 import org.apache.pdfbox.Loader
 import java.io.IOException
 import java.io.OutputStream
@@ -31,6 +32,20 @@ class XmlCommand(
                 throw CliktError("$pdf ist kein lesbares PDF: ${e.message}")
             }
 
+        with(judge(identification, attachments)) {
+            // Erst hier etwas auf stdout, sonst stünde bei einem Abbruch ein halbes Ergebnis in der Zieldatei.
+            if (checked == null || reasons.isNotEmpty()) {
+                throw CliktError("$pdf ist keine gültige E-Rechnung nach ZUGFeRD.\n" + reasons.joinToString("\n"))
+            }
+            val (attachment, validation) = checked
+            write(attachment, validation, pdfAWarning)
+        }
+    }
+
+    private fun judge(
+        identification: PdfAIdentification?,
+        attachments: List<EInvoiceAttachment>,
+    ): Verdict {
         val checked = attachments.singleOrNull()?.let { it to EInvoiceValidator.validate(it.xml) }
         val identificationReason = identificationReason(identification)
         val pdfAViolations =
@@ -50,21 +65,30 @@ class XmlCommand(
 
         // Alle Gründe beider Prüfer auf einmal: Wer eine Rechnung zurückweist, soll dem Absender alles nennen können.
         val reasons = listOfNotNull(pdfAViolations?.takeUnless { pdfAIsWarning }?.describe()) + otherReasons
+        return Verdict(checked, reasons, pdfAViolations?.takeIf { pdfAIsWarning })
+    }
 
-        // Erst hier etwas auf stdout, sonst stünde bei einem Abbruch ein halbes Ergebnis in der Zieldatei.
-        if (checked == null || reasons.isNotEmpty()) {
-            throw CliktError("$pdf ist keine gültige E-Rechnung nach ZUGFeRD.\n" + reasons.joinToString("\n"))
-        }
-        val (attachment, validation) = checked
-        if (pdfAIsWarning) {
+    private fun write(
+        attachment: EInvoiceAttachment,
+        validation: EInvoiceValidationResult,
+        pdfAWarning: ValidationResult?,
+    ) {
+        if (pdfAWarning != null) {
             echo("Hinweis: $PDFA_WITHIN_GERMANY", err = true)
-            echo("Hinweis: ${pdfAViolations.describe()}", err = true)
+            echo("Hinweis: ${pdfAWarning.describe()}", err = true)
         }
         // Eine Warnung macht nicht ungültig; eine fremde Rechnung kann eine tragen, etwa PEPPOL-EN16931-R008.
         validation.warnings.forEach { echo("Hinweis: $it", err = true) }
         standardOutput.write(attachment.xml)
         standardOutput.flush()
     }
+
+    /** [pdfAWarning] trägt die PDF/A-Verletzungen nur, wenn sie ein Hinweis sind; sonst stehen sie in [reasons]. */
+    private class Verdict(
+        val checked: Pair<EInvoiceAttachment, EInvoiceValidationResult>?,
+        val reasons: List<String>,
+        val pdfAWarning: ValidationResult?,
+    )
 
     /**
      * BR-FX-DE-03: Innerhalb Deutschlands ist das XML die Rechnung. Eng ausgelegt: nur bei einem PDF/A-3 mit bekannter
