@@ -3,6 +3,7 @@ package de.fluchitconsulting.rechnungsgenerator.core.rules
 import de.fluchitconsulting.rechnungsgenerator.core.calculation.CalculatedInvoice
 import de.fluchitconsulting.rechnungsgenerator.core.model.Invoice
 import de.fluchitconsulting.rechnungsgenerator.core.model.InvoiceType
+import de.fluchitconsulting.rechnungsgenerator.core.model.Prepayment
 
 /** Was an einem vorhandenen Abschlag falsch sein kann. Ob es ihn geben darf, prüft [InvoiceKindRules]. */
 internal object FinalInvoiceRules {
@@ -13,6 +14,9 @@ internal object FinalInvoiceRules {
         }
 
     private fun prepayments(invoice: Invoice): List<Finding> =
+        duplicates(invoice) + invoice.prepayments.flatMap { prepaymentFindings(it, invoice) }
+
+    private fun duplicates(invoice: Invoice): List<Finding> =
         buildList {
             // Exakt verglichen: Ob „r26-009“ „R26-009“ meint, hängt am Nummernkreis (#53). Die Meldung nennt die
             // Anzahl, sonst löschte, wer „zweimal“ liest, wo es drei sind, eine Zeile zu wenig.
@@ -28,62 +32,63 @@ internal object FinalInvoiceRules {
                         ),
                     )
                 }
+        }
 
-            invoice.prepayments.forEach { abschlag ->
-                val subject = Subject.Prepayment(abschlag.invoiceNumber)
+    private fun prepaymentFindings(abschlag: Prepayment, invoice: Invoice): List<Finding> =
+        buildList {
+            val subject = Subject.Prepayment(abschlag.invoiceNumber)
 
-                // Ohne Vereinnahmung meldet InvoiceKindRules; die Regeln, die sie brauchen, entfallen für diesen Abschlag.
-                val vereinnahmtAm = abschlag.receivedOn ?: return@forEach
+            // Ohne Vereinnahmung meldet InvoiceKindRules; die Regeln, die sie brauchen, entfallen für diesen Abschlag.
+            val vereinnahmtAm = abschlag.receivedOn ?: return@buildList
 
-                if (vereinnahmtAm.isAfter(invoice.issueDate)) {
+            if (vereinnahmtAm.isAfter(invoice.issueDate)) {
+                add(
+                    Finding(
+                        Rule.ABSCHLAG_NACH_RECHNUNGSDATUM,
+                        subject,
+                        "vereinnahmt am $vereinnahmtAm, also nach dem Rechnungsdatum " +
+                            "${invoice.issueDate}. Für diese Schlussrechnung ist er nicht vereinnahmt.",
+                    ),
+                )
+            }
+
+            if (abschlag.issueDate.isAfter(invoice.issueDate)) {
+                add(
+                    Finding(
+                        Rule.ABSCHLAG_SPAETER_DATIERT,
+                        subject,
+                        "Rechnungsdatum ${abschlag.issueDate}, also nach dem Datum dieser " +
+                            "Schlussrechnung ${invoice.issueDate}. Ein Abschlag geht der Schlussrechnung voraus.",
+                    ),
+                )
+            }
+
+            // Sonst liefe die Prüfsumme leer, und der Abschlag setzte still 0,00 € ab.
+            if (abschlag.taxShares.isEmpty()) {
+                add(
+                    Finding(
+                        Rule.ABSCHLAG_OHNE_STEUERANTEILE,
+                        subject,
+                        "keine 'steueranteile' angegeben. Ein Abschlag ohne Netto und Steuer lässt " +
+                            "sich nicht absetzen – §14 Abs. 5 Satz 2 UStG setzt das Entgelt und die darauf " +
+                            "entfallende Steuer ab.",
+                    ),
+                )
+                return@buildList
+            }
+
+            // Gegen den Zahlendreher beim Abschreiben (ADR-0001).
+            abschlag.taxShares.forEach { anteil ->
+                val expected = anteil.net * anteil.vatRate
+                if (anteil.vat != expected) {
                     add(
                         Finding(
-                            Rule.ABSCHLAG_NACH_RECHNUNGSDATUM,
+                            Rule.ABSCHLAG_PRUEFSUMME,
                             subject,
-                            "vereinnahmt am $vereinnahmtAm, also nach dem Rechnungsdatum " +
-                                "${invoice.issueDate}. Für diese Schlussrechnung ist er nicht vereinnahmt.",
+                            "${anteil.net} netto zu ${anteil.vatRate} ergeben $expected Umsatzsteuer, " +
+                                "angegeben sind ${anteil.vat}.",
                         ),
                     )
-                }
-
-                if (abschlag.issueDate.isAfter(invoice.issueDate)) {
-                    add(
-                        Finding(
-                            Rule.ABSCHLAG_SPAETER_DATIERT,
-                            subject,
-                            "Rechnungsdatum ${abschlag.issueDate}, also nach dem Datum dieser " +
-                                "Schlussrechnung ${invoice.issueDate}. Ein Abschlag geht der Schlussrechnung voraus.",
-                        ),
-                    )
-                }
-
-                // Sonst liefe die Prüfsumme leer, und der Abschlag setzte still 0,00 € ab.
-                if (abschlag.taxShares.isEmpty()) {
-                    add(
-                        Finding(
-                            Rule.ABSCHLAG_OHNE_STEUERANTEILE,
-                            subject,
-                            "keine 'steueranteile' angegeben. Ein Abschlag ohne Netto und Steuer lässt " +
-                                "sich nicht absetzen – §14 Abs. 5 Satz 2 UStG setzt das Entgelt und die darauf " +
-                                "entfallende Steuer ab.",
-                        ),
-                    )
-                    return@forEach
-                }
-
-                // Gegen den Zahlendreher beim Abschreiben (ADR-0001).
-                abschlag.taxShares.forEach { anteil ->
-                    val expected = anteil.net * anteil.vatRate
-                    if (anteil.vat != expected) {
-                        add(
-                            Finding(
-                                Rule.ABSCHLAG_PRUEFSUMME,
-                                subject,
-                                "${anteil.net} netto zu ${anteil.vatRate} ergeben $expected Umsatzsteuer, " +
-                                    "angegeben sind ${anteil.vat}.",
-                            ),
-                        )
-                    }
                 }
             }
         }
