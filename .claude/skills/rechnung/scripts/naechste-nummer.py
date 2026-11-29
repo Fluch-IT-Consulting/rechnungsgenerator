@@ -80,6 +80,21 @@ def pattern_from_seller_config(path: pathlib.Path) -> Optional[str]:
     return (seller_config or {}).get("rechnungsnummer-muster")
 
 
+def read_invoice(file: pathlib.Path, loader):
+    """Der Inhalt der YAML-Datei, oder None mit einer Warnung, wenn sie sich nicht lesen lässt."""
+    yaml = yaml_module()
+    try:
+        return yaml.load(file.read_text(encoding="utf-8"), Loader=loader)
+    except (yaml.YAMLError, UnicodeDecodeError) as error:
+        # Warnen wie offene-abschlaege.py, nicht still überspringen: Eine
+        # kaputte Datei kann eine Rechnung sein, deren Nummer vergeben ist.
+        # Abbrechen dagegen hielte jede Rechnung an, weil irgendwo im
+        # Verzeichnis eine unfertige Datei liegt.
+        reason = getattr(error, "problem", None) or str(error).splitlines()[0]
+        print(f"Übersprungen, nicht lesbar: {file}: {reason}", file=sys.stderr)
+        return None
+
+
 def taken_numbers(directory: pathlib.Path) -> dict[str, pathlib.Path]:
     """Die Nummern aus dem Feld `nummer` aller YAML-Dateien, mit der Datei, in der sie stehen."""
     yaml = yaml_module()
@@ -90,16 +105,7 @@ def taken_numbers(directory: pathlib.Path) -> dict[str, pathlib.Path]:
     # rglob: Ältere Jahrgänge liegen in Unterordnern, und wer eine Rechnung
     # einsortiert hat, bekommt trotzdem keine doppelte Nummer.
     for file in sorted(directory.rglob("*.yaml")):
-        try:
-            content = yaml.load(file.read_text(encoding="utf-8"), Loader=loader)
-        except (yaml.YAMLError, UnicodeDecodeError) as error:
-            # Warnen wie offene-abschlaege.py, nicht still überspringen: Eine
-            # kaputte Datei kann eine Rechnung sein, deren Nummer vergeben ist.
-            # Abbrechen dagegen hielte jede Rechnung an, weil irgendwo im
-            # Verzeichnis eine unfertige Datei liegt.
-            reason = getattr(error, "problem", None) or str(error).splitlines()[0]
-            print(f"Übersprungen, nicht lesbar: {file}: {reason}", file=sys.stderr)
-            continue
+        content = read_invoice(file, loader)
         # Stammdaten, vereinnahmungen.yaml und Ähnliches haben keine Nummer.
         if isinstance(content, dict) and "nummer" in content:
             # str(): Eine ungequotete Nummer kann YAML als Zahl lesen.
@@ -157,17 +163,24 @@ def check(number: str, taken: dict[str, pathlib.Path], seller_config: Optional[p
         raise Refusal(f"{origin} {number} passt nicht zum Muster '{pattern}' aus {seller_config}.")
 
 
-def next_number(args) -> int:
-    if not args.directory.is_dir():
-        raise Refusal(f"Verzeichnis nicht gefunden: {args.directory}")
+def allocator_of(directory: pathlib.Path) -> pathlib.Path:
+    """Das Vergabeskript der Ablage; bricht ab, wenn die Ablage oder ihr Vergabeskript fehlt."""
+    if not directory.is_dir():
+        raise Refusal(f"Verzeichnis nicht gefunden: {directory}")
 
-    allocator = args.directory / ROOT_FOLDER / ALLOCATOR
+    allocator = directory / ROOT_FOLDER / ALLOCATOR
     if not allocator.is_file():
         raise Refusal(
             f"In der Ablage fehlt das Vergabeskript {allocator}. Die Vorlage liegt unter {TEMPLATE}: "
             f"kopieren und die zwei Zeilen NUMMERNKREIS und FORMAT eintragen."
         )
+    return allocator
 
+
+def next_number(args) -> int:
+    # Vor dem Zweig --rechnungsnummer: Ohne Vergabeskript wird auch eine
+    # genannte Nummer nicht ausgegeben.
+    allocator = allocator_of(args.directory)
     taken = taken_numbers(args.directory)
 
     if args.invoice_number is not None:
