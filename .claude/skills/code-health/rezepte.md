@@ -27,7 +27,10 @@ Neue Einträge kommen mit dem Pull Request des Umbaus, der sie gefunden hat
   zusätzlich „Geteilte Werte als kleine Klasse“. Was nach dem Herausziehen
   bleibt, etwa eine Schleife mit Auswertung, kann die Komplexität auf genau 9
   halten; siehe „Komplexität 9 ist noch ein Befund“. Eine Kette aus `?.`,
-  `takeIf` und `let` herauszuziehen senkt die Komplexität nicht.
+  `takeIf` und `let` herauszuziehen senkt die Komplexität nicht. Ein
+  herausgezogener Abschnitt kann selbst zum Befund werden: Trägt er eine
+  Kette aus `if`/`elif`, deren Zweige eigene Bedingungen haben, ziehen deren
+  Rümpfe im selben Schritt um, sonst sinkt der Wert zuerst.
 - **Mechanismus:** Jeder Abschnitt wird eine private Funktion, deren Name
   sagt, was sie tut oder prüft. Die Rümpfe werden verschoben, nicht
   umgeschrieben; ein Kommentar zieht mit seiner Zeile um. Begründet er die
@@ -85,6 +88,15 @@ Neue Einträge kommen mit dem Pull Request des Umbaus, der sie gefunden hat
     `when`, mit vertauschten Rollen: `servicePeriodLabel` behält das `when`
     über die Rechnungsart und ruft `originalPeriodLabel` oder
     `ownPeriodLabel`. 9.84 → 10.0, Bumpy Road (`bumps = 2`) ist weg.
+  - #603, `.claude/skills/rechnung/scripts/offene-abschlaege.py`, der erste
+    Beleg in Python: `main` mit `cc = 40` und `LoC = 104` ruft
+    `read_archive`, `Archive.split_final_invoices`,
+    `customer_prepayment_invoices` und je Abschlag `Archive.check_currencies`
+    und `Archive.is_open`. Die vier `continue` wurden `return`, die Zeile auf
+    stdout blieb in `main`, ebenso die Schlussmeldung, an der kein Befund
+    stand. Die Grenze: `Archive.add` allein kam auf `cc = 14` und
+    `bumps = 2`, 7.88 → 7.80; mit `add_final_invoice` und `add_cancellation`
+    8.24. Fertig 10.0.
 
 ### Benannte Bedingung
 
@@ -129,7 +141,10 @@ Neue Einträge kommen mit dem Pull Request des Umbaus, der sie gefunden hat
 - **Mechanismus:** Eine private Klasse bündelt die Werte und entsteht einmal;
   jede Funktion nimmt nur sie und öffnet sie mit
   `fun f(facts: Facts) { with(facts) { … } }`. Lesen die Funktionen nur die
-  Werte der Klasse, werden sie ihre Funktionen ohne Argumente.
+  Werte der Klasse, werden sie ihre Funktionen ohne Argumente. In Python ist
+  die Klasse eine `dataclass` mit `field(default_factory=…)`, und die
+  Funktionen werden ihre Methoden. Eine Closure, die einen Wert der äußeren
+  Funktion fortschreibt, wird Feld und Methode.
 - **Beleg:**
   - #580, `Pflichtangaben.kt` (Test): `Facts` trägt `words`, `spelling` und
     die Werte, die die Folgeseiten von weiter oben brauchen. Die
@@ -143,6 +158,10 @@ Neue Einträge kommen mit dem Pull Request des Umbaus, der sie gefunden hat
     pdfAWarning)` zurück, `run` öffnet es mit `with(judge(…)) { … }` im
     Blockrumpf. `pdfAWarning` ersetzt den Smart Cast über `pdfAIsWarning`.
     9.68 → 10.0.
+  - #603, `offene-abschlaege.py`: `Archive` trägt die Tabellen der Ablage,
+    die vier Abschnitte von `main` lasen. Aus der Closure
+    `check_cancellation_currency` mit ihrem `reported_cancellations` wurden
+    Methode und Feld. Keine Funktion nimmt mehr als drei Argumente.
 
 ### Prüfungen zählen
 
@@ -170,6 +189,11 @@ Neue Einträge kommen mit dem Pull Request des Umbaus, der sie gefunden hat
   #595, `SetupCommand.kt`: Im Zweig `DanglingLink` blieb „und das fehlt“
   statt „und das gibt es nicht“ grün; rot wurde das Netz erst ohne das Ziel
   des Links in der Meldung.
+  #603, `offene-abschlaege.py`: `print(` 13 und `file=sys.stderr` 12 vorher
+  wie nachher; aus den vier `continue` wurden `return`. Drei Meldungen ohne
+  Test bekamen vorher einen, in eigenem Commit. Rot wurde das Netz ohne die
+  Warnung zur unlesbaren Datei vorn und mit „mehrfach abgesetzt“ erst ab drei
+  Schlussrechnungen hinten; 994 Tests mit `-PohneToolchain`.
 
 ## Messfallen
 
@@ -198,8 +222,8 @@ Neue Einträge kommen mit dem Pull Request des Umbaus, der sie gefunden hat
 ### Komplexität 9 ist noch ein Befund
 
 - **Befund:** Complex Method mit `cc = 9`
-- **Bedingungen:** CodeScene verlangt für Kotlin eine Komplexität *unter* 9.
-  Ein Umbau, der auf genau 9 kommt, lässt den Befund stehen.
+- **Bedingungen:** CodeScene verlangt für Kotlin und Python eine Komplexität
+  *unter* 9. Ein Umbau, der auf genau 9 kommt, lässt den Befund stehen.
 - **Mechanismus:** Den Schritt nicht für fertig halten, weil die Zahl die
   Grenze erreicht hat. Weg ist der Befund erst bei 8.
 - **Beleg:** #578, `LatexCompiler.kt`: `compile` von `cc = 16` auf `cc = 9`,
@@ -222,6 +246,9 @@ Neue Einträge kommen mit dem Pull Request des Umbaus, der sie gefunden hat
   Mit `validator` als achter und `run` bei 8 war er weg, 10.0. Ein Versuch
   im Arbeitsbaum trennte beides: `run` bei 9 und eine leere achte Funktion,
   9.68, nur noch Complex Method.
+  #603, `offene-abschlaege.py`: kam mit dem ersten Schritt, als `main` bei
+  `cc = 24` stand, und ging erst mit dem dritten, der `main` ohne Befund
+  ließ; dazwischen 8.24 und 8.78.
 
 ### Dateien ohne Wert
 
@@ -245,6 +272,29 @@ Neue Einträge kommen mit dem Pull Request des Umbaus, der sie gefunden hat
   im Arbeitsbaum, und wird danach zurückgesetzt.
 - **Beleg:** am 28.11.2026 mit einer Kopie von `InvoiceRenderer.kt` im
   Scratchpad (#582).
+
+### Datei ohne Endung
+
+- **Befund:** keiner – das Werkzeug lehnt ab
+- **Bedingungen:** Die Datei hat keine Endung, etwa die Vorlage
+  `.claude/skills/rechnung/rechnungsnummer-vergabe`. Die Antwort nennt, dass
+  CodeScene einen bekannten Dateityp braucht.
+- **Mechanismus:** Eine Kopie mit Endung neben der Datei im Arbeitsbaum
+  messen, etwa `rechnungsnummer-vergabe-messung.py`, und danach löschen.
+- **Beleg:** #603, `rechnungsnummer-vergabe`: als `.py`-Kopie 9.68,
+  `next_number` mit `cc = 10`.
+
+### Vertauschte Werte bei parallelen Aufrufen
+
+- **Befund:** keiner – ein Wert bei der falschen Datei
+- **Bedingungen:** Viele `code_health_score`-Aufrufe laufen parallel, etwa
+  für eine Messung über alle Dateien. Die Antwort nennt nur die Zahl, nicht
+  die Datei; eine Vertauschung fällt nicht auf.
+- **Mechanismus:** Für viele Dateien `code_health_review` nehmen. Seine
+  Antwort trägt `path`, jeder Wert lässt sich seiner Datei zuordnen.
+- **Beleg:** Messung vom 29.11.2026 mit rund 20 parallelen Aufrufen (#603):
+  `Discount.kt` bekam 10 statt keinem Wert, `PlainText.kt` die 9.68 von
+  `IndentedXml.kt`, `InvoiceType.kt` und `Logo.kt` keinen Wert statt 10.
 
 ## Fehlschläge
 
