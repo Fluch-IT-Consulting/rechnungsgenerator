@@ -97,6 +97,11 @@ Neue Einträge kommen mit dem Pull Request des Umbaus, der sie gefunden hat
     stand. Die Grenze: `Archive.add` allein kam auf `cc = 14` und
     `bumps = 2`, 7.88 → 7.80; mit `add_final_invoice` und `add_cancellation`
     8.24. Fertig 10.0.
+  - #607, `.claude/skills/rechnung/scripts/naechste-nummer.py`: `allocate`
+    mit `cc = 10` ruft `run_allocator` und `read_number`; das `try` um den
+    Aufruf wurde `return subprocess.run(…)`. Complex Method war schon nach
+    dem ersten Schritt weg, 9.09 → 9.38; Overall Code Complexity blieb,
+    siehe „Mittelwert über die Funktionen“.
 
 ### Benannte Bedingung
 
@@ -194,6 +199,12 @@ Neue Einträge kommen mit dem Pull Request des Umbaus, der sie gefunden hat
   Test bekamen vorher einen, in eigenem Commit. Rot wurde das Netz ohne die
   Warnung zur unlesbaren Datei vorn und mit „mehrfach abgesetzt“ erst ab drei
   Schlussrechnungen hinten; 994 Tests mit `-PohneToolchain`.
+  #607, `naechste-nummer.py`: `raise Refusal(` 9, `print(` 5,
+  `file=sys.stderr` 3 und `continue` 1 vorher wie nachher, `return` 11 → 13
+  mit den Rückgaben der neuen Funktionen. Drei Ausgänge von `allocate` ohne
+  Test bekamen vorher einen. Rot wurde das Netz vorn ohne die belegten
+  Nummern auf stdin, mit 12 von 28 Tests, und hinten ohne die Prüfung auf
+  genau eine Zeile; 997 Tests mit `-PohneToolchain`.
 
 ## Messfallen
 
@@ -233,11 +244,16 @@ Neue Einträge kommen mit dem Pull Request des Umbaus, der sie gefunden hat
 ### Mittelwert über die Funktionen
 
 - **Befund:** Overall Code Complexity, neu nach einem Schritt aus
-  „Abschnitte als Funktionen“
+  „Abschnitte als Funktionen“ oder schon vorher neben Complex Method
 - **Bedingungen:** Gemessen wird die mittlere Komplexität aller Funktionen
   der Datei. Mit fünf Funktionen und höherem Mittelwert fehlte er, mit
   sieben kam er; ob er eine Mindestzahl von Funktionen braucht, ist nicht
   gemessen. Er kostet viel: 9.66 → 9.09.
+- **Grenzen:** Er geht nicht sicher mit Complex Method. Ein herausgezogener
+  Abschnitt nimmt seine Komplexität mit, die Summe bleibt fast gleich; der
+  Mittelwert sinkt über die Zahl der Funktionen, und dabei zählt eine
+  herausgezogene wie eine leere. Trugen andere Funktionen den Mittelwert,
+  bleibt er stehen, wenn die alte Funktion unter 9 ist.
 - **Mechanismus:** Weiterbauen, bis die alte Funktion unter 9 ist. Jede
   weitere Funktion mit kleiner Komplexität senkt den Mittelwert; eine eigens
   dafür geschriebene ist Kosmetik und kein Umbau.
@@ -249,6 +265,12 @@ Neue Einträge kommen mit dem Pull Request des Umbaus, der sie gefunden hat
   #603, `offene-abschlaege.py`: kam mit dem ersten Schritt, als `main` bei
   `cc = 24` stand, und ging erst mit dem dritten, der `main` ohne Befund
   ließ; dazwischen 8.24 und 8.78.
+  #607, `naechste-nummer.py`: stand vorher neben Complex Method und blieb,
+  als `allocate` von `cc = 10` auf einen Aufruf kam, 9.09 → 9.38. Versuche
+  im Arbeitsbaum: eine leere Funktion dazu 9.38, zwei leere 10.0; ebenso
+  `read_yaml` aus `taken_numbers` allein 9.38 und mit `allocator_of` aus
+  `next_number` 10.0. Der Befund blieb im Bericht, das Issue schloss eigens
+  dafür geschriebene Funktionen aus.
 
 ### Dateien ohne Wert
 
