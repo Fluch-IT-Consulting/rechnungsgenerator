@@ -26,6 +26,7 @@ nur die Liste.
 Aufruf:  offene-abschlaege.py <Ablageverzeichnis> <Kundenname>
 """
 import argparse
+import dataclasses
 import os
 import pathlib
 import shlex
@@ -76,6 +77,74 @@ def final_invoice_phrase(numbers, adjective: str = "") -> str:
     return f"den {adjective}Schlussrechnungen " + ", ".join(numbers)
 
 
+@dataclasses.dataclass
+class Archive:
+    prepayment_invoices: list = dataclasses.field(default_factory=list)
+    # Nummer der aufgehobenen Rechnung -> Nummer ihres Stornos.
+    cancelled_by: dict = dataclasses.field(default_factory=dict)
+    # Nummer der Schlussrechnung -> Nummern der darin abgesetzten Abschläge.
+    final_invoices: list = dataclasses.field(default_factory=list)
+    # Nummer jedes Dokuments -> seine Währung (#409). Ohne Nummer unter dem
+    # Dateinamen, wie ihn die Meldungen nennen.
+    currency_of: dict = dataclasses.field(default_factory=dict)
+
+    def add(self, file, invoice):
+        if not isinstance(invoice, dict):
+            return
+
+        self.currency_of[as_text(invoice.get("nummer") or file.name)] = currency(invoice)
+        invoice_type = invoice.get("art")
+        if invoice_type == "abschlagsrechnung":
+            self.prepayment_invoices.append((file, invoice))
+        elif invoice_type == "schlussrechnung":
+            self.add_final_invoice(file, invoice)
+        elif invoice_type == "stornorechnung":
+            self.add_cancellation(file, invoice)
+
+    def add_final_invoice(self, file, invoice):
+        deducted = set()
+        for abschlag in invoice.get("abschlaege") or []:
+            if isinstance(abschlag, dict) and "rechnungsnummer" in abschlag:
+                deducted.add(as_text(abschlag["rechnungsnummer"]))
+        self.final_invoices.append((as_text(invoice.get("nummer") or file.name), deducted))
+
+    def add_cancellation(self, file, invoice):
+        cancelled = invoice.get("storniert")
+        if isinstance(cancelled, dict) and "rechnungsnummer" in cancelled:
+            # Ohne eigene Nummer wird der Dateiname genannt: Die Meldung
+            # soll das Storno auffindbar machen, auch wenn die Datei noch
+            # unfertig ist.
+            self.cancelled_by[as_text(cancelled["rechnungsnummer"])] = \
+                as_text(invoice.get("nummer") or file.name)
+
+
+def read_invoice(file, loader):
+    try:
+        return yaml.load(file.read_text(encoding="utf-8"), Loader=loader)
+    except (yaml.YAMLError, UnicodeDecodeError) as error:
+        # Warnen statt still überspringen: Eine kaputte Datei könnte genau
+        # die gesuchte Abschlagsrechnung sein. Eine Zeile genügt; die
+        # ausführliche Meldung gibt der Generator, wenn man die Datei mit
+        # ihm liest.
+        mark = getattr(error, "problem_mark", None)
+        location = f", Zeile {mark.line + 1}" if mark else ""
+        reason = getattr(error, "problem", None) or str(error).splitlines()[0]
+        print(f"Übersprungen, nicht lesbar: {file}{location}: {reason}", file=sys.stderr)
+        return None
+
+
+def read_archive(directory) -> Archive:
+    archive = Archive()
+    # safe_load nähme den Leser in Python, auch wenn libyaml da ist: bei 2000
+    # Dateien rund 13 statt 1,6 Sekunden (#565).
+    loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+    # rglob wie bei naechste-nummer.py: Abschlag und Schlussrechnung liegen
+    # oft in verschiedenen Jahrgängen.
+    for file in sorted(directory.rglob("*.yaml")):
+        archive.add(file, read_invoice(file, loader))
+    return archive
+
+
 def main() -> int:
     p = argparse.ArgumentParser()
     # Die Namen der Oberfläche bleiben deutsch, der Skill ruft sie so auf;
@@ -90,60 +159,14 @@ def main() -> int:
         print(f"Verzeichnis nicht gefunden: {args.directory}", file=sys.stderr)
         return 1
 
-    prepayment_invoices = []
-    # Nummer der aufgehobenen Rechnung -> Nummer ihres Stornos.
-    cancelled_by = {}
-    # Nummer der Schlussrechnung -> Nummern der darin abgesetzten Abschläge.
-    final_invoices = []
-    # Nummer jedes Dokuments -> seine Währung (#409). Ohne Nummer unter dem
-    # Dateinamen, wie ihn die Meldungen nennen.
-    currency_of = {}
-    # safe_load nähme den Leser in Python, auch wenn libyaml da ist: bei 2000
-    # Dateien rund 13 statt 1,6 Sekunden (#565).
-    loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
-    # rglob wie bei naechste-nummer.py: Abschlag und Schlussrechnung liegen
-    # oft in verschiedenen Jahrgängen.
-    for file in sorted(args.directory.rglob("*.yaml")):
-        try:
-            invoice = yaml.load(file.read_text(encoding="utf-8"), Loader=loader)
-        except (yaml.YAMLError, UnicodeDecodeError) as error:
-            # Warnen statt still überspringen: Eine kaputte Datei könnte genau
-            # die gesuchte Abschlagsrechnung sein. Eine Zeile genügt; die
-            # ausführliche Meldung gibt der Generator, wenn man die Datei mit
-            # ihm liest.
-            mark = getattr(error, "problem_mark", None)
-            location = f", Zeile {mark.line + 1}" if mark else ""
-            reason = getattr(error, "problem", None) or str(error).splitlines()[0]
-            print(f"Übersprungen, nicht lesbar: {file}{location}: {reason}", file=sys.stderr)
-            continue
-        if not isinstance(invoice, dict):
-            continue
-
-        currency_of[as_text(invoice.get("nummer") or file.name)] = currency(invoice)
-        invoice_type = invoice.get("art")
-        if invoice_type == "abschlagsrechnung":
-            prepayment_invoices.append((file, invoice))
-        elif invoice_type == "schlussrechnung":
-            deducted = set()
-            for abschlag in invoice.get("abschlaege") or []:
-                if isinstance(abschlag, dict) and "rechnungsnummer" in abschlag:
-                    deducted.add(as_text(abschlag["rechnungsnummer"]))
-            final_invoices.append((as_text(invoice.get("nummer") or file.name), deducted))
-        elif invoice_type == "stornorechnung":
-            cancelled = invoice.get("storniert")
-            if isinstance(cancelled, dict) and "rechnungsnummer" in cancelled:
-                # Ohne eigene Nummer wird der Dateiname genannt: Die Meldung
-                # soll das Storno auffindbar machen, auch wenn die Datei noch
-                # unfertig ist.
-                cancelled_by[as_text(cancelled["rechnungsnummer"])] = \
-                    as_text(invoice.get("nummer") or file.name)
+    archive = read_archive(args.directory)
 
     # Erst jetzt, wo alle Dateien gelesen sind: Ein Storno darf in der
     # Verzeichnisreihenfolge hinter seiner Schlussrechnung liegen.
     deducted_in = {}
     released_by = {}
-    for number, deducted in final_invoices:
-        target = released_by if number in cancelled_by else deducted_in
+    for number, deducted in archive.final_invoices:
+        target = released_by if number in archive.cancelled_by else deducted_in
         for abschlag in deducted:
             target.setdefault(abschlag, []).append(number)
 
@@ -151,10 +174,10 @@ def main() -> int:
         customer = invoice.get("kunde")
         return customer.get("name", "") if isinstance(customer, dict) else ""
 
-    customer_invoices = [(d, r) for d, r in prepayment_invoices if customer_of(r) == args.customer]
+    customer_invoices = [(d, r) for d, r in archive.prepayment_invoices if customer_of(r) == args.customer]
     if not customer_invoices:
         # Ein leicht abweichender Name fiele sonst als "nichts offen" durch.
-        others = sorted({customer_of(r) for _, r in prepayment_invoices} - {""})
+        others = sorted({customer_of(r) for _, r in archive.prepayment_invoices} - {""})
         if others:
             print(f"Keine Abschlagsrechnung an '{args.customer}'. Abschlagsrechnungen gibt es an: "
                   + "; ".join(others), file=sys.stderr)
@@ -167,13 +190,13 @@ def main() -> int:
     reported_cancellations = set()
 
     def check_cancellation_currency(cancelled: str):
-        cancellation = cancelled_by.get(cancelled)
+        cancellation = archive.cancelled_by.get(cancelled)
         if not cancellation or cancellation in reported_cancellations:
             return
         reported_cancellations.add(cancellation)
-        if currency_of[cancellation] != currency_of[cancelled]:
-            print(f"Achtung: Das Storno {cancellation} steht in {currency_of[cancellation]}, "
-                  f"die stornierte Rechnung {cancelled} in {currency_of[cancelled]}.", file=sys.stderr)
+        if archive.currency_of[cancellation] != archive.currency_of[cancelled]:
+            print(f"Achtung: Das Storno {cancellation} steht in {archive.currency_of[cancellation]}, "
+                  f"die stornierte Rechnung {cancelled} in {archive.currency_of[cancelled]}.", file=sys.stderr)
 
     still_open = []
     for file, invoice in sorted(customer_invoices, key=lambda t: as_text(t[1].get("nummer", ""))):
@@ -184,10 +207,10 @@ def main() -> int:
         for final in deducted_in.get(number, []) + released_by.get(number, []):
             check_cancellation_currency(final)
         for final in deducted_in.get(number, []):
-            if currency_of[final] != currency_of[number]:
-                print(f"Achtung: {number} steht in {currency_of[number]}, wird aber in der "
-                      f"Schlussrechnung {final} in {currency_of[final]} abgesetzt.", file=sys.stderr)
-        cancellation = cancelled_by.get(number)
+            if archive.currency_of[final] != archive.currency_of[number]:
+                print(f"Achtung: {number} steht in {archive.currency_of[number]}, wird aber in der "
+                      f"Schlussrechnung {final} in {archive.currency_of[final]} abgesetzt.", file=sys.stderr)
+        cancellation = archive.cancelled_by.get(number)
         if cancellation:
             if number in deducted_in:
                 # Weder offen noch in Ordnung: Eine gültige Schlussrechnung
@@ -215,7 +238,7 @@ def main() -> int:
         # "oder storniert" nur, wenn wirklich eines dabei war – sonst nennt die
         # Meldung einen Grund, den es nicht gibt.
         how = ("abgesetzt oder storniert"
-               if any(as_text(r.get("nummer", "")) in cancelled_by for _, r in customer_invoices)
+               if any(as_text(r.get("nummer", "")) in archive.cancelled_by for _, r in customer_invoices)
                else "abgesetzt")
         print(f"Alle {len(customer_invoices)} Abschlagsrechnungen an '{args.customer}' sind schon {how}.",
               file=sys.stderr)
