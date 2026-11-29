@@ -146,25 +146,31 @@ class Archive:
                 print(f"Achtung: {number} steht in {self.currency_of[number]}, wird aber in der "
                       f"Schlussrechnung {final} in {self.currency_of[final]} abgesetzt.", file=sys.stderr)
 
+    def report_cancelled(self, number, cancellation):
+        if number in self.deducted_in:
+            # Weder offen noch in Ordnung: Eine gültige Schlussrechnung
+            # setzt Geld ab, das der Kunde zurückbekommen hat.
+            print(f"Achtung: {number} ist durch {cancellation} storniert, wird aber in "
+                  f"{final_invoice_phrase(self.deducted_in[number])} abgesetzt.", file=sys.stderr)
+        else:
+            print(f"{number} ist durch {cancellation} storniert – gilt nicht als offen.",
+                  file=sys.stderr)
+
+    def report_deducted(self, number):
+        if len(self.deducted_in[number]) > 1:
+            # Der Generator lehnt dieselbe Nummer zweimal ab, aber nur
+            # innerhalb einer Datei (ADR-0001). Über Dateigrenzen sieht
+            # das nur, wer das Verzeichnis liest (#67).
+            print(f"Achtung: {number} wird mehrfach abgesetzt – in "
+                  f"{final_invoice_phrase(self.deducted_in[number])}.", file=sys.stderr)
+
     def is_open(self, number) -> bool:
         cancellation = self.cancelled_by.get(number)
         if cancellation:
-            if number in self.deducted_in:
-                # Weder offen noch in Ordnung: Eine gültige Schlussrechnung
-                # setzt Geld ab, das der Kunde zurückbekommen hat.
-                print(f"Achtung: {number} ist durch {cancellation} storniert, wird aber in "
-                      f"{final_invoice_phrase(self.deducted_in[number])} abgesetzt.", file=sys.stderr)
-            else:
-                print(f"{number} ist durch {cancellation} storniert – gilt nicht als offen.",
-                      file=sys.stderr)
+            self.report_cancelled(number, cancellation)
             return False
         if number in self.deducted_in:
-            if len(self.deducted_in[number]) > 1:
-                # Der Generator lehnt dieselbe Nummer zweimal ab, aber nur
-                # innerhalb einer Datei (ADR-0001). Über Dateigrenzen sieht
-                # das nur, wer das Verzeichnis liest (#67).
-                print(f"Achtung: {number} wird mehrfach abgesetzt – in "
-                      f"{final_invoice_phrase(self.deducted_in[number])}.", file=sys.stderr)
+            self.report_deducted(number)
             return False
         if number in self.released_by:
             print(f"{number} war in {final_invoice_phrase(self.released_by[number], 'stornierten ')} "
