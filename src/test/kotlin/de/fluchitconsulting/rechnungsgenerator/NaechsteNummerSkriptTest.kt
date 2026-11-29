@@ -117,6 +117,18 @@ class NaechsteNummerSkriptTest : FunSpec({
         result.stderr shouldContain "kaputt.yaml"
     }
 
+    test("eine YAML-Datei, die kein UTF-8 ist, wird mit dem Grund genannt") {
+        // Die Meldung kommt aus str(error), ein UnicodeDecodeError hat kein problem.
+        val dir = archive("R26-011")
+        folder(dir).resolve("latin1.yaml").toFile().writeBytes("kunde: Müller\n".toByteArray(Charsets.ISO_8859_1))
+
+        val result = runScript(dir, "--rechnungsdatum", "2026-08-14")
+
+        result.exitCode shouldBe 0
+        result.stdout shouldBe "R26-012"
+        result.stderr shouldContain "latin1.yaml: 'utf-8' codec can't decode byte 0xfc"
+    }
+
     test("das Rechnungsdatum geht an das Vergabeskript, nicht der Kalender") {
         val result = runScript(archive("R25-003", "R26-001"), "--rechnungsdatum", "2025-12-31")
 
@@ -174,6 +186,16 @@ class NaechsteNummerSkriptTest : FunSpec({
         result.exitCode shouldBe 1
         result.stdout shouldBe ""
         result.stderr shouldContain "R26-011 ist schon belegt"
+    }
+
+    test("ohne Ablageverzeichnis bricht das Skript ab und nennt es") {
+        val dir = createTempDirectory("nummern-test")
+
+        val result = runScript(dir)
+
+        result.exitCode shouldBe 1
+        result.stdout shouldBe ""
+        result.stderr shouldBe "Verzeichnis nicht gefunden: ${folder(dir)}"
     }
 
     test("ohne Vergabeskript bricht das Skript ab und nennt die Vorlage") {
