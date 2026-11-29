@@ -226,8 +226,35 @@ class NaechsteNummerSkriptTest : FunSpec({
         result.stderr shouldBe "Kein Anschluss an die Buchhaltung."
     }
 
+    test("bricht das Vergabeskript ohne Meldung ab, nennt das Skript dessen Code") {
+        val result = runScript(archiveWithShellScript("exit 3"))
+
+        result.exitCode shouldBe 1
+        result.stdout shouldBe ""
+        result.stderr shouldContain "endet mit 3"
+    }
+
+    test("lässt sich das Vergabeskript nicht aufrufen, fragt das Skript, ob es ausführbar ist") {
+        val dir = bareArchive("R26-011")
+        rootFolder(dir).resolve("rechnungsnummer-vergabe").writeText("#!/bin/sh\necho R26-012\n")
+
+        val result = runScript(dir, "--rechnungsdatum", "2026-08-14")
+
+        result.exitCode shouldBe 1
+        result.stdout shouldBe ""
+        result.stderr shouldContain "ist es ausführbar?"
+    }
+
     test("gibt das Vergabeskript mehr als eine Zeile aus, bricht das Skript ab") {
         val result = runScript(archiveWithShellScript("echo R26-001; echo R26-002"))
+
+        result.exitCode shouldBe 1
+        result.stdout shouldBe ""
+        result.stderr shouldContain "genau eine Zeile"
+    }
+
+    test("gibt das Vergabeskript nur eine leere Zeile aus, bricht das Skript ab") {
+        val result = runScript(archiveWithShellScript("echo '  '"))
 
         result.exitCode shouldBe 1
         result.stdout shouldBe ""
