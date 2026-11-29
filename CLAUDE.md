@@ -232,8 +232,9 @@ Gründe stehen in #107, #304, #310, #312, #431, #432 und ADR-0029.
   Wert ist eine Frage und keine Aufgabe: Verlangt ein ADR die Form, etwa das
   `when` ohne `else`, bleibt sie und der Bericht nennt den Befund; sonst
   behebt ihn die Änderung. Vor jedem Umbau, der einen Befund behebt, lädt der
-  Agent den Skill `code-health`. Ziel sind 9.5 je Datei unter `src/main`. Das
-  ist eine Gewohnheit und kein Netz.
+  Agent den Skill `code-health`. Ziel sind 9.5 je Datei unter `src/main` und
+  je Skript, das `build.gradle.kts` in den Skill des Pakets legt. Das ist eine
+  Gewohnheit und kein Netz.
 - `python3` mit PyYAML für die Skripte des `rechnung`-Skills – auch der Build
   ruft sie auf. Sie laufen ab Python 3.9, dem `/usr/bin/python3` von macOS;
   die CI testet sie unter genau dieser Fassung (#553). Fehlt PyYAML, nennt das

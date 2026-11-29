@@ -89,3 +89,18 @@ Aufräumen allein niederschreibt, trifft sie.
   `compile` auf `cc = 9` hält, hatte #578 ausgenommen.
 
 Entschieden am 28.11.2026, umgesetzt in #582.
+
+## Nachtrag vom 29.11.2026: das Ziel gilt auch für die Skripte im Paket
+
+Das Ziel 9.5 gilt je Datei unter `src/main` und je Skript, das
+`build.gradle.kts` in den Skill des Pakets legt: heute `naechste-nummer.py`,
+`offene-abschlaege.py` und die Vorlage `rechnungsnummer-vergabe`. Sie kommen
+mit dem Paket zum Benutzer wie der Hauptcode und laufen im Build wie er.
+Dieselbe Grenze an zwei Stellen verschieden zu ziehen, bräuchte einen Grund,
+den es nicht gibt; aus demselben Grund hat #351 die Regel zu den Bezeichnern
+auf diese Skripte ausgedehnt.
+
+`scripts/deutsche-bezeichner.py` fällt nicht darunter. Es ist ein Werkzeug
+der Entwicklung und geht nicht ins Paket.
+
+Entschieden in der Triage von #603, umgesetzt in #603.

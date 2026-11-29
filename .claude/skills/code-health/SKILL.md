@@ -9,8 +9,9 @@ description: >
 
 # Umbau nach Code Health
 
-Ziel ist **9.5 je Datei unter `src/main`** (ADR-0032). Testcode wird beim
-Ändern abgesichert wie jede Datei (#576), aber nicht eigens angehoben.
+Ziel ist **9.5 je Datei unter `src/main` und je Skript, das
+`build.gradle.kts` in den Skill des Pakets legt** (ADR-0032). Testcode wird
+beim Ändern abgesichert wie jede Datei (#576), aber nicht eigens angehoben.
 
 Ohne verbundenen CodeHealth-MCP gibt es keinen Wert. Sag das und führe den
 Umbau ohne diesen Skill.
@@ -19,7 +20,8 @@ Umbau ohne diesen Skill.
 
 1. **Ausgangswert.** `code_health_score` und `code_health_review` der Datei.
    Notiere den Wert und jeden Befund mit Funktion und Kennzahl (`cc = 16`,
-   `LoC = 149`). Die Datei liegt dafür im Repository, nie als Kopie.
+   `LoC = 149`). Die Datei liegt dafür im Repository, nie als Kopie
+   anderswo; eine Datei ohne Endung steht unter den Messfallen.
 2. **Rezeptbuch lesen**, [`rezepte.md`](rezepte.md), ganz. Ordne jeden Befund
    zu: Ein Rezept greift, er ist bleibend, er ist eine Messfalle, oder er ist
    neu. Einen bleibenden Befund gehst du nicht an; ein neuer, dessen Form ein
