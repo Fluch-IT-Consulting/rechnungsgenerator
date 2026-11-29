@@ -107,10 +107,12 @@ def taken_numbers(directory: pathlib.Path) -> dict[str, pathlib.Path]:
     return taken
 
 
-def allocate(allocator: pathlib.Path, taken: list[str], invoice_date: datetime.date) -> str:
-    """Die Nummer, die das Vergabeskript zu diesen belegten Nummern nennt."""
+def run_allocator(
+    allocator: pathlib.Path, taken: list[str], invoice_date: datetime.date
+) -> subprocess.CompletedProcess:
+    """Ruft das Vergabeskript mit den belegten Nummern auf stdin auf."""
     try:
-        run = subprocess.run(
+        return subprocess.run(
             [str(allocator), invoice_date.isoformat()],
             input="".join(f"{number}\n" for number in taken),
             capture_output=True,
@@ -119,6 +121,10 @@ def allocate(allocator: pathlib.Path, taken: list[str], invoice_date: datetime.d
         )
     except OSError as error:
         raise Refusal(f"Das Vergabeskript {allocator} lässt sich nicht aufrufen, ist es ausführbar? {error}")
+
+
+def read_number(allocator: pathlib.Path, run: subprocess.CompletedProcess) -> str:
+    """Die Nummer aus der Antwort; bricht ab, wenn das Vergabeskript abbrach oder nicht genau sie ausgab."""
     # Nur die Meldung, nicht den Code: Ein Vergabeskript, das mit 3 endet,
     # sähe sonst wie ein Vorschlag aus.
     if run.returncode != 0:
@@ -129,6 +135,12 @@ def allocate(allocator: pathlib.Path, taken: list[str], invoice_date: datetime.d
             f"Das Vergabeskript {allocator} muss genau eine Zeile ausgeben, die Nummer. Es gab aus: {run.stdout!r}"
         )
     return lines[0]
+
+
+def allocate(allocator: pathlib.Path, taken: list[str], invoice_date: datetime.date) -> str:
+    """Die Nummer, die das Vergabeskript zu diesen belegten Nummern nennt."""
+    run = run_allocator(allocator, taken, invoice_date)
+    return read_number(allocator, run)
 
 
 def check(number: str, taken: dict[str, pathlib.Path], seller_config: Optional[pathlib.Path], origin: str) -> None:
