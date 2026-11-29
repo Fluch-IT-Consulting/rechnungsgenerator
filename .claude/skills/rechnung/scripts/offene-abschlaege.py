@@ -87,6 +87,8 @@ class Archive:
     # Nummer jedes Dokuments -> seine Währung (#409). Ohne Nummer unter dem
     # Dateinamen, wie ihn die Meldungen nennen.
     currency_of: dict = dataclasses.field(default_factory=dict)
+    deducted_in: dict = dataclasses.field(default_factory=dict)
+    released_by: dict = dataclasses.field(default_factory=dict)
 
     def add(self, file, invoice):
         if not isinstance(invoice, dict):
@@ -117,6 +119,12 @@ class Archive:
             self.cancelled_by[as_text(cancelled["rechnungsnummer"])] = \
                 as_text(invoice.get("nummer") or file.name)
 
+    def split_final_invoices(self):
+        for number, deducted in self.final_invoices:
+            target = self.released_by if number in self.cancelled_by else self.deducted_in
+            for abschlag in deducted:
+                target.setdefault(abschlag, []).append(number)
+
 
 def read_invoice(file, loader):
     try:
@@ -145,6 +153,24 @@ def read_archive(directory) -> Archive:
     return archive
 
 
+def customer_of(invoice) -> str:
+    customer = invoice.get("kunde")
+    return customer.get("name", "") if isinstance(customer, dict) else ""
+
+
+def customer_prepayment_invoices(archive, customer, directory) -> list:
+    found = [(d, r) for d, r in archive.prepayment_invoices if customer_of(r) == customer]
+    if not found:
+        # Ein leicht abweichender Name fiele sonst als "nichts offen" durch.
+        others = sorted({customer_of(r) for _, r in archive.prepayment_invoices} - {""})
+        if others:
+            print(f"Keine Abschlagsrechnung an '{customer}'. Abschlagsrechnungen gibt es an: "
+                  + "; ".join(others), file=sys.stderr)
+        else:
+            print(f"Keine Abschlagsrechnung im Verzeichnis {directory}.", file=sys.stderr)
+    return found
+
+
 def main() -> int:
     p = argparse.ArgumentParser()
     # Die Namen der Oberfläche bleiben deutsch, der Skill ruft sie so auf;
@@ -163,26 +189,10 @@ def main() -> int:
 
     # Erst jetzt, wo alle Dateien gelesen sind: Ein Storno darf in der
     # Verzeichnisreihenfolge hinter seiner Schlussrechnung liegen.
-    deducted_in = {}
-    released_by = {}
-    for number, deducted in archive.final_invoices:
-        target = released_by if number in archive.cancelled_by else deducted_in
-        for abschlag in deducted:
-            target.setdefault(abschlag, []).append(number)
+    archive.split_final_invoices()
 
-    def customer_of(invoice) -> str:
-        customer = invoice.get("kunde")
-        return customer.get("name", "") if isinstance(customer, dict) else ""
-
-    customer_invoices = [(d, r) for d, r in archive.prepayment_invoices if customer_of(r) == args.customer]
+    customer_invoices = customer_prepayment_invoices(archive, args.customer, args.directory)
     if not customer_invoices:
-        # Ein leicht abweichender Name fiele sonst als "nichts offen" durch.
-        others = sorted({customer_of(r) for _, r in archive.prepayment_invoices} - {""})
-        if others:
-            print(f"Keine Abschlagsrechnung an '{args.customer}'. Abschlagsrechnungen gibt es an: "
-                  + "; ".join(others), file=sys.stderr)
-        else:
-            print(f"Keine Abschlagsrechnung im Verzeichnis {args.directory}.", file=sys.stderr)
         return 0
 
     # Ein Storno wird einmal gemeldet, auch wenn es eine Schlussrechnung über
@@ -204,33 +214,33 @@ def main() -> int:
         # Die Währung vor allem anderen: Sie gilt unabhängig davon, ob der
         # Abschlag danach offen ist.
         check_cancellation_currency(number)
-        for final in deducted_in.get(number, []) + released_by.get(number, []):
+        for final in archive.deducted_in.get(number, []) + archive.released_by.get(number, []):
             check_cancellation_currency(final)
-        for final in deducted_in.get(number, []):
+        for final in archive.deducted_in.get(number, []):
             if archive.currency_of[final] != archive.currency_of[number]:
                 print(f"Achtung: {number} steht in {archive.currency_of[number]}, wird aber in der "
                       f"Schlussrechnung {final} in {archive.currency_of[final]} abgesetzt.", file=sys.stderr)
         cancellation = archive.cancelled_by.get(number)
         if cancellation:
-            if number in deducted_in:
+            if number in archive.deducted_in:
                 # Weder offen noch in Ordnung: Eine gültige Schlussrechnung
                 # setzt Geld ab, das der Kunde zurückbekommen hat.
                 print(f"Achtung: {number} ist durch {cancellation} storniert, wird aber in "
-                      f"{final_invoice_phrase(deducted_in[number])} abgesetzt.", file=sys.stderr)
+                      f"{final_invoice_phrase(archive.deducted_in[number])} abgesetzt.", file=sys.stderr)
             else:
                 print(f"{number} ist durch {cancellation} storniert – gilt nicht als offen.",
                       file=sys.stderr)
             continue
-        if number in deducted_in:
-            if len(deducted_in[number]) > 1:
+        if number in archive.deducted_in:
+            if len(archive.deducted_in[number]) > 1:
                 # Der Generator lehnt dieselbe Nummer zweimal ab, aber nur
                 # innerhalb einer Datei (ADR-0001). Über Dateigrenzen sieht
                 # das nur, wer das Verzeichnis liest (#67).
                 print(f"Achtung: {number} wird mehrfach abgesetzt – in "
-                      f"{final_invoice_phrase(deducted_in[number])}.", file=sys.stderr)
+                      f"{final_invoice_phrase(archive.deducted_in[number])}.", file=sys.stderr)
             continue
-        if number in released_by:
-            print(f"{number} war in {final_invoice_phrase(released_by[number], 'stornierten ')} "
+        if number in archive.released_by:
+            print(f"{number} war in {final_invoice_phrase(archive.released_by[number], 'stornierten ')} "
                   f"abgesetzt – gilt wieder als offen.", file=sys.stderr)
         still_open.append((file, invoice))
         print(f"{invoice.get('nummer')}\t{invoice.get('datum')}\t{file}")
