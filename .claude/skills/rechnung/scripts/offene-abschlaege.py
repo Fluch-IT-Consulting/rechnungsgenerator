@@ -89,6 +89,9 @@ class Archive:
     currency_of: dict = dataclasses.field(default_factory=dict)
     deducted_in: dict = dataclasses.field(default_factory=dict)
     released_by: dict = dataclasses.field(default_factory=dict)
+    # Ein Storno wird einmal gemeldet, auch wenn es eine Schlussrechnung über
+    # mehrere Abschläge aufhebt.
+    reported_cancellations: set = dataclasses.field(default_factory=set)
 
     def add(self, file, invoice):
         if not isinstance(invoice, dict):
@@ -124,6 +127,49 @@ class Archive:
             target = self.released_by if number in self.cancelled_by else self.deducted_in
             for abschlag in deducted:
                 target.setdefault(abschlag, []).append(number)
+
+    def check_cancellation_currency(self, cancelled: str):
+        cancellation = self.cancelled_by.get(cancelled)
+        if not cancellation or cancellation in self.reported_cancellations:
+            return
+        self.reported_cancellations.add(cancellation)
+        if self.currency_of[cancellation] != self.currency_of[cancelled]:
+            print(f"Achtung: Das Storno {cancellation} steht in {self.currency_of[cancellation]}, "
+                  f"die stornierte Rechnung {cancelled} in {self.currency_of[cancelled]}.", file=sys.stderr)
+
+    def check_currencies(self, number):
+        self.check_cancellation_currency(number)
+        for final in self.deducted_in.get(number, []) + self.released_by.get(number, []):
+            self.check_cancellation_currency(final)
+        for final in self.deducted_in.get(number, []):
+            if self.currency_of[final] != self.currency_of[number]:
+                print(f"Achtung: {number} steht in {self.currency_of[number]}, wird aber in der "
+                      f"Schlussrechnung {final} in {self.currency_of[final]} abgesetzt.", file=sys.stderr)
+
+    def is_open(self, number) -> bool:
+        cancellation = self.cancelled_by.get(number)
+        if cancellation:
+            if number in self.deducted_in:
+                # Weder offen noch in Ordnung: Eine gültige Schlussrechnung
+                # setzt Geld ab, das der Kunde zurückbekommen hat.
+                print(f"Achtung: {number} ist durch {cancellation} storniert, wird aber in "
+                      f"{final_invoice_phrase(self.deducted_in[number])} abgesetzt.", file=sys.stderr)
+            else:
+                print(f"{number} ist durch {cancellation} storniert – gilt nicht als offen.",
+                      file=sys.stderr)
+            return False
+        if number in self.deducted_in:
+            if len(self.deducted_in[number]) > 1:
+                # Der Generator lehnt dieselbe Nummer zweimal ab, aber nur
+                # innerhalb einer Datei (ADR-0001). Über Dateigrenzen sieht
+                # das nur, wer das Verzeichnis liest (#67).
+                print(f"Achtung: {number} wird mehrfach abgesetzt – in "
+                      f"{final_invoice_phrase(self.deducted_in[number])}.", file=sys.stderr)
+            return False
+        if number in self.released_by:
+            print(f"{number} war in {final_invoice_phrase(self.released_by[number], 'stornierten ')} "
+                  f"abgesetzt – gilt wieder als offen.", file=sys.stderr)
+        return True
 
 
 def read_invoice(file, loader):
@@ -195,55 +241,15 @@ def main() -> int:
     if not customer_invoices:
         return 0
 
-    # Ein Storno wird einmal gemeldet, auch wenn es eine Schlussrechnung über
-    # mehrere Abschläge aufhebt.
-    reported_cancellations = set()
-
-    def check_cancellation_currency(cancelled: str):
-        cancellation = archive.cancelled_by.get(cancelled)
-        if not cancellation or cancellation in reported_cancellations:
-            return
-        reported_cancellations.add(cancellation)
-        if archive.currency_of[cancellation] != archive.currency_of[cancelled]:
-            print(f"Achtung: Das Storno {cancellation} steht in {archive.currency_of[cancellation]}, "
-                  f"die stornierte Rechnung {cancelled} in {archive.currency_of[cancelled]}.", file=sys.stderr)
-
     still_open = []
     for file, invoice in sorted(customer_invoices, key=lambda t: as_text(t[1].get("nummer", ""))):
         number = as_text(invoice.get("nummer", ""))
         # Die Währung vor allem anderen: Sie gilt unabhängig davon, ob der
         # Abschlag danach offen ist.
-        check_cancellation_currency(number)
-        for final in archive.deducted_in.get(number, []) + archive.released_by.get(number, []):
-            check_cancellation_currency(final)
-        for final in archive.deducted_in.get(number, []):
-            if archive.currency_of[final] != archive.currency_of[number]:
-                print(f"Achtung: {number} steht in {archive.currency_of[number]}, wird aber in der "
-                      f"Schlussrechnung {final} in {archive.currency_of[final]} abgesetzt.", file=sys.stderr)
-        cancellation = archive.cancelled_by.get(number)
-        if cancellation:
-            if number in archive.deducted_in:
-                # Weder offen noch in Ordnung: Eine gültige Schlussrechnung
-                # setzt Geld ab, das der Kunde zurückbekommen hat.
-                print(f"Achtung: {number} ist durch {cancellation} storniert, wird aber in "
-                      f"{final_invoice_phrase(archive.deducted_in[number])} abgesetzt.", file=sys.stderr)
-            else:
-                print(f"{number} ist durch {cancellation} storniert – gilt nicht als offen.",
-                      file=sys.stderr)
-            continue
-        if number in archive.deducted_in:
-            if len(archive.deducted_in[number]) > 1:
-                # Der Generator lehnt dieselbe Nummer zweimal ab, aber nur
-                # innerhalb einer Datei (ADR-0001). Über Dateigrenzen sieht
-                # das nur, wer das Verzeichnis liest (#67).
-                print(f"Achtung: {number} wird mehrfach abgesetzt – in "
-                      f"{final_invoice_phrase(archive.deducted_in[number])}.", file=sys.stderr)
-            continue
-        if number in archive.released_by:
-            print(f"{number} war in {final_invoice_phrase(archive.released_by[number], 'stornierten ')} "
-                  f"abgesetzt – gilt wieder als offen.", file=sys.stderr)
-        still_open.append((file, invoice))
-        print(f"{invoice.get('nummer')}\t{invoice.get('datum')}\t{file}")
+        archive.check_currencies(number)
+        if archive.is_open(number):
+            still_open.append((file, invoice))
+            print(f"{invoice.get('nummer')}\t{invoice.get('datum')}\t{file}")
     if not still_open:
         # "oder storniert" nur, wenn wirklich eines dabei war – sonst nennt die
         # Meldung einen Grund, den es nicht gibt.
