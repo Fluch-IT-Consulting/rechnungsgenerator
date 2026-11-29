@@ -293,14 +293,12 @@ Neue Einträge kommen mit dem Pull Request des Umbaus, der sie gefunden hat
   dass sich der Anteil der Strings ändert
 - **Bedingungen:** Gemeldet wird er erst, wenn die Datei mindestens 7
   Funktionen und zusammen mindestens 12 Argumente hat, und dann ab einem
-  Anteil von 40 %. Eine Funktion ohne Argumente zählt bei den 7 mit.
+  Anteil von 39 %. Eine Funktion ohne Argumente zählt bei den 7 mit.
   Lokale Funktionen einer Kotest-Spezifikation zählen, der Konstruktor einer
   lokalen `data class` nicht.
-- **Grenzen:** Ausgemessen an Dateien aus einzeiligen Funktionen und an
-  einem Test. Die Schwelle liegt zwischen 38 % und 40 %, genauer nicht.
-  Primitive Obsession kam in denselben Versuchen bei derselben Mindestzahl
-  an Funktionen und ab 11 Argumenten primitiven Typs; das ist nicht weiter
-  ausgemessen.
+- **Grenzen:** Ausgemessen an Kotlin-Dateien aus einzeiligen Funktionen und
+  an einem Test. Die Schwelle liegt zwischen 38.5 % und 39.3 %. Primitive
+  Obsession hat ein eigenes Mindestmaß, siehe dort.
 - **Mechanismus:** Taucht der Befund nach einem Schritt auf, zuerst
   Funktionen und Argumente zählen. Hat der Schritt die Datei über eine der
   beiden Grenzen gehoben, ist der Befund nicht neu, er war vorher nur
@@ -312,11 +310,43 @@ Neue Einträge kommen mit dem Pull Request des Umbaus, der sie gefunden hat
     12: Befund. 8 Funktionen mit 11 String-Argumenten: kein Befund; 11 mit
     12: Befund. 6 Funktionen mit 12 Argumenten und eine ohne: Befund.
   - Anteil bei 13 und 20 Funktionen: 40 % und 46 % Befund, 38 % und 35 %
-    nicht.
+    nicht. Bei 28 Funktionen 39 % Befund, aus der Messung zu Primitive
+    Obsession (#613).
   - `NaechsteNummerSkriptTest.kt` (Test): vor #564 3 Funktionen, 6
     Argumente, 50 %, 10.0; seit #564 8 Funktionen, 13 Argumente, 54 %,
     9.68. Im Arbeitsbaum ohne `folder` 7 Funktionen, 12 Argumente, 58 %:
     9.68; ohne `runScript` 7 Funktionen, 11 Argumente, 55 %: 10.0.
+
+### Mindestmaß für Primitive Obsession
+
+- **Befund:** Primitive Obsession, der kommt oder geht, ohne dass sich der
+  Anteil primitiver Argumente ändert
+- **Bedingungen:** Gemeldet wird er erst, wenn die Datei mindestens 7
+  Funktionen und mindestens 11 Argumente primitiven Typs hat, und dann bei
+  einem Anteil über 30 % aller Argumente. Eine Funktion ohne Argumente zählt
+  bei den 7 mit, wie bei String Heavy Function Arguments. Primitiv sind
+  `String`, `Int`, `Long`, `Double`, `Boolean` und `Char`, nicht aber
+  `List<String>`, `BigDecimal`, `LocalDate` oder `Any`. Der Anteil zählt
+  Argumente, auch wenn die Meldung von „functions“ spricht.
+- **Grenzen:** Ausgemessen an Kotlin-Dateien aus einzeiligen Funktionen.
+  Eine Datei aus Strings trägt oft beide Befunde, dann 9.38 statt 9.68.
+- **Mechanismus:** Wie beim Mindestmaß für String Heavy Function Arguments:
+  zuerst Funktionen und primitive Argumente zählen. Eine Funktion, ein
+  Argument oder ein Allerweltstyp wie `List<String>`, nur um unter das
+  Mindestmaß zu kommen, ist Kosmetik.
+- **Beleg:** Messung vom 29.11.2026 (#613), jede Datei mit
+  `code_health_review`:
+  - 10 Funktionen mit je einem `String`: kein Befund; 11: Befund. 10
+    `String` neben 5 `Path`, 67 %: kein Befund, wohl aber String Heavy
+    Function Arguments. 6 Funktionen mit 12 `String`: kein Befund; dazu
+    eine ohne Argumente: Befund.
+  - Je 12 Funktionen mit einem Argument: Befund für `String`, `Int`,
+    `Long`, `Double`, `Boolean` und `Char`, keiner für `List<String>`,
+    `BigDecimal`, `LocalDate` und `Any`.
+  - Anteil, 11 bis 15 `String` neben `Path`: 31.4 %, 30.6 % und 30.2 %
+    Befund; 30.0 %, 29.7 % und 25 % nicht.
+  - 11 Funktionen mit je einem `String` und einem `Path`: gemeldet als
+    50 %.
 
 ### Dateien ohne Wert
 
