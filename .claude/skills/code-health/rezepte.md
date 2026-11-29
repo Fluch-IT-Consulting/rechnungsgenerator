@@ -102,6 +102,11 @@ Neue Einträge kommen mit dem Pull Request des Umbaus, der sie gefunden hat
     Aufruf wurde `return subprocess.run(…)`. Complex Method war schon nach
     dem ersten Schritt weg, 9.09 → 9.38; Overall Code Complexity blieb,
     siehe „Mittelwert über die Funktionen“.
+  - #609, `naechste-nummer.py`: `taken_numbers` ruft je Datei
+    `read_invoice`, benannt und geformt wie in `offene-abschlaege.py`; aus
+    dem `continue` wurde `return None`. `next_number` beginnt mit
+    `allocator_of`, den Vorbedingungen der Ablage. 9.38 → 10.0, Overall Code
+    Complexity ist weg.
 
 ### Benannte Bedingung
 
@@ -205,6 +210,12 @@ Neue Einträge kommen mit dem Pull Request des Umbaus, der sie gefunden hat
   Test bekamen vorher einen. Rot wurde das Netz vorn ohne die belegten
   Nummern auf stdin, mit 12 von 28 Tests, und hinten ohne die Prüfung auf
   genau eine Zeile; 997 Tests mit `-PohneToolchain`.
+  #609, `naechste-nummer.py`: `raise Refusal(` 9, `print(` 5 und
+  `file=sys.stderr` 3 vorher wie nachher, `continue` 1 → 0, `return`
+  13 → 16. Zwei Ausgänge ohne Test bekamen vorher einen. Rot wurde das Netz
+  ohne die Warnung in `read_invoice` und ohne die Prüfung auf das
+  Vergabeskript in `allocator_of`, je mit zwei Tests; 999 Tests mit
+  `-PohneToolchain`.
 
 ## Messfallen
 
@@ -271,6 +282,10 @@ Neue Einträge kommen mit dem Pull Request des Umbaus, der sie gefunden hat
   `read_yaml` aus `taken_numbers` allein 9.38 und mit `allocator_of` aus
   `next_number` 10.0. Der Befund blieb im Bericht, das Issue schloss eigens
   dafür geschriebene Funktionen aus.
+  #609, `naechste-nummer.py`: dieselben zwei Abschnitte, 9.38 → 10.0. Sie
+  galten nicht als Kosmetik, weil jeder einen Grund ohne die Messung hat:
+  `read_invoice` folgt dem Nachbarskript, `allocator_of` bündelt die
+  Vorbedingungen der Ablage.
 
 ### Dateien ohne Wert
 
