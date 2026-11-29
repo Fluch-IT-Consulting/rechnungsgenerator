@@ -80,11 +80,15 @@ class OffeneAbschlaegeSkriptTest : FunSpec({
         return dir
     }
 
-    fun runWith(interpreter: List<String>, dir: Path): ScriptRun {
+    fun runWith(
+        interpreter: List<String>,
+        dir: Path,
+        directory: Path = dir,
+    ): ScriptRun {
         val stdout = dir.resolve("stdout.txt")
         val stderr = dir.resolve("stderr.txt")
         val process =
-            ProcessBuilder(interpreter + listOf(script, dir.toString(), customer))
+            ProcessBuilder(interpreter + listOf(script, directory.toString(), customer))
                 .redirectOutput(stdout.toFile())
                 .redirectError(stderr.toFile())
                 .start()
@@ -253,6 +257,42 @@ class OffeneAbschlaegeSkriptTest : FunSpec({
 
             runScript(dir).stderr shouldNotContain "Achtung"
         }
+    }
+
+    test("ein Verzeichnis, das es nicht gibt, wird genannt") {
+        val dir = archive()
+        val missing = dir.resolve("fehlt")
+
+        val result = runWith(listOf("python3"), dir, directory = missing)
+
+        result.exitCode shouldBe 1
+        result.stdout shouldBe ""
+        result.stderr shouldContain "Verzeichnis nicht gefunden: $missing"
+    }
+
+    test("an einen abweichenden Namen nennt die Meldung die Kunden, die es gibt") {
+        val dir =
+            archive(
+                "r009.yaml" to prepaymentInvoice("R26-009", "2026-06-15").replace(customer, "Beispiel Software AG"),
+                "r011.yaml" to prepaymentInvoice("R26-011", "2026-07-15").replace(customer, "Beispiel Software"),
+            )
+
+        val result = runScript(dir)
+
+        result.exitCode shouldBe 0
+        result.stdout shouldBe ""
+        result.stderr shouldContain
+            "Keine Abschlagsrechnung an '$customer'. Abschlagsrechnungen gibt es an: Beispiel Software; Beispiel Software AG"
+    }
+
+    test("ohne jede Abschlagsrechnung nennt die Meldung das Verzeichnis") {
+        val dir = archive("r014.yaml" to finalInvoice("R26-014", "R26-009"))
+
+        val result = runScript(dir)
+
+        result.exitCode shouldBe 0
+        result.stdout shouldBe ""
+        result.stderr shouldContain "Keine Abschlagsrechnung im Verzeichnis $dir."
     }
 
     test("ohne Storno bleibt die Schlussmeldung, wie sie war") {
