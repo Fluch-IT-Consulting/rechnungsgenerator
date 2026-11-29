@@ -287,6 +287,37 @@ Neue Einträge kommen mit dem Pull Request des Umbaus, der sie gefunden hat
   `read_invoice` folgt dem Nachbarskript, `allocator_of` bündelt die
   Vorbedingungen der Ablage.
 
+### Mindestmaß für String Heavy Function Arguments
+
+- **Befund:** String Heavy Function Arguments, der kommt oder geht, ohne
+  dass sich der Anteil der Strings ändert
+- **Bedingungen:** Gemeldet wird er erst, wenn die Datei mindestens 7
+  Funktionen und zusammen mindestens 12 Argumente hat, und dann ab einem
+  Anteil von 40 %. Eine Funktion ohne Argumente zählt bei den 7 mit.
+  Lokale Funktionen einer Kotest-Spezifikation zählen, der Konstruktor einer
+  lokalen `data class` nicht.
+- **Grenzen:** Ausgemessen an Dateien aus einzeiligen Funktionen und an
+  einem Test. Die Schwelle liegt zwischen 38 % und 40 %, genauer nicht.
+  Primitive Obsession kam in denselben Versuchen bei derselben Mindestzahl
+  an Funktionen und ab 11 Argumenten primitiven Typs; das ist nicht weiter
+  ausgemessen.
+- **Mechanismus:** Taucht der Befund nach einem Schritt auf, zuerst
+  Funktionen und Argumente zählen. Hat der Schritt die Datei über eine der
+  beiden Grenzen gehoben, ist der Befund nicht neu, er war vorher nur
+  unsichtbar. Eine Funktion zu streichen oder einzufügen, um unter oder über
+  das Mindestmaß zu kommen, ist Kosmetik und kein Umbau.
+- **Beleg:** Messung vom 29.11.2026 (#611), jede Datei mit
+  `code_health_review`:
+  - 3 Funktionen mit 12 String-Argumenten und 6 mit 24: kein Befund; 7 mit
+    12: Befund. 8 Funktionen mit 11 String-Argumenten: kein Befund; 11 mit
+    12: Befund. 6 Funktionen mit 12 Argumenten und eine ohne: Befund.
+  - Anteil bei 13 und 20 Funktionen: 40 % und 46 % Befund, 38 % und 35 %
+    nicht.
+  - `NaechsteNummerSkriptTest.kt` (Test): vor #564 3 Funktionen, 6
+    Argumente, 50 %, 10.0; seit #564 8 Funktionen, 13 Argumente, 54 %,
+    9.68. Im Arbeitsbaum ohne `folder` 7 Funktionen, 12 Argumente, 58 %:
+    9.68; ohne `runScript` 7 Funktionen, 11 Argumente, 55 %: 10.0.
+
 ### Dateien ohne Wert
 
 - **Befund:** keiner – `Could not determine Code Health score.`
