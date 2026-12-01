@@ -98,7 +98,7 @@ Copyright (c) 2004-2023 QOS.ch; der Lizenztext liegt beiden JARs als
 ## GPL v3 oder höher **oder** MPL 2.0 oder höher
 
 Doppelt lizenziert; für dieses Programm ist **MPL-2.0** gewählt. GPLv3 schlüge
-auf das Ganze durch (ADR-0014).
+auf das Ganze durch (ADR-0047).
 
 Quelltext und Lizenzangaben: <https://verapdf.org/> und
 <https://github.com/veraPDF>

@@ -449,7 +449,7 @@ class ToolchainIntegrationTest : FunSpec({
         }
 
     /**
-     * ADR-0014. Wird er rot, laufen Bibliothek und Programm auseinander, und das
+     * ADR-0047. Wird er rot, laufen Bibliothek und Programm auseinander, und das
      * soll er melden. Verglichen werden Regelkennungen, nicht der Wortlaut: Nur
      * das Programm füllt ihn mit den Werten des Dokuments. Bei `kein-pdf.pdf`
      * gibt es kein Urteil, dort gilt der Vertrag der Naht (#294).

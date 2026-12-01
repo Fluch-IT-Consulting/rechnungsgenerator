@@ -27,7 +27,7 @@ und Toolchain je Modul – ohne Nutznießer.
 
 `InvoiceRenderer`, `CiiWriter`, `YamlLoader` und die Regelgruppen sind
 `object`s. Gereicht wird, was ein Test ersetzen muss: `execute` bekommt die
-`TypesetterFactory` (ADR-0014), den PDF-Betrachter und die Ausgabeströme.
+`TypesetterFactory` (ADR-0047), den PDF-Betrachter und die Ausgabeströme.
 `LuaLatexTypesetter` baut sich `LatexCompiler(LuaLatex(ExternalTool))`
 dagegen selbst. Erwartet war, dass ein zweiter Ausgabemodus die Singletons
 bricht. Seit ZUGFeRD stehen `InvoiceRenderer` und

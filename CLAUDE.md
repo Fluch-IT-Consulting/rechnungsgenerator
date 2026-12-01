@@ -168,7 +168,7 @@ Gründe stehen in #107, #304, #310, #312, #431, #432 und ADR-0029.
   Bringt er eine neue ZUGFeRD-Fassung mit, braucht `CiiWriterTest` den neuen
   Pfad zum Schematron (`/xslt/ZF_…`).
 - Externe Programme laufen über `ProcessRunner`.
-- veraPDF ist unter **MPL-2.0** eingebunden, nicht unter GPLv3+ (ADR-0014).
+- veraPDF ist unter **MPL-2.0** eingebunden, nicht unter GPLv3+ (ADR-0047).
 
 ### Kommandos
 

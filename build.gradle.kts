@@ -161,7 +161,7 @@ configurations.named("ktlint") {
 // Das Blatt setzt LuaLaTeX, und ZUGFeRD ist immer CII. Ausgeschlossen an
 // implementation und nicht erst am runtimeClasspath, damit die Tests mit dem
 // Klassenpfad laufen, der ausgeliefert wird: Fehlt doch eine Klasse, soll der
-// Build rot werden. Am Prüfer selbst wird nichts gekürzt (Nachtrag zu ADR-0014).
+// Build rot werden. Am Prüfer selbst wird nichts gekürzt (ADR-0047).
 configurations.implementation {
     exclude(group = "org.apache.xmlgraphics")
     exclude(group = "com.helger", module = "en16931-cii2ubl")

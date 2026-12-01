@@ -57,7 +57,7 @@ data class ValidationResult(
         }
 }
 
-/** Die PDF/A-Prüfung, nicht die Prüfung der Rechnung (ADR-0004). Eingebaut ist die Vorgabe, extern das unabhängige Urteil (ADR-0014). */
+/** Die PDF/A-Prüfung, nicht die Prüfung der Rechnung (ADR-0004). Eingebaut ist die Vorgabe, extern das unabhängige Urteil (ADR-0047). */
 interface PdfAValidator {
     fun checkAvailable()
 

@@ -37,7 +37,7 @@ Daneben braucht das Programm im PATH:
   Programm prüft das beim Start und sagt es, wenn es fehlt.
 - nur für `--externe-pdfa-pruefung`: [veraPDF](https://verapdf.org/) –
   `brew install verapdf`. Ohne den Schalter prüft eine eingebaute Fassung
-  derselben Bibliothek (ADR-0014).
+  derselben Bibliothek (ADR-0047).
 
 ## Die erste Rechnung
 
