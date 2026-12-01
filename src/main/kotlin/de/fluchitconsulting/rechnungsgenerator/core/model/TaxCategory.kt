@@ -114,7 +114,7 @@ enum class TaxCategory(
 
     /**
      * Bei AE „Reverse charge“, der Begriff aus Anlage 8 UStAE; bei K und G die Wörter der Richtlinie. Nie
-     * „zero-rated“, das ist hier Z (ADR-0025).
+     * „zero-rated“, das ist hier Z (ADR-0037).
      */
     fun defaultReason(language: Language): String? =
         when (language) {

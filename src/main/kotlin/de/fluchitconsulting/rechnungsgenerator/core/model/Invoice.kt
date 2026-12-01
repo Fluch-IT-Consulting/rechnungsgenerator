@@ -19,7 +19,7 @@ data class Invoice(
     @SerialName("datum") val issueDate: IsoDate,
     // BT-3
     @SerialName("art") val type: InvoiceType = InvoiceType.INVOICE,
-    // In der Rechnung und nicht in den Stammdaten: Die Sprache gehört zum Kunden (ADR-0025).
+    // In der Rechnung und nicht in den Stammdaten: Die Sprache gehört zum Kunden (ADR-0037).
     @SerialName("sprache") val language: Language = Language.GERMAN,
     // BT-5 (ADR-0026)
     @SerialName("waehrung") val currency: Currency = Currency.EUR,

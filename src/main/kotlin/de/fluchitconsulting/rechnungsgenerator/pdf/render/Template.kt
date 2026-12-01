@@ -8,7 +8,7 @@ import de.fluchitconsulting.rechnungsgenerator.core.values.Language
 internal val PLACEHOLDER = Regex("<<([A-Z_]+)>>")
 
 /**
- * Eine geprüfte Vorlage samt Sprachdatei (ADR-0017, ADR-0025). Gebaut wird nur über [of]; ein Mangel der Vorlage
+ * Eine geprüfte Vorlage samt Sprachdatei (ADR-0017, ADR-0037). Gebaut wird nur über [of]; ein Mangel der Vorlage
  * ist ein Eingabefehler, denn ein Design kann auch von außen kommen. Liefert der Renderer falsche Werte, ist das
  * dagegen ein Fehler im Programm und ein [check].
  */

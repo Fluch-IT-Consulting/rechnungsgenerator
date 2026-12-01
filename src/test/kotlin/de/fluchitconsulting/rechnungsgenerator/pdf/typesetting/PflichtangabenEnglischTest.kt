@@ -13,7 +13,7 @@ import java.nio.file.Path
 import kotlin.io.path.readText
 import kotlin.io.path.writeText
 
-/** ADR-0025 */
+/** ADR-0037 */
 class PflichtangabenEnglischTest : FunSpec({
     tags(Toolchain)
 
