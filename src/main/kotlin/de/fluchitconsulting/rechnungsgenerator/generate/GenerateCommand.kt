@@ -13,10 +13,7 @@ import de.fluchitconsulting.rechnungsgenerator.core.calculation.CalculatedInvoic
 import de.fluchitconsulting.rechnungsgenerator.core.model.Root
 import de.fluchitconsulting.rechnungsgenerator.core.model.YamlLoader
 import de.fluchitconsulting.rechnungsgenerator.core.rules.RejectedException
-import de.fluchitconsulting.rechnungsgenerator.pdf.einvoice.CiiWriter
-import de.fluchitconsulting.rechnungsgenerator.pdf.render.InvoiceRenderer
-import de.fluchitconsulting.rechnungsgenerator.pdf.sheet.MandatoryDetails
-import de.fluchitconsulting.rechnungsgenerator.pdf.sheet.Sheet
+import de.fluchitconsulting.rechnungsgenerator.pdf.InvoicePdf
 import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.LuaLatexTypesetter
 import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.TypesetPdf
 import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.TypesetterFactory
@@ -102,32 +99,30 @@ class GenerateCommand(
                 is Verdict.Accepted -> verdict.invoice
                 is Verdict.Rejected -> throw RejectedException(verdict.aborts)
             }
-        val einvoice = if (zugferd) CiiWriter.write(acceptedInvoice).toByteArray() else null
+        val invoicePdf = InvoicePdf.of(acceptedInvoice, eInvoice = zugferd)
 
         // Eine angenommene Rechnung hat immer einen Jobnamen (#150); aus ihm bildet pdfx die DocumentID (#297).
         val jobName = acceptedInvoice.fileBaseName
         // Geprüft vor dem Satz: Ein Lauf, dessen Ergebnis nirgends hin darf, wäre vergeudet.
         val target = protectedTarget()
 
-        val rendered = InvoiceRenderer.render(acceptedInvoice)
         // Im Protokoll heißt das Logo nur logo.tex; den eingetragenen Pfad kennt allein dieses Kommando (#198).
         val logoNote =
             config.logo
-                ?.takeIf { rendered.includesLogo }
+                ?.takeIf { invoicePdf.includesLogo }
                 ?.let { "\n\nDie Stammdaten nennen ein Logo (${it.source}); ein Fehler darin bricht den Satz ebenfalls ab." }
                 .orEmpty()
 
         WorkFiles.create(jobName, keep = keepWorkFiles).use { workFiles ->
             val typesetPdf =
                 try {
-                    val sources = einvoice?.let(rendered.sources::withEInvoice) ?: rendered.sources
-                    typesetter.typeset(workingDir = workFiles.dir, jobName = jobName, sources = sources)
+                    invoicePdf.typeset(typesetter, workFiles.dir)
                 } catch (e: TypesettingException) {
                     throw ToolchainException("${e.message}\n\n${workFiles.dirNote()}$logoNote", e)
                 }
             // Ein ungültiges PDF/A kommt nicht ans Ziel, auch nicht mit --ueberschreiben, und endet mit Exitcode 1.
             requireValidPdfA(typesetPdf, target, workFiles, logoNote)
-            requireMandatoryDetails(typesetPdf, acceptedInvoice, target, workFiles)
+            requireMandatoryDetails(typesetPdf, invoicePdf, target, workFiles)
             copyToTarget(typesetPdf.pdf, target)
             report(target, typesetPdf, acceptedInvoice, workFiles)
             // Zuletzt und nur für ein gültiges PDF am Ziel. Ein Fehlschlag ist ein Hinweis, der Exitcode bleibt 0.
@@ -175,13 +170,13 @@ class GenerateCommand(
     // Ein eigenes Design kann eine Pflichtangabe unsichtbar setzen; die eingebauten hält das Netz im Build (#624).
     private fun requireMandatoryDetails(
         typesetPdf: TypesetPdf,
-        acceptedInvoice: AcceptedInvoice,
+        invoicePdf: InvoicePdf,
         target: Path,
         workFiles: WorkFiles,
     ) {
-        val design = acceptedInvoice.calculated.config.design
+        val design = invoicePdf.design
         if (design.isBuiltIn) return
-        val gaps = MandatoryDetails.gapsIn(Sheet.read(typesetPdf.pdf), acceptedInvoice.calculated, design.manifest.check)
+        val gaps = invoicePdf.gapsIn(typesetPdf)
         if (gaps.isEmpty()) return
         throw ToolchainException(
             "Das Design $design setzt nicht jede Pflichtangabe dieser Rechnung, das PDF wurde nicht nach $target " +

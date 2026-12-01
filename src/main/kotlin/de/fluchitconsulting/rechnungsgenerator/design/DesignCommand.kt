@@ -15,10 +15,7 @@ import de.fluchitconsulting.rechnungsgenerator.core.calculation.CalculatedInvoic
 import de.fluchitconsulting.rechnungsgenerator.core.model.Design
 import de.fluchitconsulting.rechnungsgenerator.core.model.Root
 import de.fluchitconsulting.rechnungsgenerator.core.model.YamlLoader
-import de.fluchitconsulting.rechnungsgenerator.pdf.einvoice.CiiWriter
-import de.fluchitconsulting.rechnungsgenerator.pdf.render.InvoiceRenderer
-import de.fluchitconsulting.rechnungsgenerator.pdf.sheet.MandatoryDetails
-import de.fluchitconsulting.rechnungsgenerator.pdf.sheet.Sheet
+import de.fluchitconsulting.rechnungsgenerator.pdf.InvoicePdf
 import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.LuaLatexTypesetter
 import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.Typesetter
 import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.TypesetterFactory
@@ -105,18 +102,13 @@ private class CheckDesignCommand(
                     "\n",
                 ) { it.describe() }}"
             }
-        val rendered = InvoiceRenderer.render(accepted)
-        val sources = if (zugferd) rendered.sources.withEInvoice(CiiWriter.write(accepted).toByteArray()) else rendered.sources
-        val label = "$example (${sources.pdfaProfile.label})"
+        val invoicePdf = InvoicePdf.of(accepted, eInvoice = zugferd)
+        val label = "$example (${invoicePdf.profile.label})"
         val problems =
             inWorkDir { dir ->
                 try {
-                    val typesetPdf = typesetter.typeset(dir, accepted.fileBaseName, sources)
-                    if (!typesetPdf.validation.valid) {
-                        listOf(typesetPdf.validation.describe())
-                    } else {
-                        MandatoryDetails.gapsIn(Sheet.read(typesetPdf.pdf), calculated, calculated.config.design.manifest.check)
-                    }
+                    val typesetPdf = invoicePdf.typeset(typesetter, dir)
+                    if (!typesetPdf.validation.valid) listOf(typesetPdf.validation.describe()) else invoicePdf.gapsIn(typesetPdf)
                 } catch (e: ToolchainException) {
                     listOf(e.message.orEmpty())
                 }

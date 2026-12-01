@@ -14,7 +14,7 @@ class PackageStructureTest : FunSpec({
 
     val root = "de.fluchitconsulting.rechnungsgenerator"
 
-    // `core` selbst enthält keine Datei (#310, #312, #432), `pdf` auch nicht (ADR-0029, Nachtrag).
+    // `core` selbst enthält keine Datei (#310, #312, #432).
     val core = "$root.core"
     val pdf = "$root.pdf"
 
@@ -36,9 +36,7 @@ class PackageStructureTest : FunSpec({
                 ),
             "$root.generate" to
                 setOf(
-                    "$pdf.render",
-                    "$pdf.einvoice",
-                    "$pdf.sheet",
+                    "$pdf",
                     "$pdf.typesetting",
                     "$root.toolchain",
                     "$root.toolchain.process",
@@ -51,14 +49,23 @@ class PackageStructureTest : FunSpec({
             // #624: Die Strecke zum PDF teilen erzeuge und design pruefen; keins importiert aus dem anderen.
             "$root.design" to
                 setOf(
-                    "$pdf.render",
-                    "$pdf.einvoice",
-                    "$pdf.sheet",
+                    "$pdf",
                     "$pdf.typesetting",
                     "$root.toolchain",
                     "$root.toolchain.validation",
                     "$core.accepted",
                     "$core.calculation",
+                    "$core.model",
+                ),
+            // Der Eingang der Strecke (ADR-0029, Nachtrag vom 01.12.2026).
+            "$pdf" to
+                setOf(
+                    "$pdf.render",
+                    "$pdf.einvoice",
+                    "$pdf.sheet",
+                    "$pdf.typesetting",
+                    "$root.toolchain.validation",
+                    "$core.accepted",
                     "$core.model",
                 ),
             // pdf.typesetting für PdfSources (#202).
