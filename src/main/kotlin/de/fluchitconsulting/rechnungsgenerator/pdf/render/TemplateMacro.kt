@@ -41,7 +41,7 @@ enum class TemplateMacro(val macroName: String, val arity: Int) {
     // Auch für Einzelpreise, den Unterschied tragen die Ziffern (ADR-0021).
     BETRAG("betrag", 1),
 
-    // Ein eigenes Makro statt der Währung als Argument, die sonst an jedem Betrag stünde (ADR-0026).
+    // Ein eigenes Makro statt der Währung als Argument, die sonst an jedem Betrag stünde (ADR-0038).
     EUROBETRAG("eurobetrag", 1),
     MENGE("menge", 1),
     PROZENT("prozent", 1),

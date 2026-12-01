@@ -21,7 +21,7 @@ data class Invoice(
     @SerialName("art") val type: InvoiceType = InvoiceType.INVOICE,
     // In der Rechnung und nicht in den Stammdaten: Die Sprache gehört zum Kunden (ADR-0037).
     @SerialName("sprache") val language: Language = Language.GERMAN,
-    // BT-5 (ADR-0026)
+    // BT-5 (ADR-0038)
     @SerialName("waehrung") val currency: Currency = Currency.EUR,
     // ADR-0027
     @SerialName("umrechnung") val conversion: CurrencyConversion? = null,

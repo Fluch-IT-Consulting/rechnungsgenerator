@@ -5,7 +5,8 @@ import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 
 /**
- * ISO 4217, als geschlossene Menge: Eine Währung gibt es erst, wenn jede Sprachdatei ihr Zeichen kennt (ADR-0026).
+ * ISO 4217, als geschlossene Menge: Eine neue Währung braucht ein Zeichen in `Spelling` und in jeder Sprachdatei
+ * eines Designs, das sie unter `waehrungen` nennt (ADR-0038).
  * Sie gehört zur Rechnung, nicht zum Betrag.
  */
 @Serializable(with = CurrencySerializer::class)
