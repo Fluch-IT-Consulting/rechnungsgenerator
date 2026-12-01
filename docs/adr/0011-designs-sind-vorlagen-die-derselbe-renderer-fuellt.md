@@ -179,3 +179,9 @@ Namen müsste der Code sonst dauerhaft mitführen, für eine Zeile, die sich in
 den Stammdaten einmal ändern lässt. Die ADRs nennen seither die neuen Namen;
 die Notizen unter `docs/notizen/` behalten die alten, weil sie ein Gespräch mit
 seinem damaligen Stand festhalten.
+
+## Nachtrag vom 01.12.2026: Mitgebrachte Designs
+
+„Mitgebrachte Designs“ unter „Verworfen“ gilt nicht mehr: ADR-0036 löst es ab.
+Das Pflichtangaben-Netz läuft seither auch beim Benutzer, bei jeder Rechnung
+mit eigenem Design.

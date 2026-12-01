@@ -1,0 +1,117 @@
+# Ein eigenes Design ist ein Ordner neben den Stammdaten und wird bei jeder Rechnung geprüft
+
+Löst ADR-0011 in „Verworfen: Mitgebrachte Designs“ ab. Alles andere aus
+ADR-0011 gilt weiter: Ein Design ist eine Vorlage, die derselbe Renderer füllt.
+
+Neben `helsinki` und `prag` kann eine Wurzel eigene Designs haben, je ein
+Ordner unter `.rechnungsgenerator/designs/<name>/` neben den Stammdaten
+(ADR-0015). Gewählt wird es wie die eingebauten mit `design: <name>`. Der
+Ordner hat dieselbe Form wie ein eingebautes Design im Paket (#621):
+
+- `design.yaml`, das Manifest, mit `vertrag`, `sprachen`, `waehrungen` und
+  unter `pruefung` den Wörtern, an denen das Pflichtangaben-Netz eine Lücke
+  erkennt;
+- `vorlage.tex` und je Sprache eine Sprachdatei wie `de-de.tex`;
+- optional `dateien/` mit Schriften und TikZ-Fragmenten, die beim Satz neben
+  der Vorlage liegen. `grundlage.sty`, `sprache.tex` und `logo.*` belegt der
+  Satz selbst (#625).
+
+Geprüft wird ein eigenes Design in drei Stufen:
+
+1. **Beim Laden**, statisch: Vorlage und Sprachdateien wie bei den
+   eingebauten, als Eingabefehler mit Datei und Zeile (#620).
+2. **Bei jedem `erzeuge`**: Das gesetzte PDF wird zurückgelesen und auf die
+   Pflichtangaben dieser Rechnung geprüft. Fehlt eine, kommt das PDF nicht ans
+   Ziel, wie bei ungültigem PDF/A (#624).
+3. **Vollständig** mit `design pruefen <name>`: elf mitgelieferte
+   Beispielrechnungen in jeder Sprache und Währung des Designs, je als
+   PDF/A-1b und als E-Rechnung (#624).
+
+Angelegt wird ein eigenes Design mit `design neu <name> --von <design>`, als
+Kopie eines eingebauten oder eigenen; `design liste` zeigt alle (#626).
+
+## Warum
+
+**ADR-0011 verwarf mitgebrachte Designs, weil nur der Build prüfte**, ob ein
+Design jede Pflichtangabe auf jeder Rechnungsart setzt. Eine Vorlage kann
+jeden Pflicht-Platzhalter enthalten und ihn doch unsichtbar setzen. Dieser
+Grund trägt nicht mehr: Das Netz liegt im Produktionscode (`MandatoryDetails`
+in `pdf.sheet`, #623) und läuft bei jeder Rechnung mit eigenem Design. Für
+die eingebauten bleibt es beim Netz im Build, denn jede ihrer Vorlagen ist
+dort an jedem Beispiel geprüft.
+
+**Ein Abbruch statt einer Warnung**, wenn eine Pflichtangabe fehlt. Eine
+Rechnung ohne Pflichtangabe ist so falsch wie ein ungültiges PDF/A, und eine
+Warnung neben einem fertigen PDF überliest man.
+
+**Die eingebauten Designs haben dieselbe Form** (#621). So gibt es einen Weg
+zu laden und zu prüfen, und die eingebauten gehen ihn jeden Tag.
+
+**Ein strenger Vertrag statt einer Kompatibilitätsschicht** (#622). Der
+Vertrag hat sich binnen zwei Monaten sechsmal bewegt (#211, #217, #353, #374,
+#407, #479). Eine Schicht, die neue Makros für alte Designs füllt, müsste
+jede dieser Änderungen dauerhaft mitführen. Stattdessen nennt `vertrag` die
+Version, für die das Design geschrieben ist, und `DesignContract` druckt den
+Vertrag als Text ab: je Schlüssel der `design.yaml`, Makro, Platzhalter,
+Währung, Sprachdatei, Makro und Paket der Grundlage eine Zeile. Der Abdruck
+jeder Version liegt unter `vertrag/<n>.txt`. Ein Design mit älterer Version
+lehnt das Programm ab und listet, was sich seither geändert hat; geprüft wird
+`vertrag` vor allen anderen Schlüsseln.
+
+**Vertrag 0 ist experimentell.** Jede neue Fassung darf eigene Designs
+brechen, und eine Migrationsnotiz gibt es noch nicht. Vertrag 1 mit
+Migrationsnotizen kommt, wenn es Nutzer gibt. README und Release-Notes nennen
+das Feature experimentell.
+
+**Eine neue Währung lehnt nur Rechnungen in ihr ab.** Ein Design nennt unter
+`waehrungen`, wofür jede Sprachdatei ein Zeichen setzt; eine Rechnung in einer
+anderen lehnt `WAEHRUNG_NICHT_IM_DESIGN` ab (#625). Ein altes Design bleibt so
+für alle anderen Rechnungen brauchbar.
+
+**Kein Präfix, das eingebaute geht vor.** Heißt ein eigenes Design wie ein
+eingebautes, gilt das eingebaute; das eigene wird nicht geladen, und `erzeuge`
+nennt den Ordner auf stderr. `design neu` lehnt den Namen eines eingebauten
+ab. Ein Präfix wie `eigen:` stünde in jeder Stammdatendatei, für einen Fall,
+den das Anlegen schon verhindert.
+
+**Eine Kopie statt einer Ableitung.** Ein Design, das von `helsinki` erbt,
+machte die Interna von `helsinki` zur API: Jede Änderung an seiner Vorlage
+bräche die abgeleiteten. Die Kopie gehört nach `design neu` ganz dem Nutzer.
+
+**Ein Design ist Code**, wie das Logo-Fragment (ADR-0012). `lualatex` läuft
+deshalb immer mit `-no-shell-escape`: Eine Vorlage kann kein Programm
+aufrufen.
+
+## Verworfen
+
+- **Nur warnen, wenn eine Pflichtangabe fehlt.** Siehe oben.
+- **Eine Kompatibilitätsschicht** für alte Designs. Siehe oben.
+- **Ableitung eines eingebauten Designs.** Siehe oben.
+- **Ein Kotlin-Plugin je Design.** Ein Design bleibt eine Vorlage mit dem
+  Vokabular aus ADR-0017; keine eigenen Platzhalter, keine Bedingung über
+  `\ifblank` hinaus. Ein Plugin entschiede je Design neu, was ADR-0011 einmal
+  in Kotlin entscheiden lässt.
+- **Eigene Designs auch benutzerweit**, etwa unter `~/.config`. Zuerst nur die
+  Ablage: Dort liegen Stammdaten und Logo schon, und eine Wurzel bleibt
+  vollständig, wenn man sie kopiert.
+- **Ein Präfix für eigene Designs.** Siehe oben.
+- **`design pruefen` nur als PDF/A-1b.** Ein PDF/A-3u kann anders brechen, etwa
+  an Metadaten, die nur mit eingebettetem XML entstehen.
+
+## Konsequenzen
+
+- **Jede Änderung am Vertrag macht `DesignContractTest` rot.** Dann steigt
+  `DesignContractVersions.CURRENT`, der neue Abdruck kommt unter
+  `vertrag/<CURRENT>.txt`, und `vertrag` in jeder `design.yaml` zieht nach.
+  Frühere Abdrücke bleiben.
+- **`erzeuge` mit eigenem Design liest das PDF zurück.** Das kostet eine
+  Textextraktion je Rechnung; die eingebauten sparen sie sich.
+- **Die Beispielrechnungen liegen zweimal**, unter `src/test/resources/` und
+  im Paket unter `beispiele/`. Ein Test hält beide zeichengleich.
+- **Die Seitenzahl je Beispiel steht weiter im Test** (`PflichtangabenRun`),
+  nicht im Manifest; ein eigenes Design darf anders umbrechen.
+- **Das Paket `pdf` ist die Strecke zum geprüften PDF**, die `erzeuge` und
+  `design pruefen` teilen (ADR-0029, Nachtrag vom 01.12.2026).
+
+Durchdacht in der Notiz aus #617, umgesetzt in #618, #628 bis #632, #636 bis
+#640 (Issues #619 bis #626).
