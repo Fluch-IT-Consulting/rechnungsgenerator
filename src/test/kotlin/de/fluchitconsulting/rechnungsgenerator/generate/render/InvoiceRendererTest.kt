@@ -200,7 +200,7 @@ class InvoiceRendererTest : FunSpec({
         }
 
         test("jedes Design bindet das Logo ein und bekommt es als logo.tex mit") {
-            Design.entries.forEach { design ->
+            Design.BUILT_IN.forEach { design ->
                 withClue(design) {
                     val rendered = typeset(design, exampleLogo)
 
@@ -212,7 +212,7 @@ class InvoiceRendererTest : FunSpec({
         }
 
         test("ohne Logo gibt es in keinem Design eine Datei dafür, nur die Grundlage") {
-            Design.entries.forEach { design ->
+            Design.BUILT_IN.forEach { design ->
                 withClue(design) {
                     typeset(design, null).sources.files.keys shouldBe
                         setOf(Foundation.FILE_NAME, Template.LANGUAGE_FILE_NAME)
@@ -222,13 +222,13 @@ class InvoiceRendererTest : FunSpec({
 
         // Ausdrücklich, weil das Kommando es in einer Fehlermeldung nennt (#203).
         test("mit Logo zeigt es jedes Design") {
-            Design.entries.forEach { design ->
+            Design.BUILT_IN.forEach { design ->
                 withClue(design) { typeset(design, exampleLogo).includesLogo shouldBe true }
             }
         }
 
         test("ohne Logo in den Stammdaten zeigt es kein Design, auch wenn die Vorlage den Platzhalter trägt") {
-            Design.entries.forEach { design ->
+            Design.BUILT_IN.forEach { design ->
                 withClue(design) { typeset(design, null).includesLogo shouldBe false }
             }
         }
@@ -589,7 +589,7 @@ class InvoiceRendererTest : FunSpec({
         }
 
         test("der Satz steht unter den Summen und vor dem Skonto") {
-            Design.entries.forEach { design ->
+            Design.BUILT_IN.forEach { design ->
                 withClue(design) {
                     val invoice = inDollar(skonto = listOf(SkontoTier(rate = Percent("2"), days = 7)))
                     val tex =

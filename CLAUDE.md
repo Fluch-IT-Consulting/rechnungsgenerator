@@ -33,9 +33,9 @@ im Issue oder am Code – nicht hier.
   sie nicht. Eine Notiz steht auf heutigem Stand, ohne Nachträge. Ist ihre
   Frage entschieden, fällt sie weg, und das ADR nennt das Issue oder den Pull
   Request, in dem sie steht (#470).
-- `src/main/resources/templates/` – je Design eine Vorlage (`helsinki.tex`,
-  `prag.tex`), je Design und Sprache eine Sprachdatei (`prag-en-gb.tex`) und
-  die gemeinsame `grundlage.sty`.
+- `src/main/resources/designs/` – je Design ein Ordner (`helsinki/`, `prag/`)
+  mit `design.yaml`, `vorlage.tex` und je Sprache einer Sprachdatei
+  (`en-gb.tex`); daneben `templates/grundlage.sty`, die gemeinsame Grundlage.
 - `src/test/resources/` – Beispielrechnungen und Vergleichsdateien
   (`*-erwartet.tex`, `*-inhalt.tex`, `*-erwartet.xml`). Welches Beispiel zu
   welcher Rechnungsart gehört, steht in `exampleInvoices`
@@ -128,11 +128,14 @@ Gründe stehen in #107, #304, #310, #312, #431, #432 und ADR-0029.
   bricht PDF/A-1 (ADR-0012).
 - Was die Bytes des PDF bestimmt, gehört in `PdfSources`. Der Jobname bleibt
   `fileBaseName`: pdfx bildet aus ihm die DocumentID (ADR-0005).
-- **Neues Design** (ADR-0011): eine Vorlage, die Grundlage und
+- **Neues Design** (ADR-0011): ein Ordner unter `designs/` (#621) mit einer
+  Vorlage, die Grundlage und
   `\input{sprache}` lädt und die Folgeseiten selbst setzt (ADR-0020); je
   Sprache eine Sprachdatei mit allen `\wort…`, jedem `\zeichen…` und
-  `\eurobetrag` (ADR-0025 bis ADR-0027); ein Eintrag in `Design`; je Sprache
-  ein Volltext als Vergleichsdatei; ein Eintrag in `PflichtangabenRun.designs`.
+  `\eurobetrag` (ADR-0025 bis ADR-0027); einer `design.yaml` mit Sprachen
+  und den Wörtern, an denen das Pflichtangaben-Netz Lücken erkennt; ein
+  Eintrag in `Design.BUILT_IN`; je Sprache ein Volltext als Vergleichsdatei;
+  ein Eintrag mit den Seitenzahlen in `PflichtangabenRun.designs`.
 - **Neue Sprache** (ADR-0025): ein Wortlaut in jedem `when`. Kommt sie
   schrittweise, bringt sie die Regel mit, die ablehnt, was sie noch nicht
   kann. In englischen Sätzen steht ein Datum am Satzende oder vor einem Komma.

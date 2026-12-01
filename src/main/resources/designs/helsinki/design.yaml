@@ -1,0 +1,32 @@
+# Das Manifest von helsinki (#621).
+sprachen: [de-DE, en-GB, en-US]
+
+# Was das Pflichtangaben-Netz über das Design wissen muss. Geschrieben, wie der
+# Text aus dem PDF zurückkommt: helsinki sperrt die Spaltenköpfe (#213).
+pruefung:
+  zahlungsfrist-vor-schlusssatz: false
+  woerter:
+    de-DE:
+      faelligkeit: Zahlbar ohne Abzug bis
+      bankverbindung: Bankverbindung
+      rabatt: R A B AT T
+      fortsetzung: Fortsetzung auf der nächsten Seite
+      seitenzahl: Seite <<SEITE>> von <<SEITEN>>
+      gruss: Mit freundlichen Grüßen
+      einzelpreis: EINZELPREIS
+    en-GB:
+      faelligkeit: Due in full by
+      bankverbindung: Bank details
+      rabatt: DISCOUNT
+      fortsetzung: Continued on the next page
+      seitenzahl: Page <<SEITE>> of <<SEITEN>>
+      gruss: Kind regards
+      einzelpreis: UNIT PRICE
+    en-US:
+      faelligkeit: Due in full by
+      bankverbindung: Bank details
+      rabatt: DISCOUNT
+      fortsetzung: Continued on the next page
+      seitenzahl: Page <<SEITE>> of <<SEITEN>>
+      gruss: Kind regards
+      einzelpreis: UNIT PRICE

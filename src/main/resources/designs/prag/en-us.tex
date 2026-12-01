@@ -1,8 +1,8 @@
-%% Die Sprachdatei von helsinki für en-US (ADR-0025).
+%% Die Sprachdatei von prag für en-US (ADR-0025).
 %% Jedes Wort wie en-GB, aber eine eigene Datei ohne Rückfall, damit eine fehlende Übersetzung auffällt.
 
 %% ---------------------------------------------------------------- Zahlen
-%% \betrag wie in helsinki-en-gb.tex: €8,337.50 und −€200.00.
+%% \betrag wie in helsinki/en-gb.tex: €8,337.50 und −€200.00.
 \sisetup{
   output-decimal-marker = {.},
   group-separator       = {,},
@@ -28,30 +28,31 @@
 \newcommand{\wortseitevon}[2]{Page #1 of #2}
 \newcommand{\wortfortsetzung}{Continued on the next page}
 
-%% ------------------------------------------------------ Kopf und Anschrift
-\newcommand{\wortgeschaeftsfuehrung}{Managing director}
-\newcommand{\wortustid}{VAT ID}
-\newcommand{\worttelefon}{Tel.}
+%% ------------------------------------------------------------ Kopfangaben
+\newcommand{\wortrechnungsnr}{Invoice no.:}
 \newcommand{\wortkundennr}{Customer no.:}
 \newcommand{\wortauftragsnr}{Our order no.:}
-\newcommand{\wortvereinnahmtam}{Payment received on}
+\newcommand{\wortdatum}{Date:}
+\newcommand{\wortvereinnahmtam}{Received on:}
 \newcommand{\wortreferenz}{Your reference:}
-\newcommand{\wortzahlbarbis}{Due in full by}
 
 %% ----------------------------------------------------- Positionen, Summen
-\newcommand{\wortbeschreibung}{Description}
-\newcommand{\wortmenge}{Quantity}
+%% Kurze Wörter im Spaltenkopf, wie in en-gb.tex.
+\newcommand{\wortpos}{No.}
+\newcommand{\wortbezeichnung}{Item}
+\newcommand{\wortmenge}{Qty}
+\newcommand{\worteinheit}{Unit}
 \newcommand{\worteinzelpreis}{Unit price}
 \newcommand{\wortrabatt}{Discount}
-\newcommand{\wortbetrag}{Amount}
-\newcommand{\wortnettobetrag}{Net amount}
+\newcommand{\wortgesamt}{Total}
+\newcommand{\wortzwischensumme}{Subtotal (net)}
 %% Satz und, bei mehreren Steuergruppen, ihre Grundlage – sonst ist sie leer.
-\newcommand{\wortsteuer}[2]{plus #1 VAT\ifblank{#2}{}{ on #2}}
+\newcommand{\wortsteuer}[2]{VAT #1\ifblank{#2}{}{ on #2}}
 \newcommand{\wortgesamtbetrag}{Total amount}
 
-%% --------------------------------------------------------- Schluss und Fuß
-\newcommand{\wortgruss}{Kind regards}
-\newcommand{\wortbankverbindung}{Bank details}
-\newcommand{\wortkontoinhaber}{Account holder}
-\newcommand{\wortinstitut}{Bank}
+%% --------------------------------------------------------------------- Fuß
+\newcommand{\wortustid}{VAT ID}
+\newcommand{\worttelefon}{Tel.}
+\newcommand{\wortsteuernummer}{Tax number}
 \newcommand{\wortregistergericht}{Registry court}
+\newcommand{\wortgeschaeftsfuehrung}{Managing director}

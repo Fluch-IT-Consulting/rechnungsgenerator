@@ -35,6 +35,12 @@ object YamlLoader {
 
     fun loadInvoice(path: Path): Invoice = read(path, ::parseInvoice)
 
+    /** Mit [name] statt Pfad: Ein eingebautes Design liegt im Klassenpfad. */
+    fun parseDesignManifest(
+        text: String,
+        name: String,
+    ): DesignManifest = parse(name, text, ::decodeDesignManifest)
+
     /** Jeder Fehler nennt die Datei: kaml nennt nur den Schlüssel, und `erzeuge` liest zwei Dateien. */
     private fun <T> read(path: Path, parse: (String) -> T): T {
         val text =
@@ -43,11 +49,31 @@ object YamlLoader {
             } catch (e: IOException) {
                 throw InputFileException("Die Datei $path konnte nicht gelesen werden: ${reasonFor(e)}.")
             }
-        return try {
+        return parse(path.toString(), text, parse)
+    }
+
+    private fun <T> parse(
+        name: String,
+        text: String,
+        parse: (String) -> T,
+    ): T =
+        try {
             parse(text)
         } catch (e: SerializationException) {
-            throw InputFileException("Die Datei $path konnte nicht gelesen werden:\n${e.message}")
+            throw InputFileException("Die Datei $name konnte nicht gelesen werden:\n${e.message}")
         }
+
+    // Das Netz prüft jede Sprache, die das Design spricht; ohne ihre Wörter erkennte es keine fehlende Angabe.
+    private fun decodeDesignManifest(text: String): DesignManifest {
+        val manifest = decode(DesignManifest.serializer(), text)
+        if (manifest.languages.isEmpty()) {
+            throw SerializationException("sprachen: Ein Design spricht mindestens eine Sprache.")
+        }
+        val missing = manifest.languages.filterNot { it in manifest.check.words }
+        if (missing.isNotEmpty()) {
+            throw SerializationException("pruefung.woerter: Es fehlen die Wörter für ${missing.joinToString()}.")
+        }
+        return manifest
     }
 
     private fun decodeSellerConfig(text: String): SellerConfig = decode(SellerConfig.serializer(), text)

@@ -58,7 +58,7 @@ class TemplateTest : FunSpec({
     val complete = templateOf(templateWith(required))
 
     test("für jedes Design lässt sich die Vorlage in jeder Sprache bauen") {
-        Design.entries.forEach { design ->
+        Design.BUILT_IN.forEach { design ->
             Language.entries.forEach { language ->
                 withClue("$design $language") { Template.of(design, language) }
             }
@@ -70,12 +70,12 @@ class TemplateTest : FunSpec({
         val definition = Regex("""\\newcommand\{\\([a-zA-Z]+)}(?:\[(\d+)])?""")
 
         fun macrosOf(design: Design, language: Language): Map<String, String> {
-            val path = "/templates/${Template.languageFileOf(design, language)}"
+            val path = "/designs/${design.name}/${DesignFolder.languageFileOf(language)}"
             val source = withoutCommentLines(checkNotNull(Template::class.java.getResource(path)).readText())
             return definition.findAll(source).associate { it.groupValues[1] to it.groupValues[2] }
         }
 
-        Design.entries.forEach { design ->
+        Design.BUILT_IN.forEach { design ->
             val reference = macrosOf(design, Language.GERMAN)
             Language.entries.forEach { language ->
                 withClue("$design $language") { macrosOf(design, language) shouldBe reference }

@@ -2,6 +2,7 @@ package de.fluchitconsulting.rechnungsgenerator.generate.typesetting
 
 import de.fluchitconsulting.rechnungsgenerator.core.accepted.accepted
 import de.fluchitconsulting.rechnungsgenerator.core.calculation.CalculatedInvoice
+import de.fluchitconsulting.rechnungsgenerator.core.model.DesignCheck
 import de.fluchitconsulting.rechnungsgenerator.core.model.Discount
 import de.fluchitconsulting.rechnungsgenerator.core.model.InvoiceVariable
 import de.fluchitconsulting.rechnungsgenerator.core.model.TaxCategory
@@ -14,6 +15,7 @@ import de.fluchitconsulting.rechnungsgenerator.core.values.Language
 import de.fluchitconsulting.rechnungsgenerator.core.values.Money
 import de.fluchitconsulting.rechnungsgenerator.core.values.Percent
 import de.fluchitconsulting.rechnungsgenerator.core.values.Price
+import de.fluchitconsulting.rechnungsgenerator.generate.render.DesignFolder
 import de.fluchitconsulting.rechnungsgenerator.generate.render.InvoiceRenderer
 import de.fluchitconsulting.rechnungsgenerator.toolchain.process.ExternalTool
 import de.fluchitconsulting.rechnungsgenerator.toolchain.process.LuaLatex
@@ -34,10 +36,10 @@ import kotlin.io.path.readBytes
 import kotlin.io.path.readLines
 import kotlin.io.path.readText
 import kotlin.io.path.writeText
+import de.fluchitconsulting.rechnungsgenerator.core.model.Design as BuiltInDesign
 
 /**
- * [closingLineAtPaymentTerm]: Die Zahlungsfrist ist der Satz direkt vor dem
- * Schlusssatz, wie in prag; helsinki setzt sie in den Kopf.
+ * Was das Netz über ein Design wissen muss, steht in dessen `design.yaml` (#621).
  *
  * [pages] ist nachgemessen, nicht hergeleitet (#337); eine Datei ohne Eintrag
  * hat genau eine Seite.
@@ -45,30 +47,11 @@ import kotlin.io.path.writeText
 data class Design(
     val name: String,
     val sellerConfig: Path,
-    val closingLineAtPaymentTerm: Boolean,
     val pages: Map<String, Int>,
-    val words: Map<Language, Words>,
-)
-
-/**
- * Die Beschriftungen eines Designs: Dass eine Angabe *fehlt*, zeigt sich nur an
- * ihrer Beschriftung, denn die IBAN etwa steht auch im Fuß.
- *
- * Geschrieben, wie `pdftotext` sie liest: helsinki sperrt die Spaltenköpfe, und
- * je nach Wort kommen die Buchstaben einzeln zurück (#213).
- */
-data class Words(
-    val dueDateLabel: String,
-    val bankHeading: String?,
-    val discountHeading: String,
-    val continuationNote: String,
-    val pageNumber: (page: Int, total: Int) -> String,
-    val greeting: String?,
-    val columnHeading: String,
-)
-
-private fun englishWords(words: Words): Map<Language, Words> =
-    mapOf(Language.BRITISH_ENGLISH to words, Language.AMERICAN_ENGLISH to words)
+) {
+    val check: DesignCheck =
+        DesignFolder.builtIn(checkNotNull(BuiltInDesign.BUILT_IN.find { it.name == name })).manifest.check
+}
 
 /**
  * Das Pflichtangaben-Netz: prüft am zurückgelesenen Blatt, ob dasteht, was nach
@@ -103,7 +86,6 @@ class PflichtangabenRun {
                 name = "helsinki",
                 // Mit Logo, damit veraPDF es unter jeder Rechnungsart prüft.
                 sellerConfig = sellerConfigWith("helsinki", logo = true),
-                closingLineAtPaymentTerm = false,
                 pages =
                     mapOf(
                         "viele-positionen" to 3,
@@ -111,65 +93,16 @@ class PflichtangabenRun {
                         "befreiungsgrund-an-der-seitengrenze" to 3,
                         "englische-rechnung" to 2,
                     ),
-                words =
-                    mapOf(
-                        Language.GERMAN to
-                            Words(
-                                dueDateLabel = "Zahlbar ohne Abzug bis",
-                                bankHeading = "Bankverbindung",
-                                discountHeading = "R A B AT T",
-                                continuationNote = "Fortsetzung auf der nächsten Seite",
-                                pageNumber = { page, total -> "Seite $page von $total" },
-                                greeting = "Mit freundlichen Grüßen",
-                                columnHeading = "EINZELPREIS",
-                            ),
-                    ) +
-                        englishWords(
-                            Words(
-                                dueDateLabel = "Due in full by",
-                                bankHeading = "Bank details",
-                                discountHeading = "DISCOUNT",
-                                continuationNote = "Continued on the next page",
-                                pageNumber = { page, total -> "Page $page of $total" },
-                                greeting = "Kind regards",
-                                columnHeading = "UNIT PRICE",
-                            ),
-                        ),
             ),
             Design(
                 name = "prag",
                 sellerConfig = sellerConfigWith("prag", logo = true),
-                closingLineAtPaymentTerm = true,
                 pages =
                     mapOf(
                         "viele-positionen" to 3,
                         "schluss-an-der-seitengrenze" to 3,
                         "befreiungsgrund-an-der-seitengrenze" to 3,
                     ),
-                words =
-                    mapOf(
-                        Language.GERMAN to
-                            Words(
-                                dueDateLabel = "Die Zahlung ist",
-                                bankHeading = null,
-                                discountHeading = "Rabatt",
-                                continuationNote = "Fortsetzung auf der nächsten Seite",
-                                pageNumber = { page, total -> "Seite $page von $total" },
-                                greeting = null,
-                                columnHeading = "Einzelpreis",
-                            ),
-                    ) +
-                        englishWords(
-                            Words(
-                                dueDateLabel = "Payment is due",
-                                bankHeading = null,
-                                discountHeading = "Discount",
-                                continuationNote = "Continued on the next page",
-                                pageNumber = { page, total -> "Page $page of $total" },
-                                greeting = null,
-                                columnHeading = "Unit price",
-                            ),
-                        ),
             ),
         )
 
@@ -347,7 +280,7 @@ private class Facts(
 ) {
     val invoice = calculated.invoice
     val config = calculated.config
-    val words = design.words.getValue(invoice.language)
+    val words = design.check.words.getValue(invoice.language)
     val spelling = Spelling(invoice.language, invoice.currency)
     val dueDate = calculated.dueDate
     val bankHeading = words.bankHeading
@@ -552,7 +485,7 @@ private fun Sheet.verifySettled(facts: Facts) {
 
 private fun Sheet.verifySinglePage(facts: Facts) {
     with(facts) {
-        lacks("Seitenzahl", words.pageNumber(1, 1))
+        lacks("Seitenzahl", words.pageNumber.of(1, 1))
         lacks("Fortsetzungshinweis", words.continuationNote)
     }
 }
@@ -586,7 +519,7 @@ private fun Sheet.verifyPage(
         showsOnPage(page, "IBAN im Fuß", config.bank.iban.formatted())
         showsOnPage(page, "BIC im Fuß", config.bank.bic.value)
         if (page == 1) return
-        showsOnPage(page, "Seitenzahl", words.pageNumber(page, pages))
+        showsOnPage(page, "Seitenzahl", words.pageNumber.of(page, pages))
         showsOnPage(page, "Rechnungsnummer", invoice.number)
         showsOnPage(page, "Rechnungsdatum", *spelling.date(invoice.issueDate))
     }
@@ -617,7 +550,7 @@ private fun Sheet.verifyClosingLine(facts: Facts) {
         }
         // Ohne Skonto ist die Zahlungsfrist der Satz direkt vor dem Schlusssatz.
         val paymentTermLast = dueDate != null && invoice.skonto.isEmpty()
-        if (design.closingLineAtPaymentTerm && paymentTermLast) {
+        if (design.check.paymentTermBeforeClosingLine && paymentTermLast) {
             showsOnPage(page, "Zahlungsfrist beim Schlusssatz", words.dueDateLabel)
         }
     }

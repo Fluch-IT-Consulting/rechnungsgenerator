@@ -16,9 +16,9 @@ class PflichtangabenArtenTest : FunSpec({
     // Gilt für alle Klassen des Netzes, denn sie teilen die `designs`.
     test("jedes Design steht im Netz, in jeder Sprache") {
         designs.map { it.name } shouldBe
-            de.fluchitconsulting.rechnungsgenerator.core.model.Design.entries
-                .map { it.label }
-        designs.forEach { design -> withClue(design.name) { design.words.keys shouldBe Language.entries.toSet() } }
+            de.fluchitconsulting.rechnungsgenerator.core.model.Design.BUILT_IN
+                .map { it.name }
+        designs.forEach { design -> withClue(design.name) { design.check.words.keys shouldBe Language.entries.toSet() } }
     }
 
     for (design in designs) {

@@ -14,8 +14,8 @@ Ein Design ist schon fast reine Vorlage (ADR-0011, ADR-0017). Was es bindet:
 
 | Stelle | Wo | Was sie festlegt |
 |---|---|---|
-| Registrierung | `Design`, `DesignSerializer` | geschlossene Menge; `label` ist der Dateiname |
-| Laden | `Template.of(design, language)` | Vorlage und Sprachdatei aus dem Klassenpfad |
+| Registrierung | `Design`, `DesignSerializer` | `Design.BUILT_IN`; `name` ist der Name des Ordners |
+| Laden | `DesignFolder` | `design.yaml`, Vorlage und Sprachdatei aus `/designs/<name>/` im Klassenpfad; `DesignFolder.of` liest über eine Funktion, nicht über Pfade |
 | Vokabular | `TemplateValue`, `TemplateMacro` | die Naht zwischen Renderer und Vorlage |
 | Statische Prüfung | `Template.of(source, languageFile)` mit `TemplateFile` | Grundlage, `\input{sprache}`, Makros, Pflicht-Platzhalter, `ZAHLUNGSANGABE`, `\zeichen…` je `Currency` – als Eingabefehler mit Datei und Zeile |
 | Grundlage | `grundlage.sty`, `Foundation` | was kein Design anders setzen darf (ADR-0022) |
@@ -23,9 +23,10 @@ Ein Design ist schon fast reine Vorlage (ADR-0011, ADR-0017). Was es bindet:
 | Laufzeit-Netz | `GenerateCommand`, `LatexCompiler` | PDF/A, `Overfull \vbox`, fehlende Zeichen |
 | Build-Netz | `TemplateTest`, `InvoiceRendererTest`, `PflichtangabenRun` | Pflichtangaben am fertigen PDF, je Art, Sprache, Währung |
 
-Das Pflichtangaben-Netz braucht je Design Wissen, das nirgends sonst steht:
-die Beschriftungen in `Words`, den Ort des Schlusssatzes und die Seitenzahl
-je Beispiel.
+Das Pflichtangaben-Netz braucht je Design Wissen, das am PDF nicht
+abzulesen ist: die Beschriftungen und den Ort des Schlusssatzes. Beides
+steht unter `pruefung` in der `design.yaml`; nur die Seitenzahl je Beispiel
+steht noch im Test.
 
 ## Das Hindernis
 
@@ -45,11 +46,10 @@ mit; ein fremdes Design zieht niemand mit.
   `vorlage.tex`, einer Sprachdatei je Sprache (`de-de.tex`) und optional
   `dateien/` für Schriften und TikZ-Fragmente. Gewählt wird es wie heute
   mit `design: <name>`.
-- **Das Manifest** `design.yaml` nennt `vertrag`, `sprachen` und unter
-  `pruefung` das, was heute `Words` in `Pflichtangaben.kt` weiß.
-- **helsinki und prag bekommen intern dieselbe Form**, damit es nur einen
-  Weg gibt und die eingebauten Designs ihn jeden Tag prüfen. Das Enum
-  `Design` wird eine Registry.
+- **Das Manifest** `design.yaml` nennt `sprachen`, unter `pruefung` die
+  Wörter für das Netz und künftig `vertrag`.
+- **helsinki und prag haben intern dieselbe Form** (#621), damit es nur
+  einen Weg gibt und die eingebauten Designs ihn jeden Tag prüfen.
 - **Kein Kotlin-Plugin.** Ein Design bleibt eine Vorlage mit dem Vokabular
   aus ADR-0017; keine eigenen Platzhalter, keine Bedingung über `\ifblank`
   hinaus.
@@ -86,8 +86,8 @@ mit; ein fremdes Design zieht niemand mit.
 
 ## Schritte, wenn es so kommt
 
-1. `Template.of` aus Pfaden; die Prüfungen sind schon Eingabefehler.
-2. helsinki und prag als Ordner mit Manifest; `Words` in die Manifeste.
+1. Die Prüfungen von `Template` als Eingabefehler – umgesetzt (#620).
+2. helsinki und prag als Ordner mit Manifest – umgesetzt (#621).
 3. Vertragsversion, Abdruck-Test, Abdrücke früherer Versionen.
 4. Eigene Designs aus der Ablage laden, samt Warnung bei Namensgleichheit,
    `dateien/` und `--no-shell-escape`.
