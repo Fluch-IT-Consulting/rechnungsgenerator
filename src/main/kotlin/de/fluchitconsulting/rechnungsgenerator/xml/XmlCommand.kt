@@ -14,7 +14,7 @@ import java.io.IOException
 import java.io.OutputStream
 
 /**
- * `rechnungsgenerator xml`: prüft eine E-Rechnung und gibt ihr XML auf stdout aus (#380, ADR-0023). Das XML geht
+ * `rechnungsgenerator xml`: prüft eine E-Rechnung und gibt ihr XML auf stdout aus (#380, ADR-0035). Das XML geht
  * als Bytes auf [standardOutput] und nicht über `echo`, das Text schreibt und eine andere Kodierung veränderte.
  */
 class XmlCommand(
@@ -92,7 +92,7 @@ class XmlCommand(
 
     /**
      * BR-FX-DE-03: Innerhalb Deutschlands ist das XML die Rechnung. Eng ausgelegt: nur bei einem PDF/A-3 mit bekannter
-     * Stufe und ohne jeden anderen Grund (ADR-0023).
+     * Stufe und ohne jeden anderen Grund (ADR-0035).
      */
     private fun pdfAErrorsAreWarnings(
         attachment: EInvoiceAttachment,

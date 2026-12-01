@@ -38,7 +38,7 @@ class XmlCommandTest : FunSpec({
     val xml = Path.of("src/test/resources/rechnung-erwartet.xml").readBytes()
     val withoutCountry = xml.decodeToString().replaceFirst("<ram:CountryID>DE</ram:CountryID>", "").toByteArray()
 
-    // Die eigenen Rechnungen tragen keine Warnung (ADR-0023), deshalb ein leerer
+    // Die eigenen Rechnungen tragen keine Warnung (ADR-0034), deshalb ein leerer
     // Lieferblock: PEPPOL-EN16931-R008.
     val withoutDelivery =
         xml
@@ -90,7 +90,7 @@ class XmlCommandTest : FunSpec({
         result.err shouldContain "Es trägt kein XML einer E-Rechnung"
     }
 
-    // Der Embedder prüft selbst nichts (ADR-0023).
+    // Der Embedder prüft selbst nichts (ADR-0034).
     test("ein PDF/A-3u, dessen XML BR-09 verletzt, nennt den Verstoß und nicht das PDF/A") {
         val result = runProgram("xml", einvoice("br-09.pdf", withoutCountry).toString())
 

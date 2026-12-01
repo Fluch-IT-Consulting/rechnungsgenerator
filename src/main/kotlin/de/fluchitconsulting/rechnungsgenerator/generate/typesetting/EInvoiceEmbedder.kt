@@ -22,7 +22,7 @@ import javax.xml.transform.dom.DOMSource
 import javax.xml.transform.stream.StreamResult
 
 /**
- * Macht aus dem PDF/A-1b ein PDF/A-3u mit `factur-x.xml` (ADR-0023). Mustang setzt dabei die Uhr ein und schreibt
+ * Macht aus dem PDF/A-1b ein PDF/A-3u mit `factur-x.xml` (ADR-0034). Mustang setzt dabei die Uhr ein und schreibt
  * das XMP neu; deshalb werden XMP, Info-Dictionary und Datum aus dem PDF/A-1b übernommen, damit dieselben Quellen
  * dasselbe PDF ergeben.
  */

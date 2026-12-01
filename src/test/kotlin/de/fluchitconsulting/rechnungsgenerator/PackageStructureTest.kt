@@ -56,7 +56,7 @@ class PackageStructureTest : FunSpec({
                     "$core.values",
                     "$core.text",
                 ),
-            // ADR-0023; core.text für den Pflichtsatz (ADR-0019).
+            // ADR-0034; core.text für den Pflichtsatz (ADR-0019).
             "$root.generate.einvoice" to
                 setOf(
                     "$core.accepted",

@@ -104,7 +104,7 @@ class ToolchainIntegrationTest : FunSpec({
         String(bytes, Charsets.ISO_8859_1) shouldContain "/CreationDate(D:20260814000000+00'00')"
     }
 
-    // ADR-0023; die Metadaten beim Einbetten prüft `EInvoiceEmbedderTest`.
+    // ADR-0034; die Metadaten beim Einbetten prüft `EInvoiceEmbedderTest`.
     test("mit E-Rechnung entsteht ein gültiges PDF/A-3u, das ihr XML trägt") {
         val (typeset, xml) = typesetWithEInvoice("e-rechnung")
 
@@ -118,7 +118,7 @@ class ToolchainIntegrationTest : FunSpec({
         }
     }
 
-    // #499: Mustang lässt die ID stehen (ADR-0023), und die schließt das XML ein.
+    // #499: Mustang lässt die ID stehen (ADR-0034), und die schließt das XML ein.
     test("das PDF/A-3u trägt die Trailer-ID seines Satzes, und die ist eine andere als die des PDF/A-1b") {
         val (einvoice, _) = typesetWithEInvoice("trailer-id")
         val (plain, _) = run.generate("rechnung", "trailer-id-1b")

@@ -14,7 +14,7 @@ ktlintPlugin = "14.2.0"  # Gradle-Plugin; welche ktlint-CLI es startet, sagt ktl
 ktlintCli = "1.8.0"      # ktlint selbst; ohne Eintrag wählte das Plugin 1.5.0 (#159)
 konsist = "0.18.1"       # Architekturtests: Schichten der Pakete, Importe (#112)
 verapdf = "1.30.4"       # PDF/A-Prüfung in derselben JVM (#226); dieselbe Fassung, die Homebrew als CLI führt
-mustang = "2.26.0"       # ZUGFeRD: bettet das XML ein und prüft es (ADR-0023)
+mustang = "2.26.0"       # ZUGFeRD: bettet das XML ein und prüft es (ADR-0034)
 # slf4j-nop hebt slf4j-api auf seine eigene Fassung. Nicht unter der, die Mustang
 # mitbringt: Sonst gewönne dessen API, und API und Anbindung liefen auseinander.
 slf4j = "2.0.20"
@@ -40,11 +40,11 @@ junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher
 konsist = { module = "com.lemonappdev:konsist", version.ref = "konsist" }
 # validation-model allein genügt für die PDF/A-Prüfung; es zieht Kern, Parser
 # und Modell nach. Die -jakarta-Fassung, weil Mustang sie nachzieht und beide
-# Familien nebeneinander dieselben Klassen trügen (ADR-0023).
+# Familien nebeneinander dieselben Klassen trügen (ADR-0034).
 # Lizenz: GPLv3+ oder MPLv2+ nach Wahl – wir wählen MPL-2.0 (#226).
 verapdf = { module = "org.verapdf:validation-model-jakarta", version.ref = "verapdf" }
 # Mustang nur zum Einbetten und Prüfen; das XML schreibt der Generator selbst,
-# weil Mustangs Modell keine Absetzung kennt und anders rundet (ADR-0023).
+# weil Mustangs Modell keine Absetzung kennt und anders rundet (ADR-0034).
 mustang-library = { module = "org.mustangproject:library", version.ref = "mustang" }
 mustang-validator = { module = "org.mustangproject:validator", version.ref = "mustang" }
 # Mustang protokolliert über SLF4J; ohne Anbindung schriebe SLF4J bei jedem

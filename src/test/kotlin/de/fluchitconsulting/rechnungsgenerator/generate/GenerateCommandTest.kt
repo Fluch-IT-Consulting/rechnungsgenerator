@@ -205,7 +205,7 @@ class GenerateCommandTest : FunSpec({
         }
     }
 
-    // ADR-0023
+    // ADR-0034
     context("--zugferd") {
         test("die Quellen tragen das XML der Rechnung, und das Urteil nennt PDF/A-3u") {
             val typesetter = FakeTypesetter()

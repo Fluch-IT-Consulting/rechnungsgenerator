@@ -109,7 +109,7 @@ Gründe stehen in #107, #304, #310, #312, #431, #432 und ADR-0029.
 - Ein `when` über `InvoiceKind`, `InvoiceType` oder `Language` hat kein
   `else`. Eine neue Rechnungsart entscheidet in jeder Regelgruppe, im
   Renderer, im `InvoiceVariableResolver` und im `CiiWriter`; nur
-  `prepaymentOf` hat ein `else` (ADR-0008, ADR-0023). Ihr YAML-Wert heißt wie
+  `prepaymentOf` hat ein `else` (ADR-0008, ADR-0034). Ihr YAML-Wert heißt wie
   im Glossar, ihr Eintrag in `InvoiceType` nennt jede Antwort ausdrücklich
   (ADR-0009).
 - Eingaben liest `YamlLoader`, und er übersetzt die Lesefehler samt
@@ -153,7 +153,7 @@ Gründe stehen in #107, #304, #310, #312, #431, #432 und ADR-0029.
 
 - Das XML schreibt `CiiWriter`, jede Zahl aus der `CalculatedInvoice`. Kann
   er eine Angabe nicht schreiben, bricht `erzeuge --zugferd` mit einer
-  Kennung für genau sie ab, statt sie wegzulassen (ADR-0023).
+  Kennung für genau sie ab, statt sie wegzulassen (ADR-0034).
 - XML liest das Programm nur über `XmlParser`.
 - Bei einem Versionssprung von Mustang zuerst `EInvoiceEmbedderTest` lesen.
   Bringt er eine neue ZUGFeRD-Fassung mit, braucht `CiiWriterTest` den neuen

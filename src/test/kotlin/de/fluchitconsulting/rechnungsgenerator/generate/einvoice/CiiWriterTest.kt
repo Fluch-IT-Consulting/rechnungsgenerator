@@ -51,7 +51,7 @@ private fun AcceptedInvoice.xml(): String = CiiWriter.write(this)
 
 /**
  * Eine rote Vergleichsdatei ist eine Frage und keine Aufgabe. Ob das XML gilt,
- * sagt erst Mustang daneben (ADR-0023).
+ * sagt erst Mustang daneben (ADR-0034).
  */
 class CiiWriterTest : FunSpec({
 

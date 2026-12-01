@@ -37,7 +37,7 @@ interface Typesetter {
     ): TypesetPdf
 }
 
-/** LuaLaTeX setzt, ein [PdfAValidator] prüft (ADR-0014); mit E-Rechnung prüft Mustang davor das XML (ADR-0023). */
+/** LuaLaTeX setzt, ein [PdfAValidator] prüft (ADR-0014); mit E-Rechnung prüft Mustang davor das XML (ADR-0034). */
 class LuaLatexTypesetter(
     private val validator: PdfAValidator,
     runner: ProcessRunner = ExternalTool,

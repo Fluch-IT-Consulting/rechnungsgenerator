@@ -36,7 +36,7 @@ kotlin {
 // (ValidationProfileImpl.flavour). Ab JDK 24 meldet die JVM das in drei Zeilen
 // auf stderr – dieselben drei, die heute schon der verapdf-Unterprozess
 // schreibt und die PdfAValidator nur wegschneidet, weil sie vor dem
-// XML-Prolog stehen. Die -jakarta-Artefakte (ADR-0023) ändern daran nichts:
+// XML-Prolog stehen. Die -jakarta-Artefakte (ADR-0034) ändern daran nichts:
 // dort wechselt nur der Verursacher.
 //
 // Was hier unterdrückt wird, ist eine *Ankündigung* und kein Symptom: Wird die
@@ -171,7 +171,7 @@ dependencies {
     implementation(libs.kaml)
     implementation(libs.clikt)
     implementation(libs.verapdf) // PDF/A-Prüfung in derselben JVM statt als Unterprozess (#226)
-    implementation(libs.mustang.library) // ZUGFeRD: XML ins PDF/A-3u einbetten (ADR-0023)
+    implementation(libs.mustang.library) // ZUGFeRD: XML ins PDF/A-3u einbetten (ADR-0034)
     implementation(libs.mustang.validator) // ZUGFeRD: das XML gegen Schema und Schematron prüfen
     runtimeOnly(libs.slf4j.nop) // Mustangs Protokoll verschlucken, statt stderr zu füllen
 

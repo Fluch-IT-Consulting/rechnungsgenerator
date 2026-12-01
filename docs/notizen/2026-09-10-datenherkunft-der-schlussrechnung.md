@@ -42,7 +42,7 @@ geänderte Rechnungsdatei sichtbar und das Zusammentragen trivial: kopieren
 statt rechnen, ohne Stammdaten und ohne dass eine neue Regel einen alten
 Abschlag ablehnt.
 
-**Seit ADR-0023 gibt es diese Quelle womöglich schon.** Eine mit
+**Seit ADR-0034 gibt es diese Quelle womöglich schon.** Eine mit
 `erzeuge --zugferd` gesetzte Abschlagsrechnung trägt ihr XML im PDF: Code
 386, die Steueraufschlüsselung je Kategorie mit Netto und Steuer, BT-7, alles
 aus der `CalculatedInvoice` jenes Laufs. Es wandert mit dem PDF, statt neben
@@ -55,7 +55,7 @@ Offen daran:
   heutige Weg.
 - `abschlaege` läse XML ins Modell zurück. Das wäre der zweite Leser, auf den
   „`model` liest selbst“ wartet (Notiz vom 14.09.2026), und genau das, was
-  `xml` bewusst nicht tut (ADR-0023).
+  `xml` bewusst nicht tut (ADR-0035).
 - Ein Prüfmodus, der alte Werte gegen den heutigen Code hält, kann nach einer
   geänderten Rundungsregel rot werden – und dann ist die alte, verschickte
   Zahl die richtige. Er dürfte melden, nie korrigieren.
