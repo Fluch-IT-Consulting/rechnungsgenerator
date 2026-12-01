@@ -2,6 +2,7 @@ package de.fluchitconsulting.rechnungsgenerator.generate.render
 
 import de.fluchitconsulting.rechnungsgenerator.core.model.Design
 import de.fluchitconsulting.rechnungsgenerator.core.model.InputFileException
+import de.fluchitconsulting.rechnungsgenerator.core.values.Currency
 import de.fluchitconsulting.rechnungsgenerator.core.values.Language
 
 internal val PLACEHOLDER = Regex("<<([A-Z_]+)>>")
@@ -71,8 +72,9 @@ class Template private constructor(
             source: TemplateFile,
             languageFile: TemplateFile,
             designFiles: Map<String, ByteArray> = emptyMap(),
+            currencies: Collection<Currency> = Currency.entries,
         ): Template {
-            val problems = TemplateCheck.problemsOf(source, languageFile)
+            val problems = TemplateCheck.problemsOf(source, languageFile, currencies)
             if (problems.isNotEmpty()) {
                 throw InputFileException(
                     "Die Vorlage ${source.name} lässt sich nicht verwenden:\n" + problems.joinToString("\n") { "  " + it.describe() },

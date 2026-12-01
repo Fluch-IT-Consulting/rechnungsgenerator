@@ -19,6 +19,7 @@ internal object InvoiceRules {
             ItemRules.check(calculated),
             TaxCategoryRules.check(calculated),
             CurrencyRules.check(calculated),
+            DesignRules.check(calculated),
             ServicePeriodRules.check(calculated),
             PrepaymentRules.check(calculated),
             FinalInvoiceRules.check(calculated),

@@ -141,12 +141,13 @@ Gründe stehen in #107, #304, #310, #312, #431, #432 und ADR-0029.
   kann. In englischen Sätzen steht ein Datum am Satzende oder vor einem Komma.
   Deutsch bleibt, was sich an den Rechnungssteller richtet: Befunde,
   Meldungen, YAML-Schlüssel und -Werte, Jobname, BT-33.
-- **Neue Währung** (ADR-0026): ein Eintrag in `Currency` und ein `\zeichen…`
-  in jeder Sprachdatei jedes Designs.
+- **Neue Währung** (ADR-0026): ein Eintrag in `Currency`; ein Design, das sie
+  setzt, nennt sie unter `waehrungen` und hat ein `\zeichen…` in jeder
+  Sprachdatei (#625).
 - **Vertrag der Designs** (#622): Ändert sich, was ein Design voraussetzt
   (Makro, Platzhalter, Währung, Sprache, Grundlage), wird `DesignContractTest`
-  rot. Dann `DesignContract.VERSION` anheben, den neuen Abdruck als
-  `src/main/resources/vertrag/<VERSION>.txt` ablegen und `vertrag` in jeder
+  rot. Dann `DesignContractVersions.CURRENT` anheben, den neuen Abdruck als
+  `src/main/resources/vertrag/<CURRENT>.txt` ablegen und `vertrag` in jeder
   `design.yaml` nachziehen; frühere Abdrücke bleiben, wie sie sind.
 
 ### E-Rechnung und Werkzeuge

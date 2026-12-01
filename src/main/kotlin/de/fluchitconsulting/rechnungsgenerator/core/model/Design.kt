@@ -18,6 +18,9 @@ class Design private constructor(
 ) {
     val isBuiltIn: Boolean get() = folder == null && BUILT_IN.any { it.name == name }
 
+    /** Gelesen beim ersten Zugriff; ein Mangel darin ist ein Eingabefehler wie einer der Stammdaten. */
+    val manifest: DesignManifest by lazy { YamlLoader.loadDesignManifest(this) }
+
     override fun equals(other: Any?): Boolean = other is Design && name == other.name && folder == other.folder
 
     override fun hashCode(): Int = name.hashCode()
@@ -25,6 +28,8 @@ class Design private constructor(
     override fun toString(): String = name
 
     companion object {
+        const val MANIFEST = "design.yaml"
+
         val HELSINKI = Design("helsinki", null)
 
         val PRAG = Design("prag", null)

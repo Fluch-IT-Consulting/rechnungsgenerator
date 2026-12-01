@@ -1,8 +1,11 @@
 package de.fluchitconsulting.rechnungsgenerator.core.model
 
 import com.charleskorn.kaml.Yaml
+import com.charleskorn.kaml.YamlConfiguration
 import com.charleskorn.kaml.YamlException
 import kotlinx.serialization.DeserializationStrategy
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import java.io.IOException
 import java.nio.file.Path
@@ -21,6 +24,9 @@ class SourceText(
 // kaml im strikten Modus: Ein unbekannter Schlüssel ist ein Fehler, ein Tippfehler fällt so auf.
 object YamlLoader {
     private val yaml = Yaml.default
+
+    // Nur für den Kopf eines Manifests, dessen übrige Schlüssel ein anderer Vertrag sein dürfen.
+    private val lenientYaml = Yaml(configuration = YamlConfiguration(strictMode = false))
 
     /** Ohne Logo und eigenes Design: Ohne Datei gibt es kein Verzeichnis, gegen das ihr Ort gälte. */
     fun parseSellerConfig(text: String): SellerConfig {
@@ -47,7 +53,19 @@ object YamlLoader {
 
     fun loadInvoice(path: Path): Invoice = read(path, ::parseInvoice)
 
-    fun parseDesignManifest(source: SourceText): DesignManifest = parse(source, ::decodeDesignManifest)
+    fun parseDesignManifest(
+        design: Design,
+        source: SourceText,
+    ): DesignManifest = parse(source) { decodeDesignManifest(design, it) }
+
+    /** Ein eingebautes Design aus dem Klassenpfad, ein eigenes aus seinem Ordner. */
+    fun loadDesignManifest(design: Design): DesignManifest {
+        design.folder?.let { folder -> return read(folder.resolve(Design.MANIFEST)) { decodeDesignManifest(design, it) } }
+        check(design.isBuiltIn) { "Das Design $design ist weder eingebaut noch gefunden." }
+        val name = "${design.name}/${Design.MANIFEST}"
+        val text = checkNotNull(YamlLoader::class.java.getResource("/designs/$name")) { "$name fehlt im Paket" }.readText()
+        return parseDesignManifest(design, SourceText(name, text))
+    }
 
     /** Jeder Fehler nennt die Datei: kaml nennt nur den Schlüssel, und `erzeuge` liest zwei Dateien. */
     private fun <T> read(path: Path, parse: (String) -> T): T {
@@ -71,10 +89,17 @@ object YamlLoader {
         }
 
     // Das Netz prüft jede Sprache, die das Design spricht; ohne ihre Wörter erkennte es keine fehlende Angabe.
-    private fun decodeDesignManifest(text: String): DesignManifest {
+    private fun decodeDesignManifest(
+        design: Design,
+        text: String,
+    ): DesignManifest {
+        DesignContractVersions.check(design, decodeLenient(ContractHeader.serializer(), text).contract)
         val manifest = decode(DesignManifest.serializer(), text)
         if (manifest.languages.isEmpty()) {
             throw SerializationException("sprachen: Ein Design spricht mindestens eine Sprache.")
+        }
+        if (manifest.currencies.isEmpty()) {
+            throw SerializationException("waehrungen: Ein Design setzt mindestens eine Währung.")
         }
         val missing = manifest.languages.filterNot { it in manifest.check.words }
         if (missing.isNotEmpty()) {
@@ -82,6 +107,21 @@ object YamlLoader {
         }
         return manifest
     }
+
+    @Serializable
+    private class ContractHeader(
+        @SerialName("vertrag") val contract: Int,
+    )
+
+    private fun <T> decodeLenient(
+        deserializer: DeserializationStrategy<T>,
+        text: String,
+    ): T =
+        try {
+            lenientYaml.decodeFromString(deserializer, text)
+        } catch (e: YamlException) {
+            throw SerializationException(YamlErrors.describe(e), e)
+        }
 
     private fun decodeSellerConfig(text: String): SellerConfig = decode(SellerConfig.serializer(), text)
 

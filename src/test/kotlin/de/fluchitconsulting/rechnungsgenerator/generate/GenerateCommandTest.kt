@@ -38,6 +38,7 @@ import kotlin.io.path.createTempDirectory
 import kotlin.io.path.exists
 import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.name
+import kotlin.io.path.readLines
 import kotlin.io.path.readText
 import kotlin.io.path.writeText
 
@@ -190,6 +191,23 @@ class GenerateCommandTest : FunSpec({
                 }
 
             error.message!! shouldContain "schriften"
+        }
+
+        test("ein Design nur für EUR braucht kein Zeichen einer anderen Währung") {
+            copyOfPrag("nur-euro")
+            val folder = root.resolve("designs/nur-euro")
+            val manifest = folder.resolve("design.yaml")
+            manifest.writeText(manifest.readText().replace(Regex("waehrungen: \\[.*]"), "waehrungen: [EUR]"))
+            folder.listDirectoryEntries("*-*.tex").forEach { file ->
+                file.writeText(
+                    file.readLines().filterNot { it.startsWith("\\newcommand{\\zeichen") && "zeichenEUR" !in it }.joinToString("\n"),
+                )
+            }
+            val typesetter = FakeTypesetter()
+
+            generate(typesetter, "-o", root.resolve("nur-euro.pdf").toString(), sellerConfigFile = sellerConfigWith("nur-euro"))
+
+            checkNotNull(typesetter.sources).files.getValue(Template.LANGUAGE_FILE_NAME).decodeToString() shouldNotContain "zeichenUSD"
         }
 
         test("ein Mangel im eigenen Design nennt die Datei mit ihrem Pfad") {

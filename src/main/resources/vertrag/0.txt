@@ -1,3 +1,16 @@
+manifest vertrag pflicht
+manifest sprachen pflicht
+manifest waehrungen pflicht
+manifest pruefung pflicht
+manifest pruefung.zahlungsfrist-vor-schlusssatz
+manifest pruefung.woerter pflicht
+manifest pruefung.woerter.*.faelligkeit pflicht
+manifest pruefung.woerter.*.bankverbindung
+manifest pruefung.woerter.*.rabatt pflicht
+manifest pruefung.woerter.*.fortsetzung pflicht
+manifest pruefung.woerter.*.seitenzahl pflicht
+manifest pruefung.woerter.*.gruss
+manifest pruefung.woerter.*.einzelpreis pflicht
 zeile \usepackage{grundlage} direkt nach \documentclass
 zeile \input{sprache}
 makro \positionstrenner 0
@@ -67,15 +80,15 @@ platzhalter <<SKONTO>> pflicht
 platzhalter <<BANKVERBINDUNG>> pflicht
 platzhalter <<SCHLUSSSATZ>> pflicht
 zahlungsangabe <<ZAHLUNGSZIEL>> <<ZAHLUNGSFRIST>>
-waehrungszeichen \zeichenEUR
-waehrungszeichen \zeichenUSD
-waehrungszeichen \zeichenGBP
-waehrungszeichen \zeichenPLN
-waehrungszeichen \zeichenCZK
-waehrungszeichen \zeichenRON
-waehrungszeichen \zeichenSEK
-waehrungszeichen \zeichenNOK
-waehrungszeichen \zeichenCHF
+waehrung EUR mit \zeichenEUR
+waehrung USD mit \zeichenUSD
+waehrung GBP mit \zeichenGBP
+waehrung PLN mit \zeichenPLN
+waehrung CZK mit \zeichenCZK
+waehrung RON mit \zeichenRON
+waehrung SEK mit \zeichenSEK
+waehrung NOK mit \zeichenNOK
+waehrung CHF mit \zeichenCHF
 sprachdatei de-de.tex
 sprachdatei en-gb.tex
 sprachdatei en-us.tex
