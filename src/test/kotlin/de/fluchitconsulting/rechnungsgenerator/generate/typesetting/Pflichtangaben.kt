@@ -17,6 +17,7 @@ import de.fluchitconsulting.rechnungsgenerator.core.values.Percent
 import de.fluchitconsulting.rechnungsgenerator.core.values.Price
 import de.fluchitconsulting.rechnungsgenerator.generate.render.DesignFolder
 import de.fluchitconsulting.rechnungsgenerator.generate.render.InvoiceRenderer
+import de.fluchitconsulting.rechnungsgenerator.generate.sheet.Sheet
 import de.fluchitconsulting.rechnungsgenerator.toolchain.process.ExternalTool
 import de.fluchitconsulting.rechnungsgenerator.toolchain.process.LuaLatex
 import io.kotest.assertions.assertSoftly
@@ -121,7 +122,7 @@ class PflichtangabenRun {
         // Keine Lesezeichen (#321), je Design geprüft: Eine Vorlage kann hyperref
         // noch umstellen. ISO-8859-1, weil es jedes Byte auf ein Zeichen abbildet.
         val bytes = String(pdf.readBytes(), Charsets.ISO_8859_1)
-        val sheet = Sheet(run.textOf(pdf))
+        val sheet = Sheet.read(pdf)
         assertSoftly {
             withClue("Seitenzahl") { sheet.pages shouldBe (design.pages[file] ?: 1) }
             // Als Wahrheitswert: shouldContain druckte das ganze PDF in die Meldung.
@@ -167,12 +168,7 @@ class PflichtangabenRun {
                 .compile(createTempDirectory(workDir, "zeichenprobe"), "zeichenprobe-${design.name}-${language.tag}", sources)
                 .pdf
 
-        val lines =
-            run
-                .textOf(pdf)
-                .lines()
-                .filter { it.isNotBlank() }
-                .map { Sheet.normalize(it) }
+        val lines = Sheet.read(pdf).lines.single()
         lines shouldBe
             Currency.entries.map { currency ->
                 val spelling = Spelling(language, currency)
@@ -187,68 +183,46 @@ data class Typeset(
     val sheet: Sheet,
 )
 
-/** Der Text von `pdftotext`; der schließt jede Seite mit einem Seitenvorschub ab. */
-class Sheet(
+// Die Prüfungen des Netzes auf dem zurückgelesenen Blatt; Schreibweisen gleichwertig, Text normalisiert.
+fun Sheet.shows(
+    detail: String,
+    vararg spellings: String,
+) = shows(text, detail, spellings)
+
+fun Sheet.lacks(
+    detail: String,
+    vararg spellings: String,
+) = lacks(text, detail, spellings)
+
+fun Sheet.showsOnPage(
+    page: Int,
+    detail: String,
+    vararg spellings: String,
+) = shows(pageText(page), "$detail auf Seite $page", spellings)
+
+fun Sheet.lacksOnPage(
+    page: Int,
+    detail: String,
+    vararg spellings: String,
+) = lacks(pageText(page), "$detail auf Seite $page", spellings)
+
+private fun shows(
     text: String,
+    detail: String,
+    spellings: Array<out String>,
 ) {
-    private val text = normalize(text)
-    private val pageTexts = text.split('\u000C').dropLastWhile { it.isBlank() }.map { normalize(it) }
-
-    val pages: Int get() = pageTexts.size
-
-    fun shows(
-        detail: String,
-        vararg spellings: String,
-    ) = shows(text, detail, spellings)
-
-    fun lacks(
-        detail: String,
-        vararg spellings: String,
-    ) = lacks(text, detail, spellings)
-
-    fun showsOnPage(
-        page: Int,
-        detail: String,
-        vararg spellings: String,
-    ) = shows(pageTexts[page - 1], "$detail auf Seite $page", spellings)
-
-    fun pagesWith(vararg spellings: String): Set<Int> =
-        (1..pages).filter { page -> spellings.any { normalize(it) in pageTexts[page - 1] } }.toSet()
-
-    fun pageWith(detail: String): Int? = pageTexts.indexOfFirst { normalize(detail) in it }.takeIf { it >= 0 }?.plus(1)
-
-    fun lacksOnPage(
-        page: Int,
-        detail: String,
-        vararg spellings: String,
-    ) = lacks(pageTexts[page - 1], "$detail auf Seite $page", spellings)
-
-    private fun shows(
-        text: String,
-        detail: String,
-        spellings: Array<out String>,
-    ) {
-        withClue("$detail: keine der Schreibweisen ${spellings.toList()} im Text\n$text") {
-            spellings.any { normalize(it) in text } shouldBe true
-        }
+    withClue("$detail: keine der Schreibweisen ${spellings.toList()} im Text\n$text") {
+        spellings.any { Sheet.normalize(it) in text } shouldBe true
     }
+}
 
-    private fun lacks(
-        text: String,
-        detail: String,
-        spellings: Array<out String>,
-    ) {
-        withClue("$detail: ${spellings.toList()} steht im Text, sollte aber fehlen\n$text") {
-            spellings.none { normalize(it) in text } shouldBe true
-        }
-    }
-
-    companion object {
-        // \s kennt weder U+00A0 noch die schmalen Leerzeichen. Das Minuszeichen
-        // nicht mit "-" gleichsetzen, sonst ginge ein Bindestrich durch (#320).
-        private val WHITESPACE = Regex("[\\s\\u00A0\\u2009\\u202F]+")
-
-        fun normalize(s: String): String = s.replace(WHITESPACE, " ").trim()
+private fun lacks(
+    text: String,
+    detail: String,
+    spellings: Array<out String>,
+) {
+    withClue("$detail: ${spellings.toList()} steht im Text, sollte aber fehlen\n$text") {
+        spellings.none { Sheet.normalize(it) in text } shouldBe true
     }
 }
 
