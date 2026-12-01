@@ -1,5 +1,7 @@
 # Die Werkzeuge werden nach Art geschnitten
 
+Abgelöst durch ADR-0049.
+
 Hebt für die Werkzeuge den Schnitt nach Verbraucher aus ADR-0023 auf.
 
 Ein Werkzeug liegt in dem Paket seiner Art, nicht in dem Paket des Kommandos,

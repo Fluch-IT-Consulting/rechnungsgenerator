@@ -59,7 +59,7 @@ class PackageStructureTest : FunSpec({
                     "$core.calculation",
                     "$core.model",
                 ),
-            // Der Eingang der Strecke (ADR-0029, Nachtrag vom 01.12.2026).
+            // Der Eingang der Strecke (ADR-0049).
             "$pdf" to
                 setOf(
                     "$pdf.render",
@@ -100,7 +100,7 @@ class PackageStructureTest : FunSpec({
                     "$core.values",
                     "$core.text",
                 ),
-            // ADR-0029
+            // ADR-0049
             "$pdf.typesetting" to setOf("$root.toolchain", "$root.toolchain.process", "$root.toolchain.validation"),
             "$root.toolchain" to emptySet(),
             "$root.toolchain.process" to setOf("$root.toolchain"),

@@ -14,7 +14,7 @@ data class VeraPdfReport(
 class VeraPdf(private val runner: ProcessRunner) {
     fun checkAvailable() = runner.requireAll(PROGRAM to "brew install verapdf")
 
-    /** [flavour], wie `-f` es verlangt, etwa `1b`; ein `PdfAProfile` kennt dieses Paket nicht (ADR-0029). */
+    /** [flavour], wie `-f` es verlangt, etwa `1b`; ein `PdfAProfile` kennt dieses Paket nicht (ADR-0049). */
     fun validate(
         pdf: Path,
         flavour: String,
