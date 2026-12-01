@@ -41,7 +41,7 @@ enum class TemplateValue(
     RECHNUNGSNUMMER(true),
     RECHNUNGSDATUM(true),
 
-    // Der Code nach ISO 4217, aus dem die Sprachdatei das Zeichen in \betrag setzt (ADR-0026).
+    // Der Code nach ISO 4217, aus dem die Sprachdatei das Zeichen in \betrag setzt (ADR-0038).
     WAEHRUNG(true),
 
     // Ein Block: Die Landzeile hängt an isDomestic, die Reihenfolge einer Anschrift ist Postkonvention.

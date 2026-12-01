@@ -1,5 +1,7 @@
 # Die Rechnungsdatei wählt die Währung, eine Fremdwährung nur ohne Umsatzsteuer
 
+Abgelöst durch ADR-0038.
+
 Eine Rechnung steht ganz in einer Währung. Welche, sagt die Rechnungsdatei
 neben Art und Sprache: `waehrung: USD`, ohne Eintrag `EUR`. Die Währung ist
 ein Code nach ISO 4217, `Currency` in `core.values`, eine geschlossene Menge:

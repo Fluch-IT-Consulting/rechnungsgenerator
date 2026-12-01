@@ -138,7 +138,7 @@ Gründe stehen in #107, #304, #310, #312, #431, #432 und ADR-0029.
   Vorlage, die Grundlage und
   `\input{sprache}` lädt und die Folgeseiten selbst setzt (ADR-0020); je
   Sprache eine Sprachdatei mit allen `\wort…`, jedem `\zeichen…` und
-  `\eurobetrag` (ADR-0037, ADR-0026, ADR-0027); einer `design.yaml` mit `vertrag`,
+  `\eurobetrag` (ADR-0037, ADR-0038, ADR-0027); einer `design.yaml` mit `vertrag`,
   Sprachen und den Wörtern, an denen das Pflichtangaben-Netz Lücken erkennt; ein
   Eintrag in `Design.BUILT_IN`; je Sprache ein Volltext als Vergleichsdatei;
   ein Eintrag mit den Seitenzahlen in `PflichtangabenRun.designs`.
@@ -147,7 +147,7 @@ Gründe stehen in #107, #304, #310, #312, #431, #432 und ADR-0029.
   kann. In englischen Sätzen steht ein Datum am Satzende oder vor einem Komma.
   Deutsch bleibt, was sich an den Rechnungssteller richtet: Befunde,
   Meldungen, YAML-Schlüssel und -Werte, Jobname, BT-33.
-- **Neue Währung** (ADR-0026): ein Eintrag in `Currency`; ein Design, das sie
+- **Neue Währung** (ADR-0038): ein Eintrag in `Currency`; ein Design, das sie
   setzt, nennt sie unter `waehrungen` und hat ein `\zeichen…` in jeder
   Sprachdatei (#625).
 - **Vertrag der Designs** (#622): Ändert sich, was ein Design voraussetzt
