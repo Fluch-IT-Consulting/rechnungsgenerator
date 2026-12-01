@@ -22,11 +22,17 @@ class SourceText(
 object YamlLoader {
     private val yaml = Yaml.default
 
-    /** Ohne Logo: Ohne Datei gibt es kein Verzeichnis, gegen das sein Pfad gälte. */
+    /** Ohne Logo und eigenes Design: Ohne Datei gibt es kein Verzeichnis, gegen das ihr Ort gälte. */
     fun parseSellerConfig(text: String): SellerConfig {
         val config = decodeSellerConfig(text)
         if (config.logoFile != null) {
             throw SerializationException("logo: Ein Logo lässt sich nur mit loadSellerConfig lesen, das den Ort der Stammdaten kennt.")
+        }
+        if (!config.design.isBuiltIn) {
+            throw SerializationException(
+                "design: Unbekanntes Design '${config.design.name}'. Eingebaut sind: ${OwnDesigns.builtInNames}. " +
+                    "Ein eigenes Design lässt sich nur mit loadSellerConfig lesen, das den Ort der Stammdaten kennt.",
+            )
         }
         return config
     }
@@ -34,7 +40,7 @@ object YamlLoader {
     fun parseInvoice(text: String): Invoice = decode(Invoice.serializer(), text)
 
     fun loadSellerConfig(path: Path): SellerConfig {
-        val config = read(path, ::decodeSellerConfig)
+        val config = OwnDesigns.resolve(path, read(path, ::decodeSellerConfig))
         val logoFile = config.logoFile ?: return config
         return config.copy(logo = readLogo(path, logoFile))
     }

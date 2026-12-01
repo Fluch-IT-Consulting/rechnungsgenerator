@@ -4,6 +4,7 @@ import com.github.ajalt.clikt.core.CliktError
 import com.github.ajalt.clikt.core.context
 import com.github.ajalt.clikt.core.parse
 import de.fluchitconsulting.rechnungsgenerator.RechnungsgeneratorCommand
+import de.fluchitconsulting.rechnungsgenerator.core.model.InputFileException
 import de.fluchitconsulting.rechnungsgenerator.core.model.Root
 import de.fluchitconsulting.rechnungsgenerator.generate.render.Foundation
 import de.fluchitconsulting.rechnungsgenerator.generate.render.Template
@@ -31,9 +32,12 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 import java.io.IOException
 import java.nio.file.Path
 import java.time.LocalDate
+import kotlin.io.path.copyTo
 import kotlin.io.path.createDirectories
 import kotlin.io.path.createTempDirectory
 import kotlin.io.path.exists
+import kotlin.io.path.listDirectoryEntries
+import kotlin.io.path.name
 import kotlin.io.path.readText
 import kotlin.io.path.writeText
 
@@ -89,6 +93,63 @@ class GenerateCommandTest : FunSpec({
 
         test("mit --externe-pdfa-pruefung prüft das Programm verapdf") {
             chosen("--externe-pdfa-pruefung").shouldBeInstanceOf<ExternalPdfAValidator>()
+        }
+    }
+
+    // #625
+    context("eigene Designs") {
+        val root = createTempDirectory("eigenes-design")
+
+        fun sellerConfigWith(design: String): Path =
+            root.resolve("stammdaten-$design.yaml").also { it.writeText(resource("stammdaten.yaml") + "design: $design\n") }
+
+        fun copyOfPrag(name: String) {
+            val target = root.resolve("designs/$name").createDirectories()
+            Path.of("src/main/resources/designs/prag").listDirectoryEntries().forEach { it.copyTo(target.resolve(it.name)) }
+        }
+
+        test("eine Kopie von prag unter eigenem Namen setzt dasselbe wie prag") {
+            copyOfPrag("kopie")
+            val own = FakeTypesetter()
+            val builtIn = FakeTypesetter()
+
+            generate(own, "-o", root.resolve("kopie.pdf").toString(), sellerConfigFile = sellerConfigWith("kopie"))
+            generate(builtIn, "-o", root.resolve("prag.pdf").toString(), sellerConfigFile = sellerConfigWith("prag"))
+
+            checkNotNull(own.sources).tex shouldBe checkNotNull(builtIn.sources).tex
+        }
+
+        test("ein eingebautes Design gleichen Namens sticht, und eine Warnung auf stderr nennt den Ordner") {
+            copyOfPrag("helsinki")
+            val errors = mutableListOf<String>()
+            val command = RechnungsgeneratorCommand({ FakeTypesetter() }, FakePdfViewer())
+            command.context { echoMessage = { _, message, _, err -> if (err) errors += message.toString() } }
+
+            command.parse(
+                arrayOf(
+                    "erzeuge",
+                    invoice.toString(),
+                    "-s",
+                    sellerConfigWith("helsinki").toString(),
+                    "-o",
+                    root.resolve("verdraengt.pdf").toString(),
+                ),
+            )
+
+            errors.single() shouldContain root.resolve("designs/helsinki").toString()
+            errors.single() shouldContain "nicht geladen"
+        }
+
+        test("ein Mangel im eigenen Design nennt die Datei mit ihrem Pfad") {
+            copyOfPrag("kaputt")
+            root.resolve("designs/kaputt/vorlage.tex").writeText("\\documentclass{article}\n")
+
+            val error =
+                shouldThrow<InputFileException> {
+                    generate(FakeTypesetter(), "-o", root.resolve("kaputt.pdf").toString(), sellerConfigFile = sellerConfigWith("kaputt"))
+                }
+
+            error.message!! shouldContain root.resolve("designs/kaputt/vorlage.tex").toString()
         }
     }
 

@@ -91,8 +91,9 @@ mit; ein fremdes Design zieht niemand mit.
 1. Die Prüfungen von `Template` als Eingabefehler – umgesetzt (#620).
 2. helsinki und prag als Ordner mit Manifest – umgesetzt (#621).
 3. Vertragsversion, Abdruck-Test, Abdrücke früherer Versionen – umgesetzt (#622).
-4. Eigene Designs aus der Ablage laden, samt Warnung bei Namensgleichheit,
-   `dateien/` und `--no-shell-escape`.
+4. Eigene Designs aus der Ablage laden (#625): Laden aus `designs/<name>/`
+   neben den Stammdaten, Warnung bei Namensgleichheit und `-no-shell-escape`
+   sind umgesetzt; offen sind `dateien/` und das fehlende Währungszeichen.
 5. Das Netz in den Produktionscode, Text per PDFBox.
 6. Prüfung jeder Rechnung mit eigenem Design; `design pruefen`.
 7. `design neu`, `design liste`, Wiki-Seite, Hinweis im `rechnung`-Skill;

@@ -86,6 +86,12 @@ class GenerateCommand(
         typesetter.checkAvailable()
 
         val config = YamlLoader.loadSellerConfig(configFile ?: Root.of(invoiceFile).sellerConfig)
+        config.shadowedDesign?.let {
+            echo(
+                "Warnung: Das eingebaute Design ${config.design} verdrängt das eigene in $it; das eigene wird nicht geladen.",
+                err = true,
+            )
+        }
         val invoice = YamlLoader.loadInvoice(invoiceFile)
 
         // Alle Abbrüche auf einmal: Wer fünf Fehler hat, soll nicht fünfmal starten (#49).

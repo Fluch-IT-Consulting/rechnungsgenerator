@@ -6,10 +6,14 @@ import de.fluchitconsulting.rechnungsgenerator.core.model.InputFileException
 import de.fluchitconsulting.rechnungsgenerator.core.model.SourceText
 import de.fluchitconsulting.rechnungsgenerator.core.model.YamlLoader
 import de.fluchitconsulting.rechnungsgenerator.core.values.Language
+import java.io.IOException
+import java.nio.file.NoSuchFileException
+import java.nio.file.Path
+import kotlin.io.path.readText
 
 /**
  * Ein Design als Ordner: `design.yaml`, `vorlage.tex` und je Sprache eine Sprachdatei wie `de-de.tex` (#621).
- * Die eingebauten liegen in derselben Form im Klassenpfad wie später ein eigenes in der Ablage (#619).
+ * Die eingebauten liegen in derselben Form im Klassenpfad wie ein eigenes in der Ablage (#625).
  */
 class DesignFolder private constructor(
     val design: Design,
@@ -33,8 +37,10 @@ class DesignFolder private constructor(
 
         fun languageFileOf(language: Language): String = "${language.tag.lowercase()}.tex"
 
+        fun of(design: Design): DesignFolder = design.folder?.let { fromFolder(design, it) } ?: builtIn(design)
+
         fun builtIn(design: Design): DesignFolder {
-            check(design in Design.BUILT_IN) { "$design ist kein eingebautes Design." }
+            check(design.isBuiltIn) { "$design ist kein eingebautes Design." }
             return of(design) { resource("/designs/${design.name}/$it") }
         }
 
@@ -43,7 +49,7 @@ class DesignFolder private constructor(
             design: Design,
             read: (String) -> String,
         ): DesignFolder {
-            val file = { name: String -> TemplateFile("${design.name}/$name", read(name)) }
+            val file = { name: String -> TemplateFile(design.folder?.resolve(name)?.toString() ?: "${design.name}/$name", read(name)) }
             val source = file(MANIFEST)
             val manifest = YamlLoader.parseDesignManifest(SourceText(source.name, source.text))
             checkContract(design, manifest.contract)
@@ -68,6 +74,21 @@ class DesignFolder private constructor(
                     DesignContract.changesSince(old).joinToString("\n") { "  $it" },
             )
         }
+
+        private fun fromFolder(
+            design: Design,
+            folder: Path,
+        ): DesignFolder =
+            of(design) { name ->
+                val file = folder.resolve(name)
+                try {
+                    file.readText()
+                } catch (e: NoSuchFileException) {
+                    throw InputFileException("Dem Design $design fehlt $file.")
+                } catch (e: IOException) {
+                    throw InputFileException("Die Datei $file des Designs $design konnte nicht gelesen werden: ${e.message}")
+                }
+            }
 
         private fun resource(path: String): String =
             checkNotNull(DesignFolder::class.java.getResource(path)) { "$path fehlt im Paket" }.readText()
