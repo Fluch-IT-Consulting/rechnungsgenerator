@@ -21,7 +21,7 @@ enum class InvoiceType(
      * `CalculatedInvoice.requestsPayment`.
      */
     val chargesForService: Boolean,
-    /** Werte als `<<NAME>>` aus [InvoiceVariable]; ein vertippter Name wirft beim Laden der Klasse (ADR-0019). */
+    /** Werte als `<<NAME>>` aus [InvoiceVariable]; ein vertippter Name wirft beim Laden der Klasse (ADR-0048). */
     private val germanMandatoryNote: TextTemplate<InvoiceVariable>?,
     /** Derselbe Satz; im selben Eintrag, damit wer den einen ändert, den anderen vor Augen hat. */
     private val englishMandatoryNote: TextTemplate<InvoiceVariable>?,

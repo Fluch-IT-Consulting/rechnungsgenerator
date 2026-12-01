@@ -1,5 +1,7 @@
 # Texte mit Platzhaltern sind ein Typ, und das Format setzt ihre Werte
 
+Abgelöst durch ADR-0048.
+
 `InvoiceType.mandatoryNote` ist ein `TextTemplate<InvoiceVariable>` und kein
 String mehr. Die Arbeit teilen sich vier Stellen, jede kennt nur ihren Teil:
 
