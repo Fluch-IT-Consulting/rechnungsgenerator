@@ -17,7 +17,7 @@ data class EInvoiceValidationResult(
 }
 
 /**
- * Gegen Schema und Schematron des Profils im XML (ADR-0023). Mustang nimmt ein XML ohne PDF an, auch wenn seine
+ * Gegen Schema und Schematron des Profils im XML (ADR-0034, ADR-0035). Mustang nimmt ein XML ohne PDF an, auch wenn seine
  * Dokumentation das nicht sagt. Ein ungültiges XML ist ein Ergebnis; was es bedeutet, entscheidet das Kommando.
  */
 object EInvoiceValidator {

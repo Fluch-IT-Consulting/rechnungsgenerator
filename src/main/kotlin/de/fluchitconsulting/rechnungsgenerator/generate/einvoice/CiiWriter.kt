@@ -20,7 +20,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 /**
- * CII im Profil EXTENDED (ADR-0023). Jede Zahl kommt aus der [CalculatedInvoice], damit im XML dieselbe steht wie
+ * CII im Profil EXTENDED (ADR-0034). Jede Zahl kommt aus der [CalculatedInvoice], damit im XML dieselbe steht wie
  * auf dem Blatt. Die Reihenfolge ist die des Schemas; was eine Art zusätzlich trägt, fragt ein `when` ohne `else`.
  */
 object CiiWriter {

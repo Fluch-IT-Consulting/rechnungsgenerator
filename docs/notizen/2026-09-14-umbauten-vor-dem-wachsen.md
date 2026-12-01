@@ -6,8 +6,8 @@ vom 16.09.2026. **Hier wird nichts entschieden.**
 Drei Stellen sind bewusst einfacher gebaut, als sie es in einem größeren
 Projekt wären. Keine ist ein Mangel, und keine hat heute einen Anlass. Die
 Notiz hält fest, woran sich der Anlass erkennen ließe. ZUGFeRD, auf das alle
-drei gewartet hatten, war es für keine (ADR-0023, „Was ZUGFeRD nicht
-auslöst“).
+drei gewartet hatten, war es für keine (ADR-0034, „Kein Anlass für die
+aufgeschobenen Umbauten“).
 
 ## 1. Gradle-Module statt `PackageStructureTest`
 
@@ -48,7 +48,7 @@ und Werttypen tragen `@Serializable`, und die Werttypen melden Prüffehler als
 übliche Form, und die Annotationen ziehen keine Logik nach unten (#111).
 
 **Anlass:** ein zweiter Leser ins Modell, der etwas anderes als die eigene
-YAML liest. `xml` ist keiner, es reicht Bytes durch (ADR-0023). Einer wäre
+YAML liest. `xml` ist keiner, es reicht Bytes durch (ADR-0035). Einer wäre
 `abschlaege`, wenn es die Werte aus dem XML einer Abschlagsrechnung läse
 (Notiz vom 10.09.2026). Dann zöge das Lesen samt `InputFileException` in ein
 eigenes Paket, und die Importtabelle bekäme eine Zeile.

@@ -27,7 +27,7 @@ class EInvoiceValidatorTest : FunSpec({
         result.warnings.shouldBeEmpty()
     }
 
-    // Die eigenen Rechnungen tragen keine Warnung (ADR-0023), deshalb ein leerer
+    // Die eigenen Rechnungen tragen keine Warnung (ADR-0034), deshalb ein leerer
     // Lieferblock: PEPPOL-EN16931-R008.
     test("eine Warnung macht das XML nicht ungültig und steht im Ergebnis") {
         val withoutDelivery =

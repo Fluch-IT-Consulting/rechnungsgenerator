@@ -31,7 +31,7 @@ Frage.
 - **Nicht vorgeschrieben.** §14 Abs. 3 UStG verlangt seit 2011 keine
   Signatur. Echtheit und Unversehrtheit weist der Empfänger über ein
   innerbetriebliches Kontrollverfahren nach.
-- **Auch die E-Rechnung braucht keine** (ADR-0023). Innerhalb Deutschlands
+- **Auch die E-Rechnung braucht keine** (ADR-0034). Innerhalb Deutschlands
   ist das eingebettete XML die Rechnung (BR-FX-DE-03); eine Signatur über
   das PDF machte daraus nichts anderes.
 - **Schwacher Schutz gegen Rechnungsbetrug.** Der realistische Angriff ist
@@ -44,7 +44,7 @@ Frage.
 ## Der Konflikt mit der Reproduzierbarkeit
 
 Dieselben Quellen ergeben dasselbe PDF, Byte für Byte, auch mit
-eingebettetem XML (ADR-0005, ADR-0023). Darauf baut der Abgleich über die
+eingebettetem XML (ADR-0005, ADR-0034). Darauf baut der Abgleich über die
 Prüfsumme, wenn eine Vergleichsdatei rot wird. Eine Signatur trägt den
 Zeitpunkt des Signierens, ein Zeitstempel ohnehin. Wenn überhaupt, dann als
 eigener Schritt nach dem Generator: Das unsignierte PDF bleibt sein Ergebnis.

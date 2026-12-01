@@ -1,5 +1,7 @@
 # ZUGFeRD bettet ein eigenes XML in das gesetzte PDF ein
 
+Abgelöst durch ADR-0034 und ADR-0035.
+
 `erzeuge --zugferd` erzeugt statt eines PDF/A-1b ein PDF/A-3u mit
 eingebettetem CII-XML im Profil EXTENDED. Ohne den Schalter bleibt alles, wie
 es ist. Mit ihm läuft `erzeuge` so:

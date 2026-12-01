@@ -19,7 +19,7 @@ import kotlin.io.path.readBytes
 
 /**
  * Drei Zusagen hängen an Eigenheiten, die Mustang nirgends verspricht
- * (ADR-0023): dass das Dokument nach `setXML` fertig vorbereitet ist, dass ein
+ * (ADR-0034): dass das Dokument nach `setXML` fertig vorbereitet ist, dass ein
  * weiterer Aufruf das XML ein zweites Mal anhinge, und welche Metadaten Mustang
  * von sich aus ersetzt.
  *
