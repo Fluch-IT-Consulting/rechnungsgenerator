@@ -13,7 +13,7 @@ import io.kotest.matchers.shouldBe
 import java.nio.file.Path
 import kotlin.io.path.createTempDirectory
 
-/** ADR-0029, Nachtrag vom 01.12.2026: der Eingang der Strecke, ohne LuaLaTeX. */
+/** ADR-0049: der Eingang der Strecke, ohne LuaLaTeX. */
 class InvoicePdfTest : FunSpec({
 
     val accepted =

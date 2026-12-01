@@ -141,7 +141,7 @@ object BuiltInPdfAValidator : PdfAValidator {
             .joinToString(": ")
 }
 
-/** Liest die Verstöße aus dem Bericht von [VeraPdf]; Aufruf und Exitcodes kennt der Adapter (ADR-0029). */
+/** Liest die Verstöße aus dem Bericht von [VeraPdf]; Aufruf und Exitcodes kennt der Adapter (ADR-0049). */
 class ExternalPdfAValidator(private val veraPdf: VeraPdf) : PdfAValidator {
     override fun checkAvailable() = veraPdf.checkAvailable()
 

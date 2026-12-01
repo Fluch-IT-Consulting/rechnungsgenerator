@@ -95,11 +95,11 @@ core/             accepted → rules → calculation → model → localization 
 
 Ein Kommando importiert aus seinem Paket, der Strecke `pdf`, dem Rand und dem
 Kern, nie aus einem anderen Kommando. Rand und Strecke sind nach Art
-geschnitten, nicht nach Verbraucher (ADR-0029); in `pdf` kommt nur, was auf
+geschnitten, nicht nach Verbraucher (ADR-0049); in `pdf` kommt nur, was auf
 dem Weg zum geprüften PDF liegt. Der Schnitt trennt den Rand, nicht
 die Mitte: Was beide Kommandos brauchen, ist der größere Teil, deshalb bleibt
 der Kern beisammen. Maßgeblich ist die Tabelle in `PackageStructureTest`; die
-Gründe stehen in #107, #304, #310, #312, #431, #432 und ADR-0029.
+Gründe stehen in #107, #304, #310, #312, #431, #432 und ADR-0049.
 
 ## Arbeitsregeln
 

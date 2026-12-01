@@ -13,8 +13,8 @@ import de.fluchitconsulting.rechnungsgenerator.toolchain.validation.PdfAProfile
 import java.nio.file.Path
 
 /**
- * Die Strecke von der angenommenen Rechnung zum gesetzten PDF, für jedes Kommando gleich (ADR-0029, Nachtrag vom
- * 01.12.2026). Was aus PDF/A-Urteil und Lücken folgt, entscheidet das Kommando.
+ * Die Strecke von der angenommenen Rechnung zum gesetzten PDF, für jedes Kommando gleich (ADR-0049). Was aus
+ * PDF/A-Urteil und Lücken folgt, entscheidet das Kommando.
  */
 class InvoicePdf private constructor(
     private val accepted: AcceptedInvoice,
