@@ -1,5 +1,7 @@
 # Designs sind Vorlagen, die derselbe Renderer füllt
 
+Abgelöst durch ADR-0041.
+
 Die Stammdaten wählen das Design der Rechnung: `design: helsinki` oder
 `design: prag`, ohne Eintrag `helsinki`. Jedes Design ist eine Vorlage im
 Programm, `templates/helsinki.tex` und `templates/prag.tex`. Beide füllt
