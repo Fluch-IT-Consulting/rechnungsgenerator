@@ -1,0 +1,109 @@
+package de.fluchitconsulting.rechnungsgenerator.design
+
+import com.github.ajalt.clikt.core.CliktError
+import com.github.ajalt.clikt.core.context
+import com.github.ajalt.clikt.core.parse
+import de.fluchitconsulting.rechnungsgenerator.RechnungsgeneratorCommand
+import de.fluchitconsulting.rechnungsgenerator.core.model.InputFileException
+import de.fluchitconsulting.rechnungsgenerator.core.model.YamlLoader
+import de.fluchitconsulting.rechnungsgenerator.core.values.Language
+import de.fluchitconsulting.rechnungsgenerator.pdf.render.DesignFolder
+import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.assertions.withClue
+import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
+import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
+import java.nio.file.Path
+import kotlin.io.path.createDirectories
+import kotlin.io.path.createTempDirectory
+import kotlin.io.path.exists
+import kotlin.io.path.listDirectoryEntries
+import kotlin.io.path.name
+import kotlin.io.path.readText
+import kotlin.io.path.writeText
+
+/** #626 */
+class NewDesignCommandTest : FunSpec({
+
+    lateinit var sellerConfig: Path
+
+    beforeEach {
+        sellerConfig =
+            createTempDirectory("design-neu").resolve("stammdaten.yaml").also {
+                it.writeText(Path.of("src/test/resources/stammdaten.yaml").readText())
+            }
+    }
+
+    fun ownFolder(name: String): Path = sellerConfig.toAbsolutePath().parent.resolve("designs/$name")
+
+    fun create(vararg args: String): List<String> {
+        val output = mutableListOf<String>()
+        val command = RechnungsgeneratorCommand()
+        command.context { echoMessage = { _, message, _, _ -> output += message.toString() } }
+        command.parse(arrayOf("design", "neu", *args, "-s", sellerConfig.toString()))
+        return output
+    }
+
+    test("ohne --von eine Kopie von helsinki, Datei für Datei, die erzeuge laden kann") {
+        val output = create("mein")
+
+        val folder = ownFolder("mein")
+        output.first() shouldBe folder.toString()
+        folder.listDirectoryEntries().map { it.name } shouldContainExactlyInAnyOrder
+            listOf("design.yaml", "vorlage.tex", "de-de.tex", "en-gb.tex", "en-us.tex")
+        folder.listDirectoryEntries().forEach { file ->
+            withClue(file.name) { file.readText() shouldBe Path.of("src/main/resources/designs/helsinki/${file.name}").readText() }
+        }
+        val design = YamlLoader.loadDesign(sellerConfig, "mein")
+        design.isBuiltIn shouldBe false
+        DesignFolder.of(design).template(Language.GERMAN)
+    }
+
+    test("mit --von ein anderes eingebautes") {
+        create("mein", "--von", "prag")
+
+        ownFolder("mein").resolve("vorlage.tex").readText() shouldBe Path.of("src/main/resources/designs/prag/vorlage.tex").readText()
+    }
+
+    test("mit --von ein eigenes, samt seinen Dateien") {
+        create("erstes")
+        ownFolder("erstes")
+            .resolve("dateien")
+            .createDirectories()
+            .resolve("zeichen.tex")
+            .writeText("% eigenes Fragment\n")
+
+        create("zweites", "--von", "erstes")
+
+        ownFolder("zweites").resolve("dateien/zeichen.tex").readText() shouldBe "% eigenes Fragment\n"
+    }
+
+    test("der Name eines eingebauten Designs ist vergeben, denn ein eigenes dieses Namens würde nie geladen") {
+        val error = shouldThrow<InputFileException> { create("prag") }
+
+        error.message!! shouldContain "Ein eingebautes Design heißt schon prag"
+        ownFolder("prag").exists() shouldBe false
+    }
+
+    test("ein vorhandenes Design bleibt, wie es ist") {
+        create("mein")
+        ownFolder("mein").resolve("vorlage.tex").writeText("% angepasst\n")
+
+        val error = shouldThrow<CliktError> { create("mein", "--von", "prag") }
+
+        error.message!! shouldContain "gibt es schon"
+        ownFolder("mein").resolve("vorlage.tex").readText() shouldBe "% angepasst\n"
+    }
+
+    test("ein ungültiger Name ist ein Eingabefehler") {
+        shouldThrow<InputFileException> { create("../mein") }.message!! shouldContain "Ungültiger Designname"
+    }
+
+    test("ein Vorbild, das es nicht gibt, nennt, wo es liegen müsste") {
+        val error = shouldThrow<InputFileException> { create("mein", "--von", "fehlt") }
+
+        error.message!! shouldContain ownFolder("fehlt").toString()
+        ownFolder("mein").exists() shouldBe false
+    }
+})

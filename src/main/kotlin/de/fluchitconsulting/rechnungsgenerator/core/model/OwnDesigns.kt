@@ -1,5 +1,6 @@
 package de.fluchitconsulting.rechnungsgenerator.core.model
 
+import de.fluchitconsulting.rechnungsgenerator.core.serialization.InvalidValueException
 import java.nio.file.Path
 import kotlin.io.path.isDirectory
 
@@ -9,18 +10,28 @@ internal object OwnDesigns {
 
     val builtInNames: String get() = Design.BUILT_IN.joinToString { it.name }
 
+    /** Ein ungültiger Name ist ein Eingabefehler, gleich ob er in den Stammdaten oder auf der Kommandozeile steht. */
+    fun named(name: String): Design =
+        try {
+            Design.named(name)
+        } catch (e: InvalidValueException) {
+            throw InputFileException(e.message!!)
+        }
+
+    /** Der Ordner, in dem je ein Unterordner ein eigenes Design ist. */
+    fun folderBeside(sellerConfig: Path): Path =
+        sellerConfig
+            .toAbsolutePath()
+            .parent
+            .resolve(FOLDER)
+            .normalize()
+
     fun resolve(
         sellerConfig: Path,
         config: SellerConfig,
     ): SellerConfig {
         val design = config.design
-        val folder =
-            sellerConfig
-                .toAbsolutePath()
-                .parent
-                .resolve(FOLDER)
-                .resolve(design.name)
-                .normalize()
+        val folder = folderBeside(sellerConfig).resolve(design.name)
         if (design.isBuiltIn) {
             return if (folder.isDirectory()) config.copy(shadowedDesign = folder) else config
         }

@@ -3,7 +3,6 @@ package de.fluchitconsulting.rechnungsgenerator.core.model
 import com.charleskorn.kaml.Yaml
 import com.charleskorn.kaml.YamlConfiguration
 import com.charleskorn.kaml.YamlException
-import de.fluchitconsulting.rechnungsgenerator.core.serialization.InvalidValueException
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -62,12 +61,7 @@ object YamlLoader {
         sellerConfig: Path,
         name: String,
     ): Design {
-        val design =
-            try {
-                Design.named(name)
-            } catch (e: InvalidValueException) {
-                throw InputFileException(e.message!!)
-            }
+        val design = OwnDesigns.named(name)
         return OwnDesigns.resolve(sellerConfig, read(sellerConfig, ::decodeSellerConfig).copy(design = design)).design
     }
 

@@ -27,7 +27,7 @@ import kotlin.io.path.readText
 import kotlin.io.path.writeText
 
 /** #624 */
-class DesignCommandTest : FunSpec({
+class CheckDesignCommandTest : FunSpec({
 
     val root = createTempDirectory("design-pruefen")
     val sellerConfig =

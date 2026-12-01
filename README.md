@@ -9,7 +9,8 @@ Programm das XML wieder aus, sobald sie ihre Prüfung besteht.
 Abgerechnet wird als Rechnung, Teilrechnung, Abschlags- und Schlussrechnung oder
 Storno, in sieben Steuerkategorien samt Reverse Charge, mit Rabatt und Skonto,
 auf Deutsch oder Englisch und in neun Währungen. Zwei Designs stehen zur Wahl,
-mit eigenem Logo.
+mit eigenem Logo. Ein eigenes Design entsteht als Kopie eines der beiden; das
+ist noch experimentell, und ein Update kann es brechen.
 
 Geschrieben in Kotlin, gebaut mit Gradle. Die ausführliche Anleitung steht im
 **[Wiki](https://github.com/Fluch-IT-Consulting/rechnungsgenerator/wiki)**.
@@ -92,6 +93,7 @@ erfunden.
 | `einrichten` | legt die Wurzel mit einer Vorlage der Stammdaten an | [Einrichten](https://github.com/Fluch-IT-Consulting/rechnungsgenerator/wiki/Einrichten) |
 | `erzeuge` | setzt eine Rechnungsdatei als PDF/A-1b, mit `--zugferd` als E-Rechnung | [Die Rechnungsdatei](https://github.com/Fluch-IT-Consulting/rechnungsgenerator/wiki/Die-Rechnungsdatei), [E-Rechnung](https://github.com/Fluch-IT-Consulting/rechnungsgenerator/wiki/E-Rechnung) |
 | `abschlaege` | schreibt aus Abschlagsrechnungen den Block für die Schlussrechnung | [Rechnungsarten](https://github.com/Fluch-IT-Consulting/rechnungsgenerator/wiki/Rechnungsarten#schlussrechnung) |
+| `design` | legt ein eigenes Design an (`neu`), zeigt die Designs (`liste`) und prüft eines an Beispielrechnungen (`pruefen`); eigene Designs sind experimentell | [Eigene Designs](https://github.com/Fluch-IT-Consulting/rechnungsgenerator/wiki/Eigene-Designs) |
 | `xml` | prüft eine E-Rechnung und gibt ihr XML aus | [E-Rechnung](https://github.com/Fluch-IT-Consulting/rechnungsgenerator/wiki/E-Rechnung#das-xml-auslesen) |
 | `skill` | hängt den Skill `rechnung` bei Claude Code ein und nimmt ihn wieder weg | [Mit Claude Code](https://github.com/Fluch-IT-Consulting/rechnungsgenerator/wiki/Mit-Claude-Code) |
 
