@@ -90,8 +90,9 @@ Mit `design pruefen` (#624) braucht ein zweites Kommando Satz und Einbetten,
 und dazu alles davor und danach: `render`, `einvoice` und das
 Pflichtangaben-Netz in `sheet`. Die Voraussetzung von „Satz und Einbetten
 bleiben beim Verbraucher“ trägt damit nicht mehr. Die vier Pakete ziehen aus
-`generate` unter ein neues Elternpaket `pdf`, das selbst keine Datei enthält:
-`pdf.render`, `pdf.einvoice`, `pdf.typesetting`, `pdf.sheet`.
+`generate` unter ein neues Elternpaket `pdf`: `pdf.render`, `pdf.einvoice`,
+`pdf.typesetting`, `pdf.sheet`. In `pdf` selbst liegt nur der Eingang,
+`InvoicePdf`.
 
 **`pdf` ist eine vierte Art neben Kommando, Rand und Kern: die Strecke von
 der `AcceptedInvoice` zum gesetzten und zurückgelesenen PDF.** In den Rand
@@ -102,8 +103,8 @@ sonst teilen, macht `pdf` nicht zum Ort dafür.
 **Ein Kommando importiert nie aus einem anderen.** `generate` und `design`
 importieren beide aus `pdf`; die Tabelle in `PackageStructureTest` hält das
 fest. Was beide gleich tun – rendern, bei E-Rechnung das XML einbetten,
-setzen, das PDF/A-Urteil und das Netz befragen –, steht einmal in `pdf`; was
-daraus folgt, entscheidet das Kommando (#359).
+setzen, das Netz befragen –, steht einmal in `InvoicePdf`; was aus PDF/A-Urteil
+und Lücken folgt, entscheidet das Kommando (#359).
 
 Verworfen:
 

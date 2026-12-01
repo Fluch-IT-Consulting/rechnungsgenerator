@@ -74,7 +74,7 @@ Main.kt           Einstieg; übersetzt die Fachfehler aller Kommandos
 generate/         erzeuge
 design/           design pruefen
 pdf/              die Strecke von der AcceptedInvoice zum geprüften PDF;
-                  keine Datei, nur Unterpakete
+                  ihr Eingang InvoicePdf
   render/         LaTeX aus der AcceptedInvoice
   einvoice/       XML der E-Rechnung (CiiWriter)
   sheet/          das gesetzte PDF zurückgelesen; das Pflichtangaben-Netz
