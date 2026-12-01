@@ -3,6 +3,7 @@ package de.fluchitconsulting.rechnungsgenerator.generate
 import com.github.ajalt.clikt.core.context
 import com.github.ajalt.clikt.core.parse
 import de.fluchitconsulting.rechnungsgenerator.RechnungsgeneratorCommand
+import de.fluchitconsulting.rechnungsgenerator.core.model.Design
 import de.fluchitconsulting.rechnungsgenerator.core.model.InputFileException
 import de.fluchitconsulting.rechnungsgenerator.generate.typesetting.FakeTypesetter
 import de.fluchitconsulting.rechnungsgenerator.generate.typesetting.LuaLatexTypesetter
@@ -32,7 +33,7 @@ class DesignCommandTest : FunSpec({
         root.resolve("stammdaten.yaml").also { it.writeText(Path.of("src/test/resources/stammdaten.yaml").readText()) }
 
     fun copyOf(
-        design: String,
+        design: Design,
         name: String,
     ) {
         val target = root.resolve("designs/$name").createDirectories()
@@ -62,7 +63,7 @@ class DesignCommandTest : FunSpec({
 
     test("jedes Beispiel zweimal, als PDF/A-1b und als E-Rechnung; was scheitert, nennt Beispiel und Lücke") {
         // Der FakeTypesetter liefert für jedes Beispiel das PDF von rechnung.yaml: Nur dieses besteht.
-        copyOf("helsinki", "kopie")
+        copyOf(Design.HELSINKI, "kopie")
         val output = mutableListOf<String>()
 
         val error =
@@ -99,7 +100,7 @@ class DesignCommandTest : FunSpec({
 
     // Mit LuaLaTeX: Eine Kopie von prag besteht wie prag selbst.
     test("eine Kopie eines eingebauten Designs besteht die Prüfung").config(tags = setOf(Toolchain)) {
-        copyOf("prag", "eigenes-prag")
+        copyOf(Design.PRAG, "eigenes-prag")
 
         check(::LuaLatexTypesetter, "eigenes-prag") shouldContain "Das Design eigenes-prag besteht die Prüfung."
     }
