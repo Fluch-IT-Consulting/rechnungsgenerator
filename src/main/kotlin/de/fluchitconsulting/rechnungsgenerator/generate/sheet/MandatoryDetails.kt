@@ -27,15 +27,9 @@ object MandatoryDetails {
 
 /** Sammelt, statt beim ersten Fund abzubrechen: Wer ein Design schreibt, soll jede Lücke auf einmal sehen. */
 private class Gaps(
-    private val sheet: Sheet,
+    val sheet: Sheet,
 ) {
     val found = mutableListOf<String>()
-
-    val pages: Int get() = sheet.pages
-
-    fun pageWith(spelling: String): Int? = sheet.pageWith(spelling)
-
-    fun pagesWith(vararg spellings: String): Set<Int> = sheet.pagesWith(*spellings)
 
     fun expect(
         condition: Boolean,
@@ -83,7 +77,7 @@ private fun Gaps.verify(facts: Facts) {
     verifyPaymentTerm(facts)
     verifySkonto(facts)
     verifySettled(facts)
-    if (pages == 1) verifySinglePage(facts) else verifyFollowingPages(facts)
+    if (sheet.pages == 1) verifySinglePage(facts) else verifyFollowingPages(facts)
 }
 
 /** Was mehrere Abschnitte von [verify] lesen, einmal berechnet: Die Folgeseiten prüfen dieselben Werte wie die erste. */
@@ -305,7 +299,7 @@ private fun Gaps.verifySinglePage(facts: Facts) {
 
 // Die Folgeseiten (ADR-0020).
 private fun Gaps.verifyFollowingPages(facts: Facts) {
-    for (page in 1..pages) verifyPage(page, facts)
+    for (page in 1..sheet.pages) verifyPage(page, facts)
     verifyColumnHeadings(facts)
     verifyClosingLine(facts)
     verifyExemptionReasonsOnPages(facts)
@@ -319,7 +313,7 @@ private fun Gaps.verifyPage(
     facts: Facts,
 ) {
     with(facts) {
-        if (page < pages) {
+        if (page < sheet.pages) {
             showsOnPage(page, "Fortsetzungshinweis", words.continuationNote)
         } else {
             lacksOnPage(page, "Fortsetzungshinweis", words.continuationNote)
@@ -332,7 +326,7 @@ private fun Gaps.verifyPage(
         showsOnPage(page, "IBAN im Fuß", config.bank.iban.formatted())
         showsOnPage(page, "BIC im Fuß", config.bank.bic.value)
         if (page == 1) return
-        showsOnPage(page, "Seitenzahl", words.pageNumber.of(page, pages))
+        showsOnPage(page, "Seitenzahl", words.pageNumber.of(page, sheet.pages))
         showsOnPage(page, "Rechnungsnummer", invoice.number)
         showsOnPage(page, "Rechnungsdatum", *spelling.date(invoice.issueDate))
     }
@@ -342,10 +336,10 @@ private fun Gaps.verifyPage(
 private fun Gaps.verifyColumnHeadings(facts: Facts) {
     with(facts) {
         invoice.items
-            .mapNotNull { pageWith(it.name) }
+            .mapNotNull { sheet.pageWith(it.name) }
             .distinct()
             .forEach { showsOnPage(it, "Spaltenkopf", words.columnHeading) }
-        pageWith(invoice.items.last().name)?.let {
+        sheet.pageWith(invoice.items.last().name)?.let {
             showsOnPage(it, "Gesamtbetrag bei der letzten Position", spelling.amount(calculated.grossTotal))
         }
     }
@@ -354,7 +348,7 @@ private fun Gaps.verifyColumnHeadings(facts: Facts) {
 private fun Gaps.verifyClosingLine(facts: Facts) {
     with(facts) {
         val closingLine = invoice.note ?: config.closingLine(invoice.language)
-        val page = pageWith(closingLine)
+        val page = sheet.pageWith(closingLine)
         expect(page != null) { "Schlusssatz steht auf keiner Seite vollständig: $closingLine" }
         if (page == null) return
         words.greeting?.let { greeting ->
@@ -373,7 +367,7 @@ private fun Gaps.verifyExemptionReasonsOnPages(facts: Facts) {
     with(facts) {
         calculated.vatGroups.forEach { group ->
             val reason = group.exemptionReason ?: return@forEach
-            val reasonPage = pageWith(reason)
+            val reasonPage = sheet.pageWith(reason)
             expect(reasonPage != null) { "Befreiungsgrund steht auf keiner Seite vollständig: $reason" }
             if (reasonPage != null) showsOnPage(reasonPage, "Entgelt beim Befreiungsgrund", spelling.amount(group.base))
         }
@@ -383,20 +377,20 @@ private fun Gaps.verifyExemptionReasonsOnPages(facts: Facts) {
 private fun Gaps.verifyPaymentOnPages(facts: Facts) {
     with(facts) {
         mandatoryNote?.let { spellings ->
-            expect(spellings.any { pageWith(it) != null }) { "Pflichtsatz steht auf keiner Seite vollständig: ${spellings.first()}" }
+            expect(spellings.any { sheet.pageWith(it) != null }) { "Pflichtsatz steht auf keiner Seite vollständig: ${spellings.first()}" }
         }
         if (settled) {
-            expect(pageWith(settledNote) != null) { "Satz zum ausgeglichenen Restbetrag steht auf keiner Seite vollständig" }
+            expect(sheet.pageWith(settledNote) != null) { "Satz zum ausgeglichenen Restbetrag steht auf keiner Seite vollständig" }
         }
         if (skonto.isNotEmpty()) {
             val common =
                 skonto
-                    .flatMap { (rate, term) -> listOf(pagesWith(*rate), pagesWith(*term)) }
+                    .flatMap { (rate, term) -> listOf(sheet.pagesWith(*rate), sheet.pagesWith(*term)) }
                     .reduce { a, b -> a intersect b }
             expect(common.isNotEmpty()) { "Skonto steht nicht mit allen Stufen auf einer Seite" }
         }
         if (dueDate != null) {
-            val dueDatePage = pageWith(words.dueDateLabel)
+            val dueDatePage = sheet.pageWith(words.dueDateLabel)
             expect(dueDatePage != null) { "Beschriftung des Zahlungsziels auf keiner Seite" }
             if (dueDatePage != null) {
                 showsOnPage(
