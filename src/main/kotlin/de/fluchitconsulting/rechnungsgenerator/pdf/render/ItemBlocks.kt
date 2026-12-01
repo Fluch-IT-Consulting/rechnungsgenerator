@@ -187,7 +187,7 @@ internal object ItemBlocks {
 
     /**
      * Die Befreiungsgründe (BT-120), bei Reverse Charge Pflicht nach §14a UStG. Gefragt wird nur nach dem Grund,
-     * wie im Summenblock (#148). Jeder Satz ein eigenes Makro: Zwischen zwei Sätzen darf die Seite brechen (ADR-0020).
+     * wie im Summenblock (#148). Jeder Satz ein eigenes Makro: Zwischen zwei Sätzen darf die Seite brechen (ADR-0039).
      */
     fun taxNotes(calculatedInvoice: CalculatedInvoice): Latex =
         calculatedInvoice.vatGroups

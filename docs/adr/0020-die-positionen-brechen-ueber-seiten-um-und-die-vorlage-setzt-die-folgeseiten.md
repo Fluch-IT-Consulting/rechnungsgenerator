@@ -1,5 +1,7 @@
 # Die Positionen brechen über Seiten um, und die Vorlage setzt die Folgeseiten
 
+Abgelöst durch ADR-0039 und ADR-0040.
+
 Passen die Positionen nicht auf eine Seite, bricht die Tabelle um, und die
 Vorlage des Designs entscheidet, wie eine Folgeseite aussieht. Der Renderer
 liefert weiter dieselben Werte und Makroaufrufe wie für eine Seite; ob eine

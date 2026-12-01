@@ -286,7 +286,7 @@ class LatexCompilerTest : FunSpec({
         error.message!! shouldContain "Zeile zwei"
     }
 
-    context("Inhalt, der vom Blatt fällt (ADR-0020)") {
+    context("Inhalt, der vom Blatt fällt (ADR-0040)") {
         val overflow = transcript("lualatex-seite-laeuft-ueber.log")
 
         test("bricht ab, obwohl LuaLaTeX Erfolg meldet, und nennt die Zeile aus dem Protokoll") {

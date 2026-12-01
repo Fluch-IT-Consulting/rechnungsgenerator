@@ -8,7 +8,7 @@ import java.nio.file.Path
 import kotlin.io.path.readText
 import kotlin.io.path.writeText
 
-/** ADR-0020. Was beisammenbleiben muss, prüft `verify`; diese Dateien sind die, bei denen es darauf ankommt. */
+/** ADR-0039. Was beisammenbleiben muss, prüft `verify`; diese Dateien sind die, bei denen es darauf ankommt. */
 class PflichtangabenSeitenTest : FunSpec({
     tags(Toolchain)
 

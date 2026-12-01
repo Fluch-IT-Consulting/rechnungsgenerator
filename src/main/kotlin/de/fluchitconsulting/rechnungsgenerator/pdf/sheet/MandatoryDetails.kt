@@ -297,7 +297,7 @@ private fun Gaps.verifySinglePage(facts: Facts) {
     }
 }
 
-// Die Folgeseiten (ADR-0020).
+// Die Folgeseiten (ADR-0039).
 private fun Gaps.verifyFollowingPages(facts: Facts) {
     for (page in 1..sheet.pages) verifyPage(page, facts)
     verifyColumnHeadings(facts)
