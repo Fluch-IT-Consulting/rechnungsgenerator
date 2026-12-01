@@ -1,4 +1,4 @@
-%% Rechnungsvorlage „helsinki“ (ADR-0011): ein Blickfang, der Titelbalken, sonst ruhiger Textfluss; Linien nur,
+%% Rechnungsvorlage „helsinki“ (ADR-0041): ein Blickfang, der Titelbalken, sonst ruhiger Textfluss; Linien nur,
 %% wo sie Zahlen gliedern. Jede einzelne Angabe darf leer sein, entschieden wird mit \ifblank und nichts sonst
 %% (ADR-0017).
 \documentclass[11pt,a4paper]{article}
@@ -10,7 +10,7 @@
 %% colortbl für \arrayrulecolor; xcolor lädt die Grundlage.
 \usepackage{colortbl}
 \usepackage{booktabs}  %% \midrule bringt die vertikalen Abstände selbst mit
-%% xltabular lädt tabularx und longtable selbst; tabularx bleibt für Summen und Absetzung (ADR-0020).
+%% xltabular lädt tabularx und longtable selbst; tabularx bleibt für Summen und Absetzung (ADR-0039).
 \usepackage{xltabular}
 \usepackage{fancyhdr}
 \usepackage{array}
@@ -20,7 +20,7 @@
 %% Gruppiert ab vier Stellen; Trennzeichen und Stellung des Währungszeichens setzt die Sprachdatei (ADR-0021).
 \sisetup{group-minimum-digits = 4}
 
-%% Das Zeichen dazu setzt die Sprachdatei in \betrag (ADR-0026).
+%% Das Zeichen dazu setzt die Sprachdatei in \betrag (ADR-0038).
 \newcommand{\waehrung}{<<WAEHRUNG>>}
 
 %% Nach etoolbox und siunitx, denn die Sprachdatei braucht beide.
@@ -238,7 +238,7 @@
 
 %% --------------------------------------------------------- Positionen, Summen
 %% Die Summen sind die letzte Zeile, angehängt mit \\*, damit sie nie ohne Position darüber stehen: Hinter der
-%% Tabelle erlaubte longtable einen Umbruch, den kein \nopagebreak zurücknimmt (ADR-0020). Der Abstand als
+%% Tabelle erlaubte longtable einen Umbruch, den kein \nopagebreak zurücknimmt (ADR-0039). Der Abstand als
 %% \noalign, nicht als \\*[5mm], das nur die Unterlänge verlängerte; \summenluft vor der Tabelle, denn darin ist
 %% \lineskip null. \LTpre und \nointerlineskip danach halten die Abstände der früheren tabularx.
 \setlength{\LTpre}{\lineskip}\setlength{\LTpost}{0pt}%
