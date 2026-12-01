@@ -67,8 +67,15 @@ class PackageStructureTest : FunSpec({
                     "$core.values",
                     "$core.text",
                 ),
-            // #623
-            "$root.generate.sheet" to setOf("$root.toolchain"),
+            // #623; core.text für den Pflichtsatz (ADR-0019).
+            "$root.generate.sheet" to
+                setOf(
+                    "$root.toolchain",
+                    "$core.calculation",
+                    "$core.model",
+                    "$core.values",
+                    "$core.text",
+                ),
             // ADR-0029
             "$root.generate.typesetting" to setOf("$root.toolchain", "$root.toolchain.process", "$root.toolchain.validation"),
             "$root.toolchain" to emptySet(),

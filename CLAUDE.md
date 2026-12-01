@@ -40,8 +40,9 @@ im Issue oder am Code – nicht hier.
   (`*-erwartet.tex`, `*-inhalt.tex`, `*-erwartet.xml`). Welches Beispiel zu
   welcher Rechnungsart gehört, steht in `exampleInvoices`
   (`core/model/TestFixtures.kt`).
-- Das Pflichtangaben-Netz setzt die Beispiele zu echten PDFs und prüft sie:
-  vier Klassen über `PflichtangabenRun` in `generate/typesetting` (Test).
+- Das Pflichtangaben-Netz, `MandatoryDetails` in `generate/sheet`, prüft am
+  zurückgelesenen PDF. Im Build setzt es die Beispiele zu echten PDFs: vier
+  Klassen über `PflichtangabenRun` in `generate/typesetting` (Test).
 - `.claude/skills/rechnung/` – der Skill zum Anlegen einer Rechnung, samt
   `naechste-nummer.py`, `offene-abschlaege.py` und der Vorlage des
   Vergabeskripts, `rechnungsnummer-vergabe` (ADR-0031). Sein Text gilt auch
@@ -73,6 +74,7 @@ Main.kt           Einstieg; übersetzt die Fachfehler aller Kommandos
 generate/         erzeuge
   render/         LaTeX aus der AcceptedInvoice
   einvoice/       XML der E-Rechnung (CiiWriter)
+  sheet/          das gesetzte PDF zurückgelesen; das Pflichtangaben-Netz
   typesetting/    Satz und Einbetten hinter der Naht Typesetter
 prepayments/      abschlaege
 setup/            einrichten – kennt aus dem Kern nur model
