@@ -36,11 +36,12 @@ internal object TemplateCheck {
     fun problemsOf(
         template: TemplateFile,
         languageFile: TemplateFile,
+        currencies: Collection<Currency>,
     ): List<TemplateProblem> =
         foundation(template) +
             languageFileUsage(template) +
             placeholdersIn(languageFile) +
-            currencySymbols(languageFile) +
+            currencySymbols(languageFile, currencies) +
             macros(template, languageFile) +
             unknownPlaceholders(template) +
             requiredPlaceholders(template)
@@ -83,9 +84,12 @@ internal object TemplateCheck {
             }.toList()
 
     // Ein fehlendes Währungszeichen setzte still nichts: `\csname` macht aus einem unbekannten Namen `\relax` (#409).
-    private fun currencySymbols(languageFile: TemplateFile): List<TemplateProblem> {
+    private fun currencySymbols(
+        languageFile: TemplateFile,
+        currencies: Collection<Currency>,
+    ): List<TemplateProblem> {
         val defined = NEWCOMMAND.findAll(languageFile.read).map { it.groupValues[1] }.toSet()
-        return Currency.entries
+        return currencies
             .map(::currencySymbolOf)
             .filterNot { it in defined }
             .map { TemplateProblem(languageFile, null, "Die Sprachdatei kennt kein \\$it. Sie braucht \\newcommand{\\$it}.") }

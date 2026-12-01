@@ -33,11 +33,11 @@ class DesignFolder private constructor(
                     manifest.languages.joinToString() + ".",
             )
         }
-        return Template.of(read(TEMPLATE), read(languageFileOf(language)), files)
+        return Template.of(read(TEMPLATE), read(languageFileOf(language)), files, manifest.currencies)
     }
 
     companion object {
-        const val MANIFEST = "design.yaml"
+        const val MANIFEST = Design.MANIFEST
 
         const val TEMPLATE = "vorlage.tex"
 
@@ -64,28 +64,8 @@ class DesignFolder private constructor(
         ): DesignFolder {
             val file = { name: String -> TemplateFile(design.folder?.resolve(name)?.toString() ?: "${design.name}/$name", read(name)) }
             val source = file(MANIFEST)
-            val manifest = YamlLoader.parseDesignManifest(SourceText(source.name, source.text))
-            checkContract(design, manifest.contract)
+            val manifest = YamlLoader.parseDesignManifest(design, SourceText(source.name, source.text))
             return DesignFolder(design, manifest, file, files)
-        }
-
-        // Keine Kompatibilitätsschicht: Ein Design für einen anderen Vertrag bricht, mit den Änderungen (#619).
-        private fun checkContract(
-            design: Design,
-            contract: Int,
-        ) {
-            if (contract == DesignContract.VERSION) return
-            val old =
-                DesignContract.fingerprintOf(contract)?.takeIf { contract < DesignContract.VERSION }
-                    ?: throw InputFileException(
-                        "Das Design $design verlangt unter vertrag die Version $contract, dieses Programm kennt " +
-                            "Version ${DesignContract.VERSION}. Ein neueres Programm oder ein angepasstes Design hilft.",
-                    )
-            throw InputFileException(
-                "Das Design $design ist für Vertrag $contract geschrieben, dieses Programm erwartet Vertrag " +
-                    "${DesignContract.VERSION}. Seitdem hat sich geändert:\n" +
-                    DesignContract.changesSince(old).joinToString("\n") { "  $it" },
-            )
         }
 
         private fun fromFolder(

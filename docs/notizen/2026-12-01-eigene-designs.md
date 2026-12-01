@@ -46,8 +46,10 @@ mit; ein fremdes Design zieht niemand mit.
   `vorlage.tex`, einer Sprachdatei je Sprache (`de-de.tex`) und optional
   `dateien/` für Schriften und TikZ-Fragmente. Gewählt wird es wie heute
   mit `design: <name>`.
-- **Das Manifest** `design.yaml` nennt `sprachen`, unter `pruefung` die
-  Wörter für das Netz und `vertrag`.
+- **Das Manifest** `design.yaml` nennt `vertrag`, `sprachen`, `waehrungen`
+  und unter `pruefung` die Wörter für das Netz. Nur für die genannten
+  Währungen braucht die Sprachdatei ein `\zeichen…`; eine Rechnung in einer
+  anderen lehnt `WAEHRUNG_NICHT_IM_DESIGN` ab (#625).
 - **helsinki und prag haben intern dieselbe Form** (#621), damit es nur
   einen Weg gibt und die eingebauten Designs ihn jeden Tag prüfen.
 - **Kein Kotlin-Plugin.** Ein Design bleibt eine Vorlage mit dem Vokabular
@@ -63,11 +65,12 @@ mit; ein fremdes Design zieht niemand mit.
   über einen mitgelieferten Satz Beispielrechnungen. Dafür zieht das Netz
   aus den Tests in den Produktionscode – der größte Schritt.
 - **Ein Abdruck des Vertrags** (#622), `DesignContract`: eine Zeile je
-  Makro, Platzhalter, `ZAHLUNGSANGABE`, `\zeichen…`, Sprachdatei und je
-  Makro und Paket der Grundlage. Statt einer Prüfsumme liegt der Abdruck
+  Schlüssel der `design.yaml`, Makro, Platzhalter, `ZAHLUNGSANGABE`,
+  Währung, Sprachdatei und je Makro und Paket der Grundlage. Statt einer Prüfsumme liegt der Abdruck
   jeder Version unter `vertrag/<n>.txt`; so nennt die Meldung die Änderungen
   seit der Version des Designs. Ändert er sich, ist ein Test rot, bis die
-  Vertragsversion angehoben ist.
+  Vertragsversion angehoben ist. Geprüft wird `vertrag` vor allen anderen
+  Schlüsseln der `design.yaml`.
 - **Sicherheit.** Ein Design ist Code wie das Logo-Fragment heute schon.
   `lualatex` läuft dann immer mit `--no-shell-escape`; ob `--safer` den
   Schrift-Cache von luaotfload stört, ist erst zu messen.
@@ -93,7 +96,7 @@ mit; ein fremdes Design zieht niemand mit.
 3. Vertragsversion, Abdruck-Test, Abdrücke früherer Versionen – umgesetzt (#622).
 4. Eigene Designs aus der Ablage laden (#625): Laden aus `designs/<name>/`
    neben den Stammdaten, Warnung bei Namensgleichheit, `-no-shell-escape`
-   und `dateien/` sind umgesetzt; offen ist das fehlende Währungszeichen.
+   und `dateien/` und `waehrungen` samt Regel – umgesetzt (#625).
 5. Das Netz in den Produktionscode, Text per PDFBox.
 6. Prüfung jeder Rechnung mit eigenem Design; `design pruefen`.
 7. `design neu`, `design liste`, Wiki-Seite, Hinweis im `rechnung`-Skill;

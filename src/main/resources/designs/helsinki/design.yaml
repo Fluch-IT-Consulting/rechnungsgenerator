@@ -4,6 +4,10 @@
 vertrag: 0
 sprachen: [de-DE, en-GB, en-US]
 
+# Die Währungen, deren Zeichen jede Sprachdatei setzt; eine Rechnung in einer
+# anderen lehnt WAEHRUNG_NICHT_IM_DESIGN ab (#625).
+waehrungen: [EUR, USD, GBP, PLN, CZK, RON, SEK, NOK, CHF]
+
 # Was das Pflichtangaben-Netz über das Design wissen muss. Geschrieben, wie der
 # Text aus dem PDF zurückkommt: helsinki sperrt die Spaltenköpfe (#213).
 pruefung:

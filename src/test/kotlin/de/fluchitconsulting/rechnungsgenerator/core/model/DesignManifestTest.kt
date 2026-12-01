@@ -11,8 +11,9 @@ private fun manifest(
     pageNumber: String = "Seite <<SEITE>> von <<SEITEN>>",
     extra: String = "",
 ) = """
-    vertrag: 0
+    vertrag: ${DesignContractVersions.CURRENT}
     sprachen: $languages
+    waehrungen: [EUR]
     pruefung:
       woerter:
         de-DE:
@@ -24,7 +25,7 @@ private fun manifest(
     $extra
     """.trimIndent()
 
-private fun parse(text: String) = YamlLoader.parseDesignManifest(SourceText("muster/design.yaml", text))
+private fun parse(text: String) = YamlLoader.parseDesignManifest(Design.named("muster"), SourceText("muster/design.yaml", text))
 
 /** #621 */
 class DesignManifestTest : FunSpec({
@@ -60,6 +61,20 @@ class DesignManifestTest : FunSpec({
 
     test("ein Design ohne Sprache wird abgelehnt") {
         shouldThrow<InputFileException> { parse(manifest(languages = "[]")) }.message!! shouldContain "sprachen"
+    }
+
+    test("ein Design ohne Währung wird abgelehnt") {
+        val error = shouldThrow<InputFileException> { parse(manifest().replace("waehrungen: [EUR]", "waehrungen: []")) }
+
+        error.message!! shouldContain "waehrungen"
+    }
+
+    // #622: Ein Design für einen anderen Vertrag erfährt, was sich geändert hat, nicht welcher Schlüssel fehlt.
+    test("der Vertrag zählt vor allen anderen Schlüsseln") {
+        val other = DesignContractVersions.CURRENT + 1
+        val text = manifest().replace("vertrag: ${DesignContractVersions.CURRENT}", "vertrag: $other").replace("waehrungen: [EUR]\n", "")
+
+        shouldThrow<InputFileException> { parse(text) }.message!! shouldContain "Version $other"
     }
 
     test("ein unbekannter Schlüssel wird abgelehnt") {

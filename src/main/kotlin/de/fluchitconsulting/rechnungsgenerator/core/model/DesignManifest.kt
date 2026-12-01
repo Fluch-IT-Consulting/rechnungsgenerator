@@ -3,6 +3,7 @@ package de.fluchitconsulting.rechnungsgenerator.core.model
 import de.fluchitconsulting.rechnungsgenerator.core.serialization.InvalidValueException
 import de.fluchitconsulting.rechnungsgenerator.core.serialization.stringSerializer
 import de.fluchitconsulting.rechnungsgenerator.core.text.TextTemplate
+import de.fluchitconsulting.rechnungsgenerator.core.values.Currency
 import de.fluchitconsulting.rechnungsgenerator.core.values.Language
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
@@ -14,6 +15,8 @@ data class DesignManifest(
     // Die Version des Vertrags, für die das Design geschrieben ist (#622).
     @SerialName("vertrag") val contract: Int,
     @SerialName("sprachen") val languages: List<Language>,
+    // Eine Rechnung in einer anderen Währung lehnt WAEHRUNG_NICHT_IM_DESIGN ab (#625).
+    @SerialName("waehrungen") val currencies: List<Currency>,
     @SerialName("pruefung") val check: DesignCheck,
 )
 

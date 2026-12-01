@@ -122,6 +122,9 @@ enum class Rule(val severity: Severity) {
     UMRECHNUNG_BEI_EURO(Severity.ABORT),
     UMRECHNUNG_OHNE_UMSATZSTEUER(Severity.ABORT),
 
+    // Das Design (#625)
+    WAEHRUNG_NICHT_IM_DESIGN(Severity.ABORT),
+
     // Bestätigungsabfrage der USt-IdNr.
     BESTAETIGUNGSABFRAGE_FEHLT(Severity.ABORT),
     BESTAETIGUNGSABFRAGE_NACH_RECHNUNGSDATUM(Severity.ABORT),
