@@ -1,6 +1,7 @@
 package de.fluchitconsulting.rechnungsgenerator.generate.render
 
 import de.fluchitconsulting.rechnungsgenerator.core.model.Design
+import de.fluchitconsulting.rechnungsgenerator.core.model.InputFileException
 import de.fluchitconsulting.rechnungsgenerator.core.values.Currency
 import de.fluchitconsulting.rechnungsgenerator.core.values.Language
 import io.kotest.assertions.throwables.shouldThrow
@@ -36,7 +37,10 @@ private fun currencySymbols(missing: Currency? = null) =
         .joinToString("") { "\\newcommand{\\zeichen${it.name}}{}\n" }
 
 // Die Makros stehen in diesen Tests in der Vorlage, nicht in der Sprachdatei.
-private fun templateOf(source: String, languageFile: String = ""): Template = Template.of(source, currencySymbols() + languageFile)
+private fun templateOf(source: String, languageFile: String = ""): Template = templateFrom(source, currencySymbols() + languageFile)
+
+private fun templateFrom(source: String, languageFile: String): Template =
+    Template.of(TemplateFile("vorlage.tex", source), TemplateFile("de-de.tex", languageFile))
 
 // Liefert nur, was aus [text] geworden ist; das stimmt nur, solange [values]
 // keinen Pflicht-Platzhalter belegt.
@@ -83,20 +87,20 @@ class TemplateTest : FunSpec({
         val body = templateWith(required).removePrefix(head)
 
         test("ohne sie wird die Vorlage abgelehnt") {
-            val error = shouldThrow<IllegalStateException> { templateOf("\\documentclass{article}\n$body") }
+            val error = shouldThrow<InputFileException> { templateOf("\\documentclass{article}\n$body") }
 
             error.message!! shouldContain Foundation.USAGE
         }
 
         test("sie muss direkt nach der Klasse stehen, denn sie lädt pdfx") {
-            shouldThrow<IllegalStateException> {
+            shouldThrow<InputFileException> {
                 templateOf("\\documentclass{article}\n\\usepackage{geometry}\n${Foundation.USAGE}\n$body")
             }
         }
 
         test("Leerzeilen und Kommentarzeilen dazwischen zählen nicht, eine auskommentierte Grundlage aber auch nicht") {
             templateOf("\\documentclass{article}\n\n%% Die Grundlage.\n${Foundation.USAGE}\n$body")
-            shouldThrow<IllegalStateException> { templateOf("\\documentclass{article}\n% ${Foundation.USAGE}\n$body") }
+            shouldThrow<InputFileException> { templateOf("\\documentclass{article}\n% ${Foundation.USAGE}\n$body") }
         }
 
         test("die Vorlage bringt die Grundlage als Datei mit") {
@@ -110,7 +114,7 @@ class TemplateTest : FunSpec({
         test("ohne sie wird die Vorlage abgelehnt") {
             val template = templateWith(required).replace(Template.LANGUAGE_FILE_USAGE, "")
 
-            val error = shouldThrow<IllegalStateException> { templateOf(template, languageFile) }
+            val error = shouldThrow<InputFileException> { templateOf(template, languageFile) }
 
             error.message!! shouldContain Template.LANGUAGE_FILE_USAGE
         }
@@ -124,7 +128,7 @@ class TemplateTest : FunSpec({
             val template = templateWithout(missing = TemplateMacro.BETRAG)
 
             templateOf(template, "\\newcommand{\\betrag}[1]{\\num{#1}~€}")
-            shouldThrow<IllegalStateException> { templateOf(template, "\\newcommand{\\betrag}{€}") }
+            shouldThrow<InputFileException> { templateOf(template, "\\newcommand{\\betrag}{€}") }
                 .message!! shouldContain "betrag"
         }
 
@@ -132,13 +136,13 @@ class TemplateTest : FunSpec({
             Currency.entries.forEach { currency ->
                 withClue(currency) {
                     val error =
-                        shouldThrow<IllegalStateException> {
-                            Template.of(templateWith(required), currencySymbols(missing = currency))
+                        shouldThrow<InputFileException> {
+                            templateFrom(templateWith(required), currencySymbols(missing = currency))
                         }
                     error.message!! shouldContain "zeichen${currency.name}"
 
-                    shouldThrow<IllegalStateException> {
-                        Template.of(
+                    shouldThrow<InputFileException> {
+                        templateFrom(
                             templateWith(required),
                             currencySymbols(missing = currency) + "% \\newcommand{\\zeichen${currency.name}}{}",
                         )
@@ -149,7 +153,7 @@ class TemplateTest : FunSpec({
 
         test("ein Platzhalter in der Sprachdatei wird abgelehnt, einer im Kommentar nicht") {
             val error =
-                shouldThrow<IllegalStateException> { templateOf(templateWith(required), "\\newcommand{\\wortfirma}{<<FIRMA>>}") }
+                shouldThrow<InputFileException> { templateOf(templateWith(required), "\\newcommand{\\wortfirma}{<<FIRMA>>}") }
 
             error.message!! shouldContain "<<FIRMA>>"
             templateOf(templateWith(required), "% <<FIRMA>>")
@@ -161,7 +165,7 @@ class TemplateTest : FunSpec({
 
         test("ein Makro, das die Vorlage nicht kennt, wird benannt") {
             val error =
-                shouldThrow<IllegalStateException> {
+                shouldThrow<InputFileException> {
                     templateOf(templateWithout(missing = TemplateMacro.POSITIONSZEILE))
                 }
 
@@ -170,7 +174,7 @@ class TemplateTest : FunSpec({
 
         test("eine falsche Stelligkeit fällt ebenfalls auf") {
             val error =
-                shouldThrow<IllegalStateException> {
+                shouldThrow<InputFileException> {
                     templateOf(templateWithout(wrongArity = TemplateMacro.POSITIONSZEILE))
                 }
 
@@ -183,7 +187,7 @@ class TemplateTest : FunSpec({
                 templateWithout(missing = TemplateMacro.POSITIONSZEILE) +
                     "\n% \\newcommand{\\positionszeile}[${TemplateMacro.POSITIONSZEILE.arity}]{}"
 
-            val error = shouldThrow<IllegalStateException> { templateOf(template) }
+            val error = shouldThrow<InputFileException> { templateOf(template) }
 
             error.message!! shouldContain "positionszeile"
         }
@@ -194,7 +198,7 @@ class TemplateTest : FunSpec({
 
         test("fehlt einer, den keine Vorlage weglassen darf, wird er benannt") {
             val error =
-                shouldThrow<IllegalStateException> {
+                shouldThrow<InputFileException> {
                     templateOf(templateWith(required - TemplateValue.SKONTO))
                 }
 
@@ -203,7 +207,7 @@ class TemplateTest : FunSpec({
 
         test("einer, der nur in einer Kommentarzeile steht, fehlt ebenso") {
             val error =
-                shouldThrow<IllegalStateException> {
+                shouldThrow<InputFileException> {
                     templateOf(templateWith(required - TemplateValue.SKONTO) + "\n% <<SKONTO>>")
                 }
 
@@ -220,7 +224,7 @@ class TemplateTest : FunSpec({
 
         test("fehlt eine Gruppe ganz, werden alle ihre Platzhalter genannt") {
             val error =
-                shouldThrow<IllegalStateException> {
+                shouldThrow<InputFileException> {
                     templateOf(templateWith(required - TemplateValue.ZAHLUNGSZIEL - TemplateValue.ZAHLUNGSFRIST))
                 }
 
@@ -253,6 +257,48 @@ class TemplateTest : FunSpec({
         }
     }
 
+    context("Ein Mangel der Vorlage ist ein Eingabefehler, der Datei und Zeile nennt") {
+        val body = templateWith(required)
+        val lines = body.lines().size
+
+        test("ein unbekannter Platzhalter nennt seine Zeile") {
+            val error = shouldThrow<InputFileException> { templateOf("$body\n<<FRIMA>>") }
+
+            error.message!! shouldContain "vorlage.tex, Zeile ${lines + 1}: "
+            error.message!! shouldContain "<<FRIMA>>"
+        }
+
+        test("Kommentarzeilen zählen mit, denn die Zeile ist die der Datei") {
+            val error = shouldThrow<InputFileException> { templateOf("$body\n% Kommentar\n\n<<FRIMA>>") }
+
+            error.message!! shouldContain "vorlage.tex, Zeile ${lines + 3}: "
+        }
+
+        test("eine falsche Stelligkeit in der Sprachdatei nennt die Sprachdatei") {
+            val template = templateWithout(missing = TemplateMacro.BETRAG)
+
+            val error = shouldThrow<InputFileException> { templateOf(template, "\n\\newcommand{\\betrag}{€}") }
+
+            error.message!! shouldContain "de-de.tex, Zeile ${Currency.entries.size + 2}: "
+        }
+
+        test("ein Mangel, der an keiner Zeile hängt, nennt nur die Datei") {
+            val error = shouldThrow<InputFileException> { templateOf(templateWith(required - TemplateValue.SKONTO)) }
+
+            error.message!! shouldContain "vorlage.tex: "
+        }
+
+        test("alle Mängel stehen in einer Meldung") {
+            val error =
+                shouldThrow<InputFileException> {
+                    templateOf(templateWithout(missing = TemplateMacro.POSITIONSZEILE).replace(TemplateValue.SKONTO.placeholder, ""))
+                }
+
+            error.message!! shouldContain "positionszeile"
+            error.message!! shouldContain "<<SKONTO>>"
+        }
+    }
+
     context("Vorlage und Werte müssen zusammenpassen") {
         test("ein Platzhalter ohne Wert bleibt nicht stehen, sondern bricht ab") {
             // Sonst stünde "<<SUMMEN>>" im PDF, und LuaLaTeX wie veraPDF ließen es durch.
@@ -262,8 +308,8 @@ class TemplateTest : FunSpec({
             error.message!! shouldContain "keinen Wert"
         }
 
-        test("ein Platzhalter, den der Renderer nicht kennt, bricht ebenfalls ab") {
-            val error = shouldThrow<IllegalStateException> { filled("<<FRIMA>>") }
+        test("ein Platzhalter, den der Renderer nicht kennt, macht die Vorlage unbrauchbar") {
+            val error = shouldThrow<InputFileException> { filled("<<FRIMA>>") }
 
             error.message!! shouldContain "<<FRIMA>>"
         }
