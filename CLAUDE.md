@@ -235,6 +235,12 @@ Gründe stehen in #107, #304, #310, #312, #431, #432 und ADR-0029.
   Agent den Skill `code-health`. Ziel sind 9.5 je Datei unter `src/main` und
   je Skript, das `build.gradle.kts` in den Skill des Pakets legt. Das ist eine
   Gewohnheit und kein Netz.
+- CodeScene analysiert jeden Pull Request über seine GitHub-App und meldet
+  das Ergebnis als Check; die Quality Gates stehen in
+  `.codescene/custom-quality-gates.json` (ADR-0033). Ein roter Check ist wie
+  beim MCP eine Frage und keine Aufgabe: Der Pull Request nennt den Befund und
+  das ADR, das die Form verlangt, oder behebt ihn. Pflicht für den Merge ist
+  der Check nicht.
 - `python3` mit PyYAML für die Skripte des `rechnung`-Skills – auch der Build
   ruft sie auf. Sie laufen ab Python 3.9, dem `/usr/bin/python3` von macOS;
   die CI testet sie unter genau dieser Fassung (#553). Fehlt PyYAML, nennt das
