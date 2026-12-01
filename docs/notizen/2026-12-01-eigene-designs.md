@@ -99,8 +99,8 @@ mit; ein fremdes Design zieht niemand mit.
    und `dateien/` und `waehrungen` samt Regel – umgesetzt (#625).
 5. Das Netz in den Produktionscode, Text per PDFBox (#623): `Sheet` und
    `MandatoryDetails` in `generate/sheet` – umgesetzt.
-6. Prüfung jeder Rechnung mit eigenem Design (#624) – umgesetzt;
-   `design pruefen` – offen.
+6. Prüfung jeder Rechnung mit eigenem Design; `design pruefen` über
+   elf mitgelieferte Beispiele unter `beispiele/` – umgesetzt (#624).
 7. `design neu`, `design liste`, Wiki-Seite, Hinweis im `rechnung`-Skill;
    README und Release-Notes nennen das Feature experimentell.
 

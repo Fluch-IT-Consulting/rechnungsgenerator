@@ -3,6 +3,7 @@ package de.fluchitconsulting.rechnungsgenerator.core.model
 import com.charleskorn.kaml.Yaml
 import com.charleskorn.kaml.YamlConfiguration
 import com.charleskorn.kaml.YamlException
+import de.fluchitconsulting.rechnungsgenerator.core.serialization.InvalidValueException
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -52,6 +53,23 @@ object YamlLoader {
     }
 
     fun loadInvoice(path: Path): Invoice = read(path, ::parseInvoice)
+
+    /**
+     * Ein Design gesucht wie das in den Stammdaten unter [sellerConfig] eingetragene, aber nach [name] (#624): ein
+     * eingebautes oder eines unter `designs/<name>/` neben ihnen.
+     */
+    fun loadDesign(
+        sellerConfig: Path,
+        name: String,
+    ): Design {
+        val design =
+            try {
+                Design.named(name)
+            } catch (e: InvalidValueException) {
+                throw InputFileException(e.message!!)
+            }
+        return OwnDesigns.resolve(sellerConfig, read(sellerConfig, ::decodeSellerConfig).copy(design = design)).design
+    }
 
     fun parseDesignManifest(
         design: Design,

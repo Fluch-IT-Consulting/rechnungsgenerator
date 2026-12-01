@@ -1,0 +1,26 @@
+# Fiktive Beispielrechnung: Beratungsstunden plus eine Pauschalposition.
+nummer: R26-042
+datum: 2026-08-14
+leistungszeitraum:
+  von: 2026-07-01
+  bis: 2026-07-31
+kunde:
+  name: Beispiel Software GmbH
+  anschrift:
+    strasse: Industriestraße 1
+    plz: "90402"
+    ort: Nürnberg
+  referenz: BST-2026-0815
+positionen:
+  # bezeichnung BT-153, beschreibung BT-154, hinweis BT-127; nur bezeichnung ist
+  # Pflicht. Die Zeilen hier zählt YamlLoaderTest mit.
+  - bezeichnung: IT-Beratungsleistungen
+    beschreibung: Rahmenvertrag vom 01.02.2026
+    menge: 86.5
+    einheit: Std.
+    einzelpreis: 95.00
+  - bezeichnung: Fahrtkostenpauschale
+    hinweis: Juli 2026
+    menge: 1
+    einheit: pauschal
+    einzelpreis: 120.00

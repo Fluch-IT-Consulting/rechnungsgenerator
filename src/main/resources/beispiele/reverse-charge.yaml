@@ -1,0 +1,34 @@
+# Fiktive Rechnung mit Reverse Charge nach Österreich (#406, #427). Kategorie AE
+# ohne eigenen Grund, mit USt-IdNr. und Bestätigungsabfrage, ohne die AE in die
+# EU abbricht, und ohne `sprache`, die das Pflichtangaben-Netz voranstellt.
+nummer: R26-052
+datum: 2026-08-14
+leistungszeitraum:
+  von: 2026-07-01
+  bis: 2026-07-31
+kunde:
+  name: Beispiel Software GmbH
+  anschrift:
+    strasse: Ringstraße 1
+    plz: "1010"
+    ort: Wien
+    land: AT
+  umsatzsteuer-id: ATU12345678
+  ust-id-geprueft:
+    am: 2026-08-01
+    verfahren: qualifiziert
+    nachweis: BZSt-Protokoll 2026-08-01-4711
+positionen:
+  - bezeichnung: IT-Beratungsleistungen
+    beschreibung: Rahmenvertrag vom 1. Februar 2026
+    menge: 40
+    einheit: Std.
+    einzelpreis: 95.00
+    ust-satz: 0
+    steuerkategorie: AE
+  - bezeichnung: Workshop
+    menge: 1
+    einheit: Tage
+    einzelpreis: 1200.00
+    ust-satz: 0
+    steuerkategorie: AE

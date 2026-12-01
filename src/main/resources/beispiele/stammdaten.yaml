@@ -1,0 +1,24 @@
+# Fiktive Stammdaten – strukturgleich zu echten Daten, aber ohne Echtdaten.
+# IBAN ist die offizielle Beispiel-IBAN, USt-ID, HRB-Nummer und BIC sind erfunden.
+firma: Muster IT-Consulting UG (haftungsbeschränkt)
+inhaber: Dr. Erika Musterfrau
+anschrift:
+  strasse: Beispielweg 42
+  plz: "97070"
+  ort: Würzburg
+email: rechnung@muster-it-consulting.example
+telefon: "+49 931 1234567"
+webseite: https://muster-it-consulting.example
+steuernummer: 257/123/45678
+umsatzsteuer-id: DE123456788
+registergericht: Würzburg
+handelsregister-nummer: HRB 12345
+geschaeftsfuehrer: Dr. Erika Musterfrau
+bank:
+  kontoinhaber: Muster IT-Consulting UG (haftungsbeschränkt)
+  iban: DE89 3704 0044 0532 0130 00
+  bic: MUSTDEFFXXX
+  institut: Musterbank Würzburg
+zahlungsziel-tage: 14
+# ADR-0005
+rechnungsnummer-muster: 'R\d{2}-\d{3}'
