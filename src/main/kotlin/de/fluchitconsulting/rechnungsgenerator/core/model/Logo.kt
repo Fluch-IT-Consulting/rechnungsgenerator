@@ -3,7 +3,7 @@ package de.fluchitconsulting.rechnungsgenerator.core.model
 import java.nio.file.Path
 import kotlin.io.path.extension
 
-/** Zulässig ist nur `tex` (ADR-0012). Keine `data class`: Ihr `equals` verglich das [ByteArray] nach Identität. */
+/** Zulässig ist nur `tex` (ADR-0046). Keine `data class`: Ihr `equals` verglich das [ByteArray] nach Identität. */
 class Logo(
     val source: Path,
     val content: ByteArray,

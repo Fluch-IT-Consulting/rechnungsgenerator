@@ -3,7 +3,7 @@
 > Alle Beispiele in dieser Datei sind erfunden, wie in `SKILL.md`.
 
 Ein Logo ist keine Bilddatei, sondern ein Stück LaTeX: eine TikZ-Zeichnung,
-als Makro definiert (ADR-0012). Bringt der Nutzer ein Bild seines Logos, eine
+als Makro definiert (ADR-0046). Bringt der Nutzer ein Bild seines Logos, eine
 PNG-, PDF- oder SVG-Datei oder einen Screenshot, zeichnest du es in TikZ nach.
 Ein Bild per `\includegraphics` einzubinden bricht PDF/A-1, und der Generator
 lehnt das PDF ab.

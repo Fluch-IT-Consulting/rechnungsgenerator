@@ -1,5 +1,7 @@
 # Das Logo ist ein TikZ-Fragment aus den Stammdaten
 
+Abgelöst durch ADR-0046.
+
 Die Stammdaten nennen das Logo als Datei: `logo: logo.tex`, ein relativer Pfad
 gilt ab dem Verzeichnis der Stammdaten. Ohne Eintrag gibt es kein Logo. Die
 Datei ist ein LaTeX-Fragment, das die Zeichnung als Makro definiert.

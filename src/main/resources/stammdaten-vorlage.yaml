@@ -75,7 +75,7 @@ bank:
 # Beispiel: 31AE34
 #akzentfarbe:
 
-# Ein Logo als TikZ-Fragment, sein Pfad relativ zu dieser Datei (ADR-0012).
+# Ein Logo als TikZ-Fragment, sein Pfad relativ zu dieser Datei (ADR-0046).
 # Ohne Eintrag keines; beide Designs setzen es oben links.
 # Beispiel: logo.tex
 #logo:

@@ -68,7 +68,7 @@ Wie die Rechnung aussieht, wählen die Stammdaten mit `design: helsinki` oder
 `design: prag` (ohne Eintrag `helsinki`, ADR-0041). Das gilt für alle
 Rechnungen gleich: In einer Rechnungsdatei gibt es den Schlüssel nicht, und
 ändere ihn nicht in den Stammdaten, nur weil eine einzelne Rechnung anders
-aussehen soll – frag dann nach. Dasselbe gilt für `logo:` (ADR-0012), die
+aussehen soll – frag dann nach. Dasselbe gilt für `logo:` (ADR-0046), die
 Datei eines Logos neben den Stammdaten; beide Designs setzen es. Und für
 `akzentfarbe:` (ADR-0024), die Farbe des Balkens in `helsinki`.
 
