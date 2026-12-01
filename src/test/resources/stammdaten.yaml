@@ -20,5 +20,5 @@ bank:
   bic: MUSTDEFFXXX
   institut: Musterbank Würzburg
 zahlungsziel-tage: 14
-# ADR-0005
+# ADR-0045
 rechnungsnummer-muster: 'R\d{2}-\d{3}'

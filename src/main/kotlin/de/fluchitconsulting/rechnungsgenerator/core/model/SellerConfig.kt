@@ -30,7 +30,7 @@ data class SellerConfig(
     // BT-31
     @SerialName("umsatzsteuer-id") val vatId: VatId,
     @SerialName("bank") val bank: BankDetails,
-    // Ohne Eintrag wird die Form nicht geprüft (ADR-0005).
+    // Ohne Eintrag wird die Form nicht geprüft (ADR-0045).
     @SerialName("rechnungsnummer-muster") val invoiceNumberPattern: InvoiceNumberPattern? = null,
     @SerialName("zahlungsziel-tage") val paymentTermDays: Int = 14,
     // §35a GmbHG, nur für Kapitalgesellschaften.

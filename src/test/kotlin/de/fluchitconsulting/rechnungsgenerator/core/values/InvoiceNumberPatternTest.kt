@@ -5,7 +5,7 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 
-/** #54, ADR-0005 */
+/** #54, ADR-0045 */
 class InvoiceNumberPatternTest : FunSpec({
 
     test("das Muster trifft die ganze Nummer, nicht bloß eine Stelle darin") {

@@ -162,7 +162,7 @@ data class CalculatedInvoice(
     /**
      * Jobname für LuaLaTeX, etwa „Abschlagsrechnung-R26-009“; `null`, wenn von der Nummer nichts
      * übrig bleibt (RECHNUNGSNUMMER_OHNE_DATEINAMEN). Nicht beliebig: pdfx bildet daraus die
-     * DocumentID im XMP (ADR-0005).
+     * DocumentID im XMP (ADR-0045).
      */
     val fileBaseName: String? get() =
         invoice.number

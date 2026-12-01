@@ -1,5 +1,7 @@
 # Das Muster der Rechnungsnummer steht in den Stammdaten
 
+Abgelöst durch ADR-0045.
+
 Die Stammdaten dürfen einen regulären Ausdruck tragen, dem jede Rechnungsnummer
 genügen muss:
 

@@ -9,7 +9,7 @@ import java.util.regex.PatternSyntaxException
 class InvalidInvoiceNumberPatternException(message: String) : InvalidValueException(message)
 
 /**
- * Ein regulärer Ausdruck aus den Stammdaten (ADR-0005). Er muss die ganze Nummer überdecken ([Regex.matches]),
+ * Ein regulärer Ausdruck aus den Stammdaten (ADR-0045). Er muss die ganze Nummer überdecken ([Regex.matches]),
  * Anker sind also überflüssig. Die Nummer selbst prüft `InvoiceNumberRules`, hier nur, ob es ein Ausdruck ist.
  */
 @Serializable(with = InvoiceNumberPatternSerializer::class)

@@ -202,7 +202,7 @@ class PrepaymentsTest : FunSpec({
     }
 
     test("eine Nummer mit Leerraum ist kein Duplikat, aber auch kein Abschlag") {
-        // ADR-0005, ADR-0007, #118
+        // ADR-0045, ADR-0007, #118
         val upper = prepaymentInvoice.copy(number = "R26-009")
         val padded = prepaymentInvoice.copy(number = "R26-009 ")
 

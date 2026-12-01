@@ -12,7 +12,7 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 
-/** #54, ADR-0005. Ohne Muster in den Stammdaten wird die Form nicht geprüft. */
+/** #54, ADR-0045. Ohne Muster in den Stammdaten wird die Form nicht geprüft. */
 class InvoiceNumberRulesTest : FunSpec({
 
     val withoutPattern = testSellerConfig()

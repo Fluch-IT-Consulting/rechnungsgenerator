@@ -139,7 +139,7 @@ class ToolchainIntegrationTest : FunSpec({
         trailerIdOf(einvoice.pdf) shouldNotBe trailerIdOf(plain)
     }
 
-    // #297. Wird der Test rot, gehört die Begründung in ADR-0005 neu geprüft.
+    // #297. Wird der Test rot, gehört die Begründung in ADR-0045 neu geprüft.
     test("der Jobname bestimmt allein die DocumentID, und die bildet pdfx aus ihm") {
         val invoice = YamlLoader.loadInvoice(Path.of("src/test/resources/rechnung.yaml"))
         val config = YamlLoader.loadSellerConfig(Path.of("src/test/resources/stammdaten.yaml"))

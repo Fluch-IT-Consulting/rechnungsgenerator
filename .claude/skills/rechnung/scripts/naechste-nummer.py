@@ -14,7 +14,7 @@ nennt.
 
 Jede Nummer, die auf stdout geht, ist geprüft: Sie ist nicht schon belegt
 (§14 Abs. 4 Satz 1 Nr. 4 UStG), und mit --stammdaten passt sie zu
-'rechnungsnummer-muster' (ADR-0005).
+'rechnungsnummer-muster' (ADR-0045).
 
 Aufruf:  naechste-nummer.py <Ablageverzeichnis> [--rechnungsdatum JJJJ-MM-TT]
                             [--rechnungsnummer NUMMER] [--stammdaten <pfad>]
