@@ -45,7 +45,7 @@ enum class InvoiceType(
                 "Die Leistung ist noch nicht erbracht. Über die Gesamtleistung folgt eine " +
                     "Schlussrechnung, in der dieser Abschlag abgesetzt wird.",
             ),
-        // „provided“, nicht „supplied“ (ADR-0025).
+        // „provided“, nicht „supplied“ (ADR-0037).
         englishMandatoryNote =
             TextTemplate.parse(
                 "The service has not yet been provided. A final invoice for the complete service will follow, " +

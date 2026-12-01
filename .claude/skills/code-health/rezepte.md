@@ -69,7 +69,7 @@ Neue Einträge kommen mit dem Pull Request des Umbaus, der sie gefunden hat
     und blieb in `run`. „Geprüft vor dem Satz“ stand am Überschreibschutz und
     steht jetzt über `protectedTarget()`.
   - #592, `core/values/Unit.kt`: `nameFor` behält das `when` über `Language`
-    ohne `else` (ADR-0025) und ruft je Zweig `germanName` oder
+    ohne `else` (ADR-0037) und ruft je Zweig `germanName` oder
     `englishName`; die inneren `when` zogen unverändert um. 9.51 → 10.0,
     Complex Method (`cc = 12`) und Bumpy Road (`bumps = 2`) sind weg.
   - #594, `core/rules/FinalInvoiceRules.kt`: `prepayments` mit `cc = 11`

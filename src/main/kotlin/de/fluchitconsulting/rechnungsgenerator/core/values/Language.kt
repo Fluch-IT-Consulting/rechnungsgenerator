@@ -7,7 +7,7 @@ import java.util.Locale
 
 /**
  * BCP 47, immer mit Variante: Kommt eine zweite Variante derselben Sprache dazu, bleibt jede Datei gültig.
- * Eine geschlossene Menge, weil jeder Satz des Programms einen Wortlaut in ihr braucht (ADR-0025).
+ * Eine geschlossene Menge, weil jeder Satz des Programms einen Wortlaut in ihr braucht (ADR-0037).
  */
 @Serializable(with = LanguageSerializer::class)
 enum class Language(

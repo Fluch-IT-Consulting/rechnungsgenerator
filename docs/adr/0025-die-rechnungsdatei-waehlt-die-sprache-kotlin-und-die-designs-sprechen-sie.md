@@ -1,5 +1,7 @@
 # Die Rechnungsdatei wählt die Sprache, Kotlin und die Designs sprechen sie
 
+Abgelöst durch ADR-0037.
+
 Eine Rechnung steht ganz in einer Sprache. Welche, sagt die Rechnungsdatei
 neben der Art: `sprache: en-GB`, ohne Eintrag `de-DE`. Die Sprache ist ein Tag
 nach BCP 47 mit Variante, `Language` in `core.values`, eine geschlossene Menge

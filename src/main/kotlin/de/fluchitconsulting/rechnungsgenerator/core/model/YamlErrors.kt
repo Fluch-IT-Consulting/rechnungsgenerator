@@ -15,7 +15,7 @@ import de.fluchitconsulting.rechnungsgenerator.core.serialization.MissingValueEx
 import de.fluchitconsulting.rechnungsgenerator.core.serialization.RejectedValueException
 
 /**
- * Die Lesefehler von kaml auf Deutsch und mit Fundstelle wie bei [BlankValues] (#515, ADR-0025). kaml verschachtelt
+ * Die Lesefehler von kaml auf Deutsch und mit Fundstelle wie bei [BlankValues] (#515, ADR-0037). kaml verschachtelt
  * sie je Ebene in `InvalidPropertyValueException`; den ganzen Pfad trägt die innerste. Ebenso eingepackt kommt
  * [RejectedValueException], der schon deutsche Text eines Serializers, dem nur die Fundstelle fehlt (#545), und
  * [MissingValueException] mit dem Hinweis eines Serializers zum leeren Wert (#548).

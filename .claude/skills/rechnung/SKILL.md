@@ -192,7 +192,7 @@ Was du dir selbst beschaffen kannst, solltest du auch selbst beschaffen:
 - **Rechnungsdatum**: heute, sofern nichts anderes gesagt wird.
 - **Leistungszeitraum**: Wird ein Monat genannt ("August"), nimm den ganzen
   Monat. Frage nach, wenn gar kein Zeitraum genannt wurde.
-- **Sprache** (ADR-0025): Übernimm `sprache` aus der letzten Rechnung an
+- **Sprache** (ADR-0037): Übernimm `sprache` aus der letzten Rechnung an
   denselben Kunden; steht dort keine, ist sie deutsch, und der Schlüssel
   bleibt weg. Bei einem neuen Kunden frag nur, wenn sein Land nicht `DE` ist,
   und schlag bei `US` `en-US` vor, sonst `en-GB`. Die beiden unterscheiden
