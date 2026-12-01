@@ -140,6 +140,58 @@ class GenerateCommandTest : FunSpec({
             errors.single() shouldContain "nicht geladen"
         }
 
+        test("was unter dateien/ liegt, geht mit in den Satz") {
+            copyOfPrag("mit-dateien")
+            root
+                .resolve("designs/mit-dateien/dateien")
+                .createDirectories()
+                .resolve("marke.tex")
+                .writeText("\\tikz{}")
+            val typesetter = FakeTypesetter()
+
+            generate(typesetter, "-o", root.resolve("mit-dateien.pdf").toString(), sellerConfigFile = sellerConfigWith("mit-dateien"))
+
+            String(checkNotNull(typesetter.sources).files.getValue("marke.tex")) shouldBe "\\tikz{}"
+        }
+
+        test("eine Datei unter dateien/ darf keinen Namen tragen, den der Satz selbst belegt") {
+            listOf(Foundation.FILE_NAME, Template.LANGUAGE_FILE_NAME, "logo.tex").forEach { reserved ->
+                withClue(reserved) {
+                    val name = "belegt-${reserved.substringBefore('.')}"
+                    copyOfPrag(name)
+                    root
+                        .resolve("designs/$name/dateien")
+                        .createDirectories()
+                        .resolve(reserved)
+                        .writeText("")
+
+                    val error =
+                        shouldThrow<InputFileException> {
+                            generate(
+                                FakeTypesetter(),
+                                "-o",
+                                root.resolve("$name.pdf").toString(),
+                                sellerConfigFile = sellerConfigWith(name),
+                            )
+                        }
+
+                    error.message!! shouldContain reserved
+                }
+            }
+        }
+
+        test("ein Verzeichnis unter dateien/ wird abgelehnt") {
+            copyOfPrag("verschachtelt")
+            root.resolve("designs/verschachtelt/dateien/schriften").createDirectories()
+
+            val error =
+                shouldThrow<InputFileException> {
+                    generate(FakeTypesetter(), "-o", root.resolve("v.pdf").toString(), sellerConfigFile = sellerConfigWith("verschachtelt"))
+                }
+
+            error.message!! shouldContain "schriften"
+        }
+
         test("ein Mangel im eigenen Design nennt die Datei mit ihrem Pfad") {
             copyOfPrag("kaputt")
             root.resolve("designs/kaputt/vorlage.tex").writeText("\\documentclass{article}\n")

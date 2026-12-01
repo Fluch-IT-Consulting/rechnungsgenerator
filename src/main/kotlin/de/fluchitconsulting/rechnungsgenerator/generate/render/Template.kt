@@ -14,6 +14,7 @@ internal val PLACEHOLDER = Regex("<<([A-Z_]+)>>")
 class Template private constructor(
     private val source: String,
     private val languageFile: String,
+    private val designFiles: Map<String, ByteArray>,
 ) {
     fun uses(value: TemplateValue): Boolean = value.placeholder in source
 
@@ -22,7 +23,7 @@ class Template private constructor(
             mapOf(
                 Foundation.FILE_NAME to Foundation.BUILT_IN.content,
                 LANGUAGE_FILE_NAME to languageFile.toByteArray(),
-            )
+            ) + designFiles
 
     /**
      * Setzt die Werte in einem Durchgang ein: Ein Wert mit `<<…>>` darin ist Inhalt, nacheinander ersetzt fände
@@ -66,14 +67,18 @@ class Template private constructor(
         fun of(design: Design, language: Language): Template = DesignFolder.of(design).template(language)
 
         /** Nennt jeden Mangel mit Datei und Zeile auf einmal: Wer ein Design schreibt, soll nicht einzeln nachbessern. */
-        fun of(source: TemplateFile, languageFile: TemplateFile): Template {
+        fun of(
+            source: TemplateFile,
+            languageFile: TemplateFile,
+            designFiles: Map<String, ByteArray> = emptyMap(),
+        ): Template {
             val problems = TemplateCheck.problemsOf(source, languageFile)
             if (problems.isNotEmpty()) {
                 throw InputFileException(
                     "Die Vorlage ${source.name} lässt sich nicht verwenden:\n" + problems.joinToString("\n") { "  " + it.describe() },
                 )
             }
-            return Template(withoutCommentLines(source.text), languageFile.text)
+            return Template(withoutCommentLines(source.text), languageFile.text, designFiles)
         }
     }
 }
