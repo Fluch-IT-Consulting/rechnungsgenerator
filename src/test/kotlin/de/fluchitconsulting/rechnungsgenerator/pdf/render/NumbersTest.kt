@@ -9,7 +9,7 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import java.math.BigDecimal
 
-/** Nur die Ziffern; ihre Schreibweise prüft das Pflichtangaben-Netz (ADR-0021). */
+/** Nur die Ziffern; ihre Schreibweise prüft das Pflichtangaben-Netz (ADR-0043). */
 class NumbersTest : FunSpec({
 
     test("Beträge mit genau zwei Nachkommastellen") {

@@ -6,7 +6,7 @@ import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 
 /**
- * Daten in der Sprache einer Rechnung; Zahlen formatiert die Vorlage (ADR-0021). Immer mit dem `Locale` der
+ * Daten in der Sprache einer Rechnung; Zahlen formatiert die Vorlage (ADR-0043). Immer mit dem `Locale` der
  * Sprache, nie dem der JVM – sonst hinge die Rechnung an der Einstellung des Rechners.
  */
 class DateFormat(

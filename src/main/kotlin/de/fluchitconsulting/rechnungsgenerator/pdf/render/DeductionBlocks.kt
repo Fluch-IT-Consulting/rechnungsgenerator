@@ -29,7 +29,7 @@ internal object DeductionBlocks {
                 }
             }
 
-        // Das Vorzeichen kommt aus der Zahl und nicht aus der Vorlage (ADR-0021).
+        // Das Vorzeichen kommt aus der Zahl und nicht aus der Vorlage (ADR-0043).
         val rows =
             deductions
                 .map { deduction ->

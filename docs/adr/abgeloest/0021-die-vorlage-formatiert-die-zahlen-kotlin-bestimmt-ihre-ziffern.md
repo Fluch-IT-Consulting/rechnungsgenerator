@@ -1,5 +1,7 @@
 # Die Vorlage formatiert die Zahlen, Kotlin bestimmt ihre Ziffern
 
+Abgelöst durch ADR-0043.
+
 Beträge, Einzelpreise, Mengen und Prozentsätze kommen als Makroaufruf mit der
 Zahl in kanonischer Form in die Vorlage: `\betrag{8337.50}`,
 `\prozent{19}`, `\menge{86.5}`. Kanonisch heißt: Punkt als Dezimalzeichen,

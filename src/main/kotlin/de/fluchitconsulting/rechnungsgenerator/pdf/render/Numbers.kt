@@ -7,7 +7,7 @@ import de.fluchitconsulting.rechnungsgenerator.core.values.Price
 import java.math.BigDecimal
 
 /**
- * Die Ziffern für `\betrag`, `\menge` und `\prozent`; wie sie aussehen, entscheidet die Vorlage (ADR-0021).
+ * Die Ziffern für `\betrag`, `\menge` und `\prozent`; wie sie aussehen, entscheidet die Vorlage (ADR-0043).
  * Jede Ziffer und keine weitere: Ein Einzelpreis von 0,00001 € kommt nicht als 0,00 € an (#14).
  */
 object Numbers {

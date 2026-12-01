@@ -38,7 +38,7 @@ enum class TemplateMacro(val macroName: String, val arity: Int) {
     // Ohne Argument: Den Inhalt setzt die Vorlage, der Renderer entscheidet nur, ob der Block dasteht.
     BANKBLOCK("bankblock", 0),
 
-    // Auch für Einzelpreise, den Unterschied tragen die Ziffern (ADR-0021).
+    // Auch für Einzelpreise, den Unterschied tragen die Ziffern (ADR-0043).
     BETRAG("betrag", 1),
 
     // Ein eigenes Makro statt der Währung als Argument, die sonst an jedem Betrag stünde (ADR-0038).

@@ -473,7 +473,7 @@ class InvoiceRendererTest : FunSpec({
             tex shouldContain "Abschlagsrechnung R26-009 vom 15.06.2026, vereinnahmt am 10.06.2026"
             tex shouldContain "Abschlagsrechnung R26-011 vom 20.07.2026, vereinnahmt am 25.07.2026"
             tex shouldContain "netto \\betrag{4000.00} zzgl. \\prozent{19} USt. \\betrag{760.00}"
-            // Das Minuszeichen wählt die Vorlage (ADR-0021).
+            // Das Minuszeichen wählt die Vorlage (ADR-0043).
             tex shouldContain "\\betrag{-4760.00}"
         }
 
