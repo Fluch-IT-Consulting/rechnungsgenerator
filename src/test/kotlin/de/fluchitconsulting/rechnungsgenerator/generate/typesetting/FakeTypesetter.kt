@@ -5,7 +5,7 @@ import de.fluchitconsulting.rechnungsgenerator.toolchain.validation.PdfAViolatio
 import de.fluchitconsulting.rechnungsgenerator.toolchain.validation.ValidationResult
 import java.io.IOException
 import java.nio.file.Path
-import kotlin.io.path.writeText
+import kotlin.io.path.copyTo
 
 /** Merkt sich seinen Aufruf: Das Arbeitsverzeichnis legt das Kommando selbst an und nennt es niemandem. */
 class FakeTypesetter(
@@ -17,6 +17,8 @@ class FakeTypesetter(
     private val ioFailure: String? = null,
     private val overflowHint: String? = null,
     private val rerunHint: String? = null,
+    // Ein echtes PDF, weil erzeuge bei einem eigenen Design den Text zurückliest (#624): rechnung.yaml mit helsinki.
+    private val pdfFile: Path = Path.of("src/test/resources/rechnung-a1b.pdf"),
 ) : Typesetter {
     var workingDir: Path? = null
     var jobName: String? = null
@@ -39,7 +41,7 @@ class FakeTypesetter(
         if (ioFailure != null) throw IOException(ioFailure)
         // Der Name, den LuaLatexTypesetter dem eingebetteten PDF gibt (#390).
         val name = if (sources.einvoice == null) "$jobName.pdf" else "$jobName-zugferd.pdf"
-        val pdf = workingDir.resolve(name).also { it.writeText("%PDF-1.7 kein echtes PDF") }
+        val pdf = workingDir.resolve(name).also { pdfFile.copyTo(it) }
         val violations =
             if (valid) {
                 emptyList()
