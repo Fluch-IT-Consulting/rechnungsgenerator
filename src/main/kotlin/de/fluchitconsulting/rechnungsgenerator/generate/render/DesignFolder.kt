@@ -3,6 +3,7 @@ package de.fluchitconsulting.rechnungsgenerator.generate.render
 import de.fluchitconsulting.rechnungsgenerator.core.model.Design
 import de.fluchitconsulting.rechnungsgenerator.core.model.DesignManifest
 import de.fluchitconsulting.rechnungsgenerator.core.model.InputFileException
+import de.fluchitconsulting.rechnungsgenerator.core.model.SourceText
 import de.fluchitconsulting.rechnungsgenerator.core.model.YamlLoader
 import de.fluchitconsulting.rechnungsgenerator.core.values.Language
 
@@ -43,7 +44,8 @@ class DesignFolder private constructor(
             read: (String) -> String,
         ): DesignFolder {
             val file = { name: String -> TemplateFile("${design.name}/$name", read(name)) }
-            return DesignFolder(design, YamlLoader.parseDesignManifest(file(MANIFEST).text, "${design.name}/$MANIFEST"), file)
+            val manifest = file(MANIFEST)
+            return DesignFolder(design, YamlLoader.parseDesignManifest(SourceText(manifest.name, manifest.text)), file)
         }
 
         private fun resource(path: String): String =

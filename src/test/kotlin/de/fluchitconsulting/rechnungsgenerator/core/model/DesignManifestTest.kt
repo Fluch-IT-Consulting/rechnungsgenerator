@@ -23,7 +23,7 @@ private fun manifest(
     $extra
     """.trimIndent()
 
-private fun parse(text: String) = YamlLoader.parseDesignManifest(text, "muster/design.yaml")
+private fun parse(text: String) = YamlLoader.parseDesignManifest(SourceText("muster/design.yaml", text))
 
 /** #621 */
 class DesignManifestTest : FunSpec({
