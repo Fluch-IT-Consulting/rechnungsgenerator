@@ -47,7 +47,7 @@ class Money(value: BigDecimal) : Comparable<Money> {
 
     override fun hashCode(): Int = value.stripTrailingZeros().hashCode()
 
-    // Nur zum Debuggen: Schreibweise und Währung setzt die Vorlage (ADR-0021).
+    // Nur zum Debuggen: Schreibweise und Währung setzt die Vorlage (ADR-0043).
     override fun toString(): String = value.toPlainString()
 
     companion object {

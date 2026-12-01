@@ -183,7 +183,7 @@ class PflichtangabenSonderfaelleTest : FunSpec({
         }
     }
 
-    // ADR-0021
+    // ADR-0043
     for (design in designs) {
         test("Schreibweise der Zahlen im Design ${design.name}: jeder Einzelpreis mit allen Nachkommastellen") {
             val (calculated, _) =

@@ -1,4 +1,4 @@
-# Fiktive Rechnung mit Zahlen, die die Beispiele je Art nicht tragen (ADR-0021):
+# Fiktive Rechnung mit Zahlen, die die Beispiele je Art nicht tragen (ADR-0043):
 # Einzelpreise mit vier und fünf Nachkommastellen, Mengen mit vier und fünf
 # Stellen vor dem Komma und eine mit drei danach.
 nummer: R26-049

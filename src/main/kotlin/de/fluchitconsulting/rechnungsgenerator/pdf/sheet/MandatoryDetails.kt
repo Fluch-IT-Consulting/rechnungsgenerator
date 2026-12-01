@@ -158,7 +158,7 @@ private fun Gaps.verifyItems(facts: Facts) {
             shows("Menge der Position ${i + 1}", spelling.quantity(item.quantity))
         }
         // Keine Pflichtangaben (#14), aber nur der Einzelpreis trägt mehr als zwei
-        // Nachkommastellen (ADR-0021).
+        // Nachkommastellen (ADR-0043).
         calculated.lines.forEachIndexed { i, line ->
             shows("Einzelpreis der Position ${i + 1}", spelling.price(line.item.unitPrice))
             shows("Betrag der Position ${i + 1}", spelling.amount(line.net))

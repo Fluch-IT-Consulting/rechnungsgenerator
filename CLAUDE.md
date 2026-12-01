@@ -107,7 +107,7 @@ Gründe stehen in #107, #304, #310, #312, #431, #432 und ADR-0029.
 
 - Geld nur als `BigDecimal`: Einzelpreise als `Price`, Beträge als `Money`,
   der einzige Übergang ist `Price.roundToAmount()`. Summen, Steuer und
-  Fälligkeit rechnet Kotlin; die Vorlage setzt nur (ADR-0042, ADR-0021).
+  Fälligkeit rechnet Kotlin; die Vorlage setzt nur (ADR-0042, ADR-0043).
 - Eine neue Prüfung ist ein Befund mit Kennung in `Rule`, in einer
   Regelgruppe unter `core/rules` neben ihrem gleichnamigen Test, geprüft am
   fertig gerechneten Ergebnis (ADR-0004). Kennungen sind deutsch und nicht
@@ -131,7 +131,7 @@ Gründe stehen in #107, #304, #310, #312, #431, #432 und ADR-0029.
 - In `grundlage.sty` gehört nur, was in einem anderen Design *falsch* wäre,
   nicht was nur *anders* wäre (ADR-0022).
 - Ziffern kommen als `\betrag{8337.50}` mit `toPlainString()`, die
-  Schreibweise wählt die Sprachdatei (ADR-0021).
+  Schreibweise wählt die Sprachdatei (ADR-0043).
 - Ein Logo ist ein TikZ-Fragment; eine Bilddatei per `\includegraphics`
   bricht PDF/A-1 (ADR-0012).
 - Was die Bytes des PDF bestimmt, gehört in `PdfSources`. Der Jobname bleibt
