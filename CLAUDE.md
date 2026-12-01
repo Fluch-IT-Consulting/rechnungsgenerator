@@ -3,7 +3,7 @@
 Kotlin/Gradle-Projekt: erzeugt aus einer Rechnungsdatei und den Stammdaten
 (beide YAML) eine deutsche Rechnung als PDF/A-1b, mit `--zugferd` als
 E-Rechnung (PDF/A-3u mit XML). Satz über LuaLaTeX, PDF/A-Prüfung über
-veraPDF. Kommandos: `erzeuge`, `abschlaege`, `einrichten`, `xml`, `skill`.
+veraPDF. Kommandos: `erzeuge`, `design`, `abschlaege`, `einrichten`, `xml`, `skill`.
 
 Diese Datei sagt, wie man hier arbeitet. Warum etwas so ist, steht im ADR,
 im Issue oder am Code – nicht hier.
@@ -71,7 +71,7 @@ im Issue oder am Code – nicht hier.
 
 ```
 Main.kt           Einstieg; übersetzt die Fachfehler aller Kommandos
-generate/         erzeuge
+generate/         erzeuge, design pruefen
   render/         LaTeX aus der AcceptedInvoice
   einvoice/       XML der E-Rechnung (CiiWriter)
   sheet/          das gesetzte PDF zurückgelesen; das Pflichtangaben-Netz

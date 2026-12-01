@@ -10,6 +10,7 @@ import com.github.ajalt.clikt.core.subcommands
 import com.github.ajalt.clikt.parameters.options.versionOption
 import de.fluchitconsulting.rechnungsgenerator.core.model.InputFileException
 import de.fluchitconsulting.rechnungsgenerator.core.rules.RejectedException
+import de.fluchitconsulting.rechnungsgenerator.generate.DesignCommand
 import de.fluchitconsulting.rechnungsgenerator.generate.GenerateCommand
 import de.fluchitconsulting.rechnungsgenerator.generate.PdfViewer
 import de.fluchitconsulting.rechnungsgenerator.generate.SystemPdfViewer
@@ -98,6 +99,7 @@ class RechnungsgeneratorCommand(
     init {
         subcommands(
             GenerateCommand(typesetter, viewer),
+            DesignCommand(typesetter),
             PrepaymentsCommand(),
             SetupCommand(),
             XmlCommand(standardOutput),
