@@ -169,48 +169,16 @@ data class Typeset(
     val sheet: Sheet,
 )
 
-// Die Prüfungen des Netzes auf dem zurückgelesenen Blatt; Schreibweisen gleichwertig, Text normalisiert.
+// Für die Sonderfälle, die über MandatoryDetails hinaus etwas Bestimmtes erwarten.
 fun Sheet.shows(
     detail: String,
     vararg spellings: String,
-) = shows(text, detail, spellings)
+) = withClue("$detail: keine der Schreibweisen ${spellings.toList()} im Text\n$text") { contains(*spellings) shouldBe true }
 
 fun Sheet.lacks(
     detail: String,
     vararg spellings: String,
-) = lacks(text, detail, spellings)
-
-fun Sheet.showsOnPage(
-    page: Int,
-    detail: String,
-    vararg spellings: String,
-) = shows(pageText(page), "$detail auf Seite $page", spellings)
-
-fun Sheet.lacksOnPage(
-    page: Int,
-    detail: String,
-    vararg spellings: String,
-) = lacks(pageText(page), "$detail auf Seite $page", spellings)
-
-private fun shows(
-    text: String,
-    detail: String,
-    spellings: Array<out String>,
-) {
-    withClue("$detail: keine der Schreibweisen ${spellings.toList()} im Text\n$text") {
-        spellings.any { Sheet.normalize(it) in text } shouldBe true
-    }
-}
-
-private fun lacks(
-    text: String,
-    detail: String,
-    spellings: Array<out String>,
-) {
-    withClue("$detail: ${spellings.toList()} steht im Text, sollte aber fehlen\n$text") {
-        spellings.none { Sheet.normalize(it) in text } shouldBe true
-    }
-}
+) = withClue("$detail: ${spellings.toList()} steht im Text, sollte aber fehlen\n$text") { contains(*spellings) shouldBe false }
 
 // Abgeschrieben, nicht aus `TaxCategory` gelesen, sonst sähe verify einen
 // falschen Wortlaut als richtig an (#427).
