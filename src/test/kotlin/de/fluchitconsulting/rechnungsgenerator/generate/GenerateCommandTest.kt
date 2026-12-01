@@ -4,6 +4,7 @@ import com.github.ajalt.clikt.core.CliktError
 import com.github.ajalt.clikt.core.context
 import com.github.ajalt.clikt.core.parse
 import de.fluchitconsulting.rechnungsgenerator.RechnungsgeneratorCommand
+import de.fluchitconsulting.rechnungsgenerator.core.model.Design
 import de.fluchitconsulting.rechnungsgenerator.core.model.InputFileException
 import de.fluchitconsulting.rechnungsgenerator.core.model.Root
 import de.fluchitconsulting.rechnungsgenerator.generate.render.Foundation
@@ -106,17 +107,15 @@ class GenerateCommandTest : FunSpec({
 
         // Eine Kopie von helsinki, weil der FakeTypesetter eine mit helsinki gesetzte Rechnung liefert (#624).
         fun copyOf(
-            design: String,
+            design: Design,
             name: String,
         ) {
             val target = root.resolve("designs/$name").createDirectories()
-            Path.of("src/main/resources/designs/$design").listDirectoryEntries().forEach { it.copyTo(target.resolve(it.name)) }
+            Path.of("src/main/resources/designs/${design.name}").listDirectoryEntries().forEach { it.copyTo(target.resolve(it.name)) }
         }
 
-        fun copyOfHelsinki(name: String) = copyOf("helsinki", name)
-
         test("eine Kopie von helsinki unter eigenem Namen setzt dasselbe wie helsinki") {
-            copyOfHelsinki("kopie")
+            copyOf(Design.HELSINKI, "kopie")
             val own = FakeTypesetter()
             val builtIn = FakeTypesetter()
 
@@ -127,7 +126,7 @@ class GenerateCommandTest : FunSpec({
         }
 
         test("ein eingebautes Design gleichen Namens sticht, und eine Warnung auf stderr nennt den Ordner") {
-            copyOf("prag", "helsinki")
+            copyOf(Design.PRAG, "helsinki")
             val errors = mutableListOf<String>()
             val command = RechnungsgeneratorCommand({ FakeTypesetter() }, FakePdfViewer())
             command.context { echoMessage = { _, message, _, err -> if (err) errors += message.toString() } }
@@ -148,7 +147,7 @@ class GenerateCommandTest : FunSpec({
         }
 
         test("was unter dateien/ liegt, geht mit in den Satz") {
-            copyOfHelsinki("mit-dateien")
+            copyOf(Design.HELSINKI, "mit-dateien")
             root
                 .resolve("designs/mit-dateien/dateien")
                 .createDirectories()
@@ -165,7 +164,7 @@ class GenerateCommandTest : FunSpec({
             listOf(Foundation.FILE_NAME, Template.LANGUAGE_FILE_NAME, "logo.tex").forEach { reserved ->
                 withClue(reserved) {
                     val name = "belegt-${reserved.substringBefore('.')}"
-                    copyOfHelsinki(name)
+                    copyOf(Design.HELSINKI, name)
                     root
                         .resolve("designs/$name/dateien")
                         .createDirectories()
@@ -188,7 +187,7 @@ class GenerateCommandTest : FunSpec({
         }
 
         test("ein Verzeichnis unter dateien/ wird abgelehnt") {
-            copyOfHelsinki("verschachtelt")
+            copyOf(Design.HELSINKI, "verschachtelt")
             root.resolve("designs/verschachtelt/dateien/schriften").createDirectories()
 
             val error =
@@ -200,7 +199,7 @@ class GenerateCommandTest : FunSpec({
         }
 
         test("ein Design nur für EUR braucht kein Zeichen einer anderen Währung") {
-            copyOfHelsinki("nur-euro")
+            copyOf(Design.HELSINKI, "nur-euro")
             val folder = root.resolve("designs/nur-euro")
             val manifest = folder.resolve("design.yaml")
             manifest.writeText(manifest.readText().replace(Regex("waehrungen: \\[.*]"), "waehrungen: [EUR]"))
@@ -218,7 +217,7 @@ class GenerateCommandTest : FunSpec({
 
         test("fehlt im PDF eines eigenen Designs eine Pflichtangabe, kommt es nicht ans Ziel, und die Meldung nennt die Lücke") {
             // Das PDF des FakeTypesetter zeigt die Position aus rechnung.yaml, nicht diese: wie ein Design, das sie verschluckt.
-            copyOfHelsinki("lueckenhaft")
+            copyOf(Design.HELSINKI, "lueckenhaft")
             val changed =
                 root.resolve("geaendert.yaml").also {
                     it.writeText(resource("rechnung.yaml").replace("IT-Beratungsleistungen", "Softwareentwicklung"))
@@ -242,7 +241,7 @@ class GenerateCommandTest : FunSpec({
         }
 
         test("ein Mangel im eigenen Design nennt die Datei mit ihrem Pfad") {
-            copyOfHelsinki("kaputt")
+            copyOf(Design.HELSINKI, "kaputt")
             root.resolve("designs/kaputt/vorlage.tex").writeText("\\documentclass{article}\n")
 
             val error =
