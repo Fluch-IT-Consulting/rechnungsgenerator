@@ -2,7 +2,7 @@ package de.fluchitconsulting.rechnungsgenerator.pdf.render
 
 /**
  * Die Makros der Vorlage, die der Renderer aufruft, mit ihrer Stelligkeit; geprüft beim Bau der Vorlage
- * (ADR-0017). Ein anderes ruft er nicht auf, auch keines von LaTeX selbst. Die Vorlage darf mehr definieren.
+ * (ADR-0042). Ein anderes ruft er nicht auf, auch keines von LaTeX selbst. Die Vorlage darf mehr definieren.
  */
 enum class TemplateMacro(val macroName: String, val arity: Int) {
     POSITIONSTRENNER("positionstrenner", 0),

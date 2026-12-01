@@ -76,7 +76,7 @@ GERMAN_ALSO_ENGLISH = set(
 )
 
 # Ganze Namen, die deutsch sein sollen: das Vokabular der Platzhalter in den
-# Vorlagen (ADR-0017). Die Platzhalter selbst heißen wie in der Vorlage,
+# Vorlagen (ADR-0042). Die Platzhalter selbst heißen wie in der Vorlage,
 # <<ZAHLUNGSZIEL>>, und eine benannte Menge von ihnen gehört dazu.
 TEMPLATE_VOCABULARY = {"ZAHLUNGSANGABE"}
 

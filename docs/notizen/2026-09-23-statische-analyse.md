@@ -30,7 +30,7 @@ In `src/main`, nach Regel:
 - **`SwallowedException` (8)**: jedes Mal die gewollte Übersetzung einer
   Ausnahme in eine Meldung (#52, #119).
 - **Größe und Verzweigung (15)**: Der größte Ausschlag ist das `when` ohne
-  `else` über `TemplateValue`, das ADR-0017 so will; die Regelgruppen sind
+  `else` über `TemplateValue`, das ADR-0042 so will; die Regelgruppen sind
   lange Listen von Regeln. Einzig `GenerateCommand.run` zeigte auf etwas, das
   schon gesehen war (#359).
 - **`MatchingDeclarationName` (1)**: `EnumSerializer.kt` enthält `CodeLookup`.

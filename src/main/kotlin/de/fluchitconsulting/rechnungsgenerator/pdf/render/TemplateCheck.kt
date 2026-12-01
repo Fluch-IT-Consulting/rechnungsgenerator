@@ -23,7 +23,7 @@ internal class TemplateProblem(
     fun describe(): String = file.name + line?.let { ", Zeile $it" }.orEmpty() + ": " + message
 }
 
-/** Die statischen Prüfungen einer Vorlage samt Sprachdatei (ADR-0017, ADR-0022, ADR-0037). */
+/** Die statischen Prüfungen einer Vorlage samt Sprachdatei (ADR-0042, ADR-0022, ADR-0037). */
 internal object TemplateCheck {
     private val NEWCOMMAND = Regex("""\\newcommand\{\\([a-zA-Z]+)}(?:\[(\d+)])?""")
 

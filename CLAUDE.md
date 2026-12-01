@@ -107,7 +107,7 @@ Gründe stehen in #107, #304, #310, #312, #431, #432 und ADR-0029.
 
 - Geld nur als `BigDecimal`: Einzelpreise als `Price`, Beträge als `Money`,
   der einzige Übergang ist `Price.roundToAmount()`. Summen, Steuer und
-  Fälligkeit rechnet Kotlin; die Vorlage setzt nur (ADR-0017, ADR-0021).
+  Fälligkeit rechnet Kotlin; die Vorlage setzt nur (ADR-0042, ADR-0021).
 - Eine neue Prüfung ist ein Befund mit Kennung in `Rule`, in einer
   Regelgruppe unter `core/rules` neben ihrem gleichnamigen Test, geprüft am
   fertig gerechneten Ergebnis (ADR-0004). Kennungen sind deutsch und nicht
@@ -127,7 +127,7 @@ Gründe stehen in #107, #304, #310, #312, #431, #432 und ADR-0029.
 
 - Der Renderer liefert Werte und Makroaufrufe, das Satzbild steht in der
   Vorlage. Wer für ein Design ein Wort braucht, das `TemplateValue` und
-  `TemplateMacro` nicht haben, liest zuerst ADR-0017.
+  `TemplateMacro` nicht haben, liest zuerst ADR-0042.
 - In `grundlage.sty` gehört nur, was in einem anderen Design *falsch* wäre,
   nicht was nur *anders* wäre (ADR-0022).
 - Ziffern kommen als `\betrag{8337.50}` mit `toPlainString()`, die
