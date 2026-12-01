@@ -1,0 +1,90 @@
+package de.fluchitconsulting.rechnungsgenerator.core.model
+
+import de.fluchitconsulting.rechnungsgenerator.core.serialization.InvalidValueException
+import de.fluchitconsulting.rechnungsgenerator.core.serialization.stringSerializer
+import de.fluchitconsulting.rechnungsgenerator.core.text.TextTemplate
+import de.fluchitconsulting.rechnungsgenerator.core.values.Language
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+/** `design.yaml`: was ein Design über sich sagt, das die Vorlage nicht verrät (#621). */
+@Serializable
+data class DesignManifest(
+    @SerialName("sprachen") val languages: List<Language>,
+    @SerialName("pruefung") val check: DesignCheck,
+)
+
+/** Was das Pflichtangaben-Netz über ein Design wissen muss und am PDF nicht ablesen kann. */
+@Serializable
+data class DesignCheck(
+    // Die Zahlungsfrist ist der Satz direkt vor dem Schlusssatz, wie in prag; helsinki setzt sie in den Kopf.
+    @SerialName("zahlungsfrist-vor-schlusssatz") val paymentTermBeforeClosingLine: Boolean = false,
+    @SerialName("woerter") val words: Map<Language, DesignWords>,
+)
+
+/**
+ * Die Beschriftungen eines Designs: Dass eine Angabe *fehlt*, zeigt sich nur an ihrer Beschriftung, denn die IBAN
+ * etwa steht auch im Fuß. Geschrieben, wie der Text aus dem PDF zurückkommt: helsinki sperrt die Spaltenköpfe, und
+ * je nach Wort kommen die Buchstaben einzeln zurück (#213).
+ */
+@Serializable
+data class DesignWords(
+    @SerialName("faelligkeit") val dueDateLabel: String,
+    @SerialName("bankverbindung") val bankHeading: String? = null,
+    @SerialName("rabatt") val discountHeading: String,
+    @SerialName("fortsetzung") val continuationNote: String,
+    @SerialName("seitenzahl") val pageNumber: PageNumberText,
+    @SerialName("gruss") val greeting: String? = null,
+    @SerialName("einzelpreis") val columnHeading: String,
+)
+
+enum class PageNumberVariable {
+    SEITE,
+    SEITEN,
+}
+
+/** `Seite <<SEITE>> von <<SEITEN>>`: Beide Platzhalter muss es geben, sonst prüfte das Netz die Zählung nicht. */
+@Serializable(with = PageNumberTextSerializer::class)
+class PageNumberText(
+    val raw: String,
+) {
+    private val template: TextTemplate<PageNumberVariable> =
+        try {
+            TextTemplate.parse(raw)
+        } catch (e: IllegalArgumentException) {
+            throw InvalidValueException("${e.message} Bekannt sind <<SEITE>> und <<SEITEN>>.")
+        }
+
+    init {
+        val used = template.map({ null }, { it }).filterNotNull().toSet()
+        if (used != PageNumberVariable.entries.toSet()) {
+            throw InvalidValueException("Die Seitenzahl braucht <<SEITE>> und <<SEITEN>>, sie hat aber '$raw'.")
+        }
+    }
+
+    fun of(
+        page: Int,
+        pages: Int,
+    ): String =
+        template
+            .map({ it }) {
+                when (it) {
+                    PageNumberVariable.SEITE -> page.toString()
+                    PageNumberVariable.SEITEN -> pages.toString()
+                }
+            }.joinToString("")
+
+    override fun equals(other: Any?): Boolean = other is PageNumberText && raw == other.raw
+
+    override fun hashCode(): Int = raw.hashCode()
+
+    override fun toString(): String = raw
+}
+
+object PageNumberTextSerializer :
+    KSerializer<PageNumberText> by stringSerializer(
+        name = "PageNumberText",
+        encode = PageNumberText::raw,
+        decode = ::PageNumberText,
+    )

@@ -63,18 +63,7 @@ class Template private constructor(
 
         const val LANGUAGE_FILE_USAGE = "\\input{sprache}"
 
-        fun of(design: Design, language: Language): Template =
-            of(
-                resource("${design.label}.tex", "Vorlage"),
-                resource(languageFileOf(design, language), "Sprachdatei"),
-            )
-
-        fun languageFileOf(design: Design, language: Language): String = "${design.label}-${language.tag.lowercase()}.tex"
-
-        private fun resource(name: String, what: String): TemplateFile {
-            val path = "/templates/$name"
-            return TemplateFile(name, checkNotNull(Template::class.java.getResource(path)) { "$what $path fehlt" }.readText())
-        }
+        fun of(design: Design, language: Language): Template = DesignFolder.builtIn(design).template(language)
 
         /** Nennt jeden Mangel mit Datei und Zeile auf einmal: Wer ein Design schreibt, soll nicht einzeln nachbessern. */
         fun of(source: TemplateFile, languageFile: TemplateFile): Template {

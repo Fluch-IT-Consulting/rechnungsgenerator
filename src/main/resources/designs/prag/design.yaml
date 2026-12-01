@@ -1,0 +1,26 @@
+# Das Manifest von prag (#621).
+sprachen: [de-DE, en-GB, en-US]
+
+# Was das Pflichtangaben-Netz über das Design wissen muss. prag setzt keine
+# Überschrift über die Bankverbindung und keinen Gruß.
+pruefung:
+  zahlungsfrist-vor-schlusssatz: true
+  woerter:
+    de-DE:
+      faelligkeit: Die Zahlung ist
+      rabatt: Rabatt
+      fortsetzung: Fortsetzung auf der nächsten Seite
+      seitenzahl: Seite <<SEITE>> von <<SEITEN>>
+      einzelpreis: Einzelpreis
+    en-GB:
+      faelligkeit: Payment is due
+      rabatt: Discount
+      fortsetzung: Continued on the next page
+      seitenzahl: Page <<SEITE>> of <<SEITEN>>
+      einzelpreis: Unit price
+    en-US:
+      faelligkeit: Payment is due
+      rabatt: Discount
+      fortsetzung: Continued on the next page
+      seitenzahl: Page <<SEITE>> of <<SEITEN>>
+      einzelpreis: Unit price

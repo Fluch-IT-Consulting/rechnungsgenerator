@@ -222,7 +222,7 @@ class ToolchainIntegrationTest : FunSpec({
         skillLogo.size shouldBe 1
         val logo = workDir.resolve("logo-aus-dem-skill.tex").also { it.writeText(skillLogo.single()) }
 
-        Design.entries.forEach { design ->
+        Design.BUILT_IN.forEach { design ->
             val sellerConfig =
                 workDir.resolve("stammdaten-skill-logo-$design.yaml").also {
                     it.writeText(
@@ -291,7 +291,7 @@ class ToolchainIntegrationTest : FunSpec({
         val input = workDir.resolve("ligaturen.yaml")
         input.writeText(example.substringBefore("positionen:") + "positionen:\n" + items)
 
-        for (design in Design.entries) {
+        for (design in Design.BUILT_IN) {
             val (pdf, _) = run.generate("ligaturen-$design", input = input, sellerConfig = sellerConfigFor(design))
 
             val typesetText = run.textOf(pdf)
@@ -309,7 +309,7 @@ class ToolchainIntegrationTest : FunSpec({
                 "  - bezeichnung: \"Termin mit Dr. Erika Muster\"\n    menge: 1\n    einheit: pauschal\n    einzelpreis: 10.00\n",
         )
 
-        for (design in Design.entries) {
+        for (design in Design.BUILT_IN) {
             val (pdf, _) =
                 run.generate("abkuerzung-$design", input = input, sellerConfig = sellerConfigFor(design, firm = "Praxis Dr. Erika Muster"))
             val page = run.wordsOf(pdf)
@@ -371,7 +371,7 @@ class ToolchainIntegrationTest : FunSpec({
             ),
         )
 
-        for (design in Design.entries) {
+        for (design in Design.BUILT_IN) {
             val (pdf, _) = run.generate("absatz-$design", input = input, sellerConfig = sellerConfigFor(design))
 
             withClue(design) { run.textOf(pdf) shouldContain "Zweiter Absatz" }
