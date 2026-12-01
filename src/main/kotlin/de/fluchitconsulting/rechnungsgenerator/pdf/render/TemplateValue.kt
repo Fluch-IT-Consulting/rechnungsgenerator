@@ -1,7 +1,7 @@
 package de.fluchitconsulting.rechnungsgenerator.pdf.render
 
 /**
- * Die Platzhalter der Vorlage, `<<FIRMA>>` und so weiter; das Gegenstück zu [TemplateMacro] (ADR-0017). Eine
+ * Die Platzhalter der Vorlage, `<<FIRMA>>` und so weiter; das Gegenstück zu [TemplateMacro] (ADR-0042). Eine
  * einzelne Angabe darf leer sein, Ort und Beschriftung entscheidet die Vorlage mit `\ifblank`.
  *
  * [required]: Keine Vorlage darf den Platzhalter weglassen, weil sein Inhalt an Rechnungsart oder Rechnung

@@ -418,5 +418,5 @@ ist unter 9.5 kein Kandidat für ein Issue.
 - **Warum er bleibt:** Das `when` ohne `else` über `TemplateValue` zwingt
   jeden neuen Platzhalter zur Entscheidung. Eine eigene Funktion je Angabe
   mit Formatierschritt ist dort verworfen; eine bekommt nur, was entscheidet
-  (ADR-0017).
+  (ADR-0042).
 - **Beleg:** Messung vom 28.11.2026 (#582).

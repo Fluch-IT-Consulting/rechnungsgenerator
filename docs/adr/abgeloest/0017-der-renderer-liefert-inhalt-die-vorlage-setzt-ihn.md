@@ -1,5 +1,7 @@
 # Der Renderer liefert Inhalt, die Vorlage setzt ihn
 
+Abgelöst durch ADR-0042.
+
 Abstände, Schriftgrad, Farbe, Linien, Beschriftungen, Trenner, Ort und
 Reihenfolge stehen in der Vorlage des Designs (`templates/helsinki.tex`,
 `templates/prag.tex`). Der Renderer liefert Werte und Makroaufrufe und

@@ -5,7 +5,7 @@ import de.fluchitconsulting.rechnungsgenerator.core.model.Logo
 import de.fluchitconsulting.rechnungsgenerator.core.values.Language
 import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.PdfSources
 
-/** Setzt die Vorlage mit den Werten einer angenommenen Rechnung zusammen. Gerechnet wird hier nichts (ADR-0017). */
+/** Setzt die Vorlage mit den Werten einer angenommenen Rechnung zusammen. Gerechnet wird hier nichts (ADR-0042). */
 object InvoiceRenderer {
     // Ohne Endung: `\input` in der Vorlage findet die Datei auch so.
     private const val LOGO_NAME = "logo"
