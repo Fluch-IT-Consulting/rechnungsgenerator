@@ -1,5 +1,7 @@
 # Die PDF/A-Prüfung läuft eingebaut, der externe Prüfer bleibt wählbar
 
+Abgelöst durch ADR-0047.
+
 Ob das gesetzte Dokument ein gültiges PDF/A-1b ist, beantworten zwei Prüfer
 hinter einer Naht (`PdfAValidator`):
 
