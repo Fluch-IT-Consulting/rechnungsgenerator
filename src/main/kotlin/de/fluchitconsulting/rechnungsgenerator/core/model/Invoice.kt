@@ -145,7 +145,7 @@ data class LineItem(
     @SerialName("steuerkategorie") val taxCategory: TaxCategory = TaxCategory.STANDARD,
     // BT-120; ohne Eintrag gilt der Vorgabegrund der Kategorie.
     @SerialName("steuerbefreiungsgrund") val taxExemptionReason: String? = null,
-    // BG-27 (ADR-0013). Privat: Nach draußen geht nur [discount], als Typ.
+    // BG-27 (ADR-0044). Privat: Nach draußen geht nur [discount], als Typ.
     @SerialName("rabatt") private val discountRate: Percent? = null,
     @SerialName("rabatt-betrag") private val discountAmount: Money? = null,
 ) {

@@ -394,8 +394,8 @@ class CiiWriterTest : FunSpec({
             xml.shouldBeValidExtended()
         }
 
-        // Mustangs eigenes Modell rundete auf 6.208,78 € (#363); nach ADR-0013 sind es 6.208,77 €.
-        test("die Beträge sind die nach ADR-0013, und der Validator rechnet sie nach") {
+        // Mustangs eigenes Modell rundete auf 6.208,78 € (#363); nach ADR-0044 sind es 6.208,77 €.
+        test("die Beträge sind die nach ADR-0044, und der Validator rechnet sie nach") {
             val item = testItem(quantity = "42.09", unitPrice = "273.17", discount = "46")
             val xml = CalculatedInvoice(testInvoice(items = listOf(item)), testSellerConfig()).accepted().xml()
 
@@ -505,7 +505,7 @@ class CiiWriterTest : FunSpec({
             xml shouldContain "<ram:DuePayableAmount>-9921.63</ram:DuePayableAmount>"
         }
 
-        // ADR-0013
+        // ADR-0044
         test("ein Storno mit Rabatt ist gültig") {
             val items =
                 listOf(
