@@ -14,6 +14,7 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContain
+import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import java.nio.file.Path
@@ -98,10 +99,20 @@ class DesignCommandTest : FunSpec({
         shouldThrow<InputFileException> { check({ FakeTypesetter() }, "../prag") }.message!! shouldContain "Ungültiger Designname"
     }
 
-    // Mit LuaLaTeX: Eine Kopie von prag besteht wie prag selbst.
+    // Mit LuaLaTeX, an einem Beispiel: Jedes Beispiel in prag setzt schon das Netz im Build.
     test("eine Kopie eines eingebauten Designs besteht die Prüfung").config(tags = setOf(Toolchain)) {
         copyOf(Design.PRAG, "eigenes-prag")
+        val output = mutableListOf<String>()
+        val command = DesignCommand(::LuaLatexTypesetter, examples = listOf("rechnung"))
+        command.context { echoMessage = { _, message, _, _ -> output += message.toString() } }
 
-        check(::LuaLatexTypesetter, "eigenes-prag") shouldContain "Das Design eigenes-prag besteht die Prüfung."
+        command.parse(arrayOf("pruefen", "eigenes-prag", "-s", sellerConfig.toString()))
+
+        output shouldContainExactly
+            listOf(
+                "rechnung (PDF/A-1b): in Ordnung",
+                "rechnung (PDF/A-3u): in Ordnung",
+                "Das Design eigenes-prag besteht die Prüfung.",
+            )
     }
 })

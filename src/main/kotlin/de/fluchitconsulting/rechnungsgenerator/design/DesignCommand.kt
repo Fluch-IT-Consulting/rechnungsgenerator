@@ -28,11 +28,13 @@ import kotlin.io.path.createTempDirectory
 /** `rechnungsgenerator design`: was ein Design betrifft (#619). Ohne Unterkommando die Hilfe. */
 class DesignCommand(
     typesetterFor: TypesetterFactory = ::LuaLatexTypesetter,
+    // Ein Test mit LuaLaTeX setzt nicht alle: Jedes Beispiel in jedem Design hält schon das Netz im Build.
+    examples: List<String> = EXAMPLES,
 ) : CoreCliktCommand(name = "design") {
     override val invokeWithoutSubcommand = true
 
     init {
-        subcommands(CheckDesignCommand(typesetterFor))
+        subcommands(CheckDesignCommand(typesetterFor, examples))
     }
 
     override fun help(context: Context) = "Prüft ein Design an mitgelieferten Beispielrechnungen."
@@ -48,6 +50,7 @@ class DesignCommand(
  */
 private class CheckDesignCommand(
     private val typesetterFor: TypesetterFactory,
+    private val examples: List<String>,
 ) : CoreCliktCommand(name = "pruefen") {
     override fun help(context: Context) =
         "Setzt die mitgelieferten Beispielrechnungen im Design und prüft PDF/A und Pflichtangaben. Rechnungssteller " +
@@ -83,7 +86,7 @@ private class CheckDesignCommand(
 
     // Was das Design nicht spricht oder setzt, lehnt schon erzeuge ab; dafür gibt es nichts zu prüfen.
     private fun examplesFor(design: Design): List<String> =
-        EXAMPLES.filter { example ->
+        examples.filter { example ->
             val invoice = YamlLoader.parseInvoice(resource("$example.yaml"))
             invoice.language in design.manifest.languages && invoice.currency in design.manifest.currencies
         }
@@ -139,21 +142,21 @@ private class CheckDesignCommand(
         const val FOLDER = "beispiele"
 
         const val SELLER_CONFIG = "stammdaten.yaml"
-
-        /** Je Rechnungsart, die Steuerkategorien mit eigenem Grund, mehrere Seiten, Skonto, Sprache und Währung. */
-        val EXAMPLES =
-            listOf(
-                "rechnung",
-                "teilrechnung",
-                "abschlagsrechnung",
-                "schlussrechnung",
-                "stornorechnung",
-                "reverse-charge",
-                "skonto",
-                "viele-positionen",
-                "englische-rechnung",
-                "amerikanische-rechnung",
-                "umsatzsteuer-in-dollar",
-            )
     }
 }
+
+/** Je Rechnungsart, die Steuerkategorien mit eigenem Grund, mehrere Seiten, Skonto, Sprache und Währung. */
+private val EXAMPLES =
+    listOf(
+        "rechnung",
+        "teilrechnung",
+        "abschlagsrechnung",
+        "schlussrechnung",
+        "stornorechnung",
+        "reverse-charge",
+        "skonto",
+        "viele-positionen",
+        "englische-rechnung",
+        "amerikanische-rechnung",
+        "umsatzsteuer-in-dollar",
+    )
