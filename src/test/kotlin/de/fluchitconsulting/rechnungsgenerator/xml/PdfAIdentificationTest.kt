@@ -1,6 +1,6 @@
 package de.fluchitconsulting.rechnungsgenerator.xml
 
-import de.fluchitconsulting.rechnungsgenerator.generate.typesetting.EInvoiceEmbedder
+import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.EInvoiceEmbedder
 import de.fluchitconsulting.rechnungsgenerator.toolchain.capturingStandardError
 import de.fluchitconsulting.rechnungsgenerator.toolchain.validation.PdfAProfile
 import io.kotest.core.spec.style.FunSpec

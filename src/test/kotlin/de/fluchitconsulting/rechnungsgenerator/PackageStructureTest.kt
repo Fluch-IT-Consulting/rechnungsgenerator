@@ -6,16 +6,17 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 
 /**
- * #107. Nicht mit Konsists `assertArchitecture`: Dort enthielte `generate..` auch
- * `generate.render`, und ein Import zwischen beiden fiele nicht auf
+ * #107. Nicht mit Konsists `assertArchitecture`: Dort enthielte `core..` auch
+ * `core.rules`, und ein Import zwischen beiden fiele nicht auf
  * (nachgemessen mit Konsist 0.17.3). Die Tabelle vergleicht exakte Paketnamen.
  */
 class PackageStructureTest : FunSpec({
 
     val root = "de.fluchitconsulting.rechnungsgenerator"
 
-    // `core` selbst enthält keine Datei (#310, #312, #432).
+    // `core` selbst enthält keine Datei (#310, #312, #432), `pdf` auch nicht (ADR-0029, Nachtrag).
     val core = "$root.core"
+    val pdf = "$root.pdf"
 
     val allowedImports =
         mapOf(
@@ -23,7 +24,8 @@ class PackageStructureTest : FunSpec({
             root to
                 setOf(
                     "$root.generate",
-                    "$root.generate.typesetting",
+                    "$root.design",
+                    "$pdf.typesetting",
                     "$root.prepayments",
                     "$root.setup",
                     "$root.skill",
@@ -34,10 +36,10 @@ class PackageStructureTest : FunSpec({
                 ),
             "$root.generate" to
                 setOf(
-                    "$root.generate.render",
-                    "$root.generate.einvoice",
-                    "$root.generate.sheet",
-                    "$root.generate.typesetting",
+                    "$pdf.render",
+                    "$pdf.einvoice",
+                    "$pdf.sheet",
+                    "$pdf.typesetting",
                     "$root.toolchain",
                     "$root.toolchain.process",
                     "$root.toolchain.validation",
@@ -46,10 +48,23 @@ class PackageStructureTest : FunSpec({
                     "$core.calculation",
                     "$core.model",
                 ),
-            // generate.typesetting für PdfSources (#202).
-            "$root.generate.render" to
+            // #624: Die Strecke zum PDF teilen erzeuge und design pruefen; keins importiert aus dem anderen.
+            "$root.design" to
                 setOf(
-                    "$root.generate.typesetting",
+                    "$pdf.render",
+                    "$pdf.einvoice",
+                    "$pdf.sheet",
+                    "$pdf.typesetting",
+                    "$root.toolchain",
+                    "$root.toolchain.validation",
+                    "$core.accepted",
+                    "$core.calculation",
+                    "$core.model",
+                ),
+            // pdf.typesetting für PdfSources (#202).
+            "$pdf.render" to
+                setOf(
+                    "$pdf.typesetting",
                     "$core.accepted",
                     "$core.rules",
                     "$core.calculation",
@@ -58,7 +73,7 @@ class PackageStructureTest : FunSpec({
                     "$core.text",
                 ),
             // ADR-0034; core.text für den Pflichtsatz (ADR-0019).
-            "$root.generate.einvoice" to
+            "$pdf.einvoice" to
                 setOf(
                     "$core.accepted",
                     "$core.rules",
@@ -68,7 +83,7 @@ class PackageStructureTest : FunSpec({
                     "$core.text",
                 ),
             // #623; core.text für den Pflichtsatz (ADR-0019).
-            "$root.generate.sheet" to
+            "$pdf.sheet" to
                 setOf(
                     "$root.toolchain",
                     "$core.calculation",
@@ -77,7 +92,7 @@ class PackageStructureTest : FunSpec({
                     "$core.text",
                 ),
             // ADR-0029
-            "$root.generate.typesetting" to setOf("$root.toolchain", "$root.toolchain.process", "$root.toolchain.validation"),
+            "$pdf.typesetting" to setOf("$root.toolchain", "$root.toolchain.process", "$root.toolchain.validation"),
             "$root.toolchain" to emptySet(),
             "$root.toolchain.process" to setOf("$root.toolchain"),
             "$root.toolchain.validation" to setOf("$root.toolchain", "$root.toolchain.process"),

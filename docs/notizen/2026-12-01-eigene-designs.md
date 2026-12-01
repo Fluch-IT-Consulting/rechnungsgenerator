@@ -98,7 +98,7 @@ mit; ein fremdes Design zieht niemand mit.
    neben den Stammdaten, Warnung bei Namensgleichheit, `-no-shell-escape`
    und `dateien/` und `waehrungen` samt Regel – umgesetzt (#625).
 5. Das Netz in den Produktionscode, Text per PDFBox (#623): `Sheet` und
-   `MandatoryDetails` in `generate/sheet` – umgesetzt.
+   `MandatoryDetails` in `pdf/sheet` – umgesetzt.
 6. Prüfung jeder Rechnung mit eigenem Design; `design pruefen` über
    elf mitgelieferte Beispiele unter `beispiele/` – umgesetzt (#624).
 7. `design neu`, `design liste`, Wiki-Seite, Hinweis im `rechnung`-Skill;

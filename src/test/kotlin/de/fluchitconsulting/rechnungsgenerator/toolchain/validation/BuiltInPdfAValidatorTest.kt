@@ -1,6 +1,6 @@
 package de.fluchitconsulting.rechnungsgenerator.toolchain.validation
 
-import de.fluchitconsulting.rechnungsgenerator.generate.typesetting.EInvoiceEmbedder
+import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.EInvoiceEmbedder
 import de.fluchitconsulting.rechnungsgenerator.toolchain.ToolchainException
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.withClue

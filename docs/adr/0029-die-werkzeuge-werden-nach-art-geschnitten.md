@@ -83,3 +83,36 @@ Kommandos gibt die Tabelle in `PackageStructureTest` `toolchain.process` nur
   (`docs/notizen/2026-09-14-umbauten-vor-dem-wachsen.md`, Punkt 2).
 
 Entschieden im Architektur-Review vom 30.09.2026, umgesetzt in #477.
+
+## Nachtrag vom 01.12.2026: Die Strecke zum PDF wird ein eigenes Paket
+
+Mit `design pruefen` (#624) braucht ein zweites Kommando Satz und Einbetten,
+und dazu alles davor und danach: `render`, `einvoice` und das
+Pflichtangaben-Netz in `sheet`. Die Voraussetzung von „Satz und Einbetten
+bleiben beim Verbraucher“ trägt damit nicht mehr. Die vier Pakete ziehen aus
+`generate` unter ein neues Elternpaket `pdf`, das selbst keine Datei enthält:
+`pdf.render`, `pdf.einvoice`, `pdf.typesetting`, `pdf.sheet`.
+
+**`pdf` ist eine vierte Art neben Kommando, Rand und Kern: die Strecke von
+der `AcceptedInvoice` zum gesetzten und zurückgelesenen PDF.** In den Rand
+gehört sie nicht, denn sie kennt den Kern; in den Kern nicht, denn sie kennt
+LaTeX und PDF. Hinein kommt nur, was auf diesem Weg liegt. Was zwei Kommandos
+sonst teilen, macht `pdf` nicht zum Ort dafür.
+
+**Ein Kommando importiert nie aus einem anderen.** `generate` und `design`
+importieren beide aus `pdf`; die Tabelle in `PackageStructureTest` hält das
+fest. Was beide gleich tun – rendern, bei E-Rechnung das XML einbetten,
+setzen, das PDF/A-Urteil und das Netz befragen –, steht einmal in `pdf`; was
+daraus folgt, entscheidet das Kommando (#359).
+
+Verworfen:
+
+- **Nur `pdf.typesetting` herausziehen.** `design` importierte dann `render`,
+  `einvoice` und `sheet` weiter aus `generate`.
+- **Die vier Pakete einzeln auf oberster Ebene.** Neben den Kommandos sähen
+  sie aus wie welche; das Elternpaket hält die Strecke beisammen wie `core`
+  den Kern und `toolchain` den Rand.
+- **`design pruefen` im Paket `generate`.** Jedes Kommando hat sein Paket.
+
+`WorkFiles` bleibt bei `erzeuge`: Seine Hinweise nennen dessen Schalter
+`--arbeitsdateien-behalten`.
