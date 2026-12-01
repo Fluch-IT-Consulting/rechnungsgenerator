@@ -44,8 +44,29 @@ class DesignFolder private constructor(
             read: (String) -> String,
         ): DesignFolder {
             val file = { name: String -> TemplateFile("${design.name}/$name", read(name)) }
-            val manifest = file(MANIFEST)
-            return DesignFolder(design, YamlLoader.parseDesignManifest(SourceText(manifest.name, manifest.text)), file)
+            val source = file(MANIFEST)
+            val manifest = YamlLoader.parseDesignManifest(SourceText(source.name, source.text))
+            checkContract(design, manifest.contract)
+            return DesignFolder(design, manifest, file)
+        }
+
+        // Keine Kompatibilitätsschicht: Ein Design für einen anderen Vertrag bricht, mit den Änderungen (#619).
+        private fun checkContract(
+            design: Design,
+            contract: Int,
+        ) {
+            if (contract == DesignContract.VERSION) return
+            val old =
+                DesignContract.fingerprintOf(contract)?.takeIf { contract < DesignContract.VERSION }
+                    ?: throw InputFileException(
+                        "Das Design $design verlangt unter vertrag die Version $contract, dieses Programm kennt " +
+                            "Version ${DesignContract.VERSION}. Ein neueres Programm oder ein angepasstes Design hilft.",
+                    )
+            throw InputFileException(
+                "Das Design $design ist für Vertrag $contract geschrieben, dieses Programm erwartet Vertrag " +
+                    "${DesignContract.VERSION}. Seitdem hat sich geändert:\n" +
+                    DesignContract.changesSince(old).joinToString("\n") { "  $it" },
+            )
         }
 
         private fun resource(path: String): String =

@@ -8,10 +8,19 @@ package de.fluchitconsulting.rechnungsgenerator.generate.render
 class Foundation private constructor(
     val content: ByteArray,
 ) {
+    private val read: String get() = withoutCommentLines(String(content))
+
+    /** Was eine Vorlage aus der Grundlage verwenden darf: ihre Makros und die Pakete, die sie lädt (#622). */
+    val macroNames: List<String> get() = DEFINITION.findAll(read).map { it.groupValues[1].ifEmpty { it.groupValues[2] } }.toList()
+
+    val packages: List<String> get() = PACKAGE.findAll(read).map { it.groupValues[1] }.toList()
+
     companion object {
         const val FILE_NAME = "grundlage.sty"
 
         const val USAGE = "\\usepackage{grundlage}"
+
+        private val PACKAGE = Regex("""\\RequirePackage(?:\[[^]]*])?\{([^}]+)}""")
 
         private val DEFINITION = Regex("""\\(?:(?:new|renew|provide)command\*?\{\\([a-zA-Z]+)}|def\\([a-zA-Z]+))""")
 

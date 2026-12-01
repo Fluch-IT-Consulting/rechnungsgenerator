@@ -11,6 +11,8 @@ import kotlinx.serialization.Serializable
 /** `design.yaml`: was ein Design über sich sagt, das die Vorlage nicht verrät (#621). */
 @Serializable
 data class DesignManifest(
+    // Die Version des Vertrags, für die das Design geschrieben ist (#622).
+    @SerialName("vertrag") val contract: Int,
     @SerialName("sprachen") val languages: List<Language>,
     @SerialName("pruefung") val check: DesignCheck,
 )
