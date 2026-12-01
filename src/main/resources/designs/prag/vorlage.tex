@@ -1,4 +1,4 @@
-%% Rechnungsvorlage „prag“ (ADR-0011): klassisch-tabellarisch und schwarz-weiß, die Ordnung trägt das Gitter.
+%% Rechnungsvorlage „prag“ (ADR-0041): klassisch-tabellarisch und schwarz-weiß, die Ordnung trägt das Gitter.
 \documentclass[10pt,a4paper]{article}
 
 %% Als Erstes, denn die Grundlage lädt pdfx; was sie lädt, lädt diese Vorlage nicht noch einmal (ADR-0022).
@@ -127,7 +127,7 @@
 \newcommand{\gesamtzeile}[1]{\abschlusszeile{\wortgesamtbetrag}{#1}}
 
 %% Die Bankverbindung steht im Fuß, als Angabe des Briefbogens und nicht als Zahlungsaufforderung. \bankblock
-%% bleibt deshalb leer (ADR-0011).
+%% bleibt deshalb leer (ADR-0041).
 \newcommand{\bankblock}{}
 
 %% Das Logo definiert \logozeichnung und optional \logoskalierung (ADR-0012). TikZ und keine Bilddatei:
@@ -199,7 +199,7 @@
 \ifblank{<<EINLEITUNG>>}{}{\noindent <<EINLEITUNG>>\par\vspace{5mm}}
 
 %% --------------------------------------------------------- Positionen, Summen
-%% Jede \hline ist in longtable eine Stelle, an der die Seite brechen darf (ADR-0020). Die Summen sind die letzte
+%% Jede \hline ist in longtable eine Stelle, an der die Seite brechen darf (ADR-0039). Die Summen sind die letzte
 %% Zeile, damit sie nie ohne Position darüber stehen; die Linie davor ist deshalb ein \hrule und keine \hline,
 %% und \\* änderte daran nichts. \LTpre und \LTpost halten den Abstand der früheren tabularx.
 \setlength{\LTpre}{\lineskip}\setlength{\LTpost}{0pt}%
