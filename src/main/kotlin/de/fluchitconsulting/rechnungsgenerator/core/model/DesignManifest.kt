@@ -30,8 +30,8 @@ data class DesignCheck(
 
 /**
  * Die Beschriftungen eines Designs: Dass eine Angabe *fehlt*, zeigt sich nur an ihrer Beschriftung, denn die IBAN
- * etwa steht auch im Fuß. Geschrieben, wie der Text aus dem PDF zurückkommt: helsinki sperrt die Spaltenköpfe, und
- * je nach Wort kommen die Buchstaben einzeln zurück (#213).
+ * etwa steht auch im Fuß. Geschrieben, wie PDFBox den Text zurückliest (#623): Versalien als Versalien, ein
+ * gesperrtes Wort am Stück.
  */
 @Serializable
 data class DesignWords(

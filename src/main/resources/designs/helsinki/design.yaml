@@ -9,14 +9,14 @@ sprachen: [de-DE, en-GB, en-US]
 waehrungen: [EUR, USD, GBP, PLN, CZK, RON, SEK, NOK, CHF]
 
 # Was das Pflichtangaben-Netz über das Design wissen muss. Geschrieben, wie der
-# Text aus dem PDF zurückkommt: helsinki sperrt die Spaltenköpfe (#213).
+# Text aus dem PDF zurückkommt: Die Spaltenköpfe setzt helsinki in Versalien.
 pruefung:
   zahlungsfrist-vor-schlusssatz: false
   woerter:
     de-DE:
       faelligkeit: Zahlbar ohne Abzug bis
       bankverbindung: Bankverbindung
-      rabatt: R A B AT T
+      rabatt: RABATT
       fortsetzung: Fortsetzung auf der nächsten Seite
       seitenzahl: Seite <<SEITE>> von <<SEITEN>>
       gruss: Mit freundlichen Grüßen
