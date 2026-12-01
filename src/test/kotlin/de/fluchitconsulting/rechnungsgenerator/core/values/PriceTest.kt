@@ -5,6 +5,7 @@ import io.kotest.assertions.assertSoftly
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.long
@@ -63,6 +64,10 @@ class PriceTest : FunSpec({
         test("scale-unabhängig mit gleichem hashCode") {
             Price("0.10") shouldBe Price("0.100")
             Price("0.10").hashCode() shouldBe Price("0.100").hashCode()
+        }
+        // Ohne ihn bestünde jedes shouldBe auf einen Price auch mit einem compareTo, das immer 0 liefert (#615).
+        test("verschiedene Preise sind ungleich") {
+            Price("1.00") shouldNotBe Price("1.01")
         }
         test("nicht gleich zu null, Fremdtyp oder Money") {
             Price("1").equals(null) shouldBe false
