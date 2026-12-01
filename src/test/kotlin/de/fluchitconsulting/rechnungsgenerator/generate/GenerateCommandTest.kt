@@ -7,11 +7,11 @@ import de.fluchitconsulting.rechnungsgenerator.RechnungsgeneratorCommand
 import de.fluchitconsulting.rechnungsgenerator.core.model.Design
 import de.fluchitconsulting.rechnungsgenerator.core.model.InputFileException
 import de.fluchitconsulting.rechnungsgenerator.core.model.Root
-import de.fluchitconsulting.rechnungsgenerator.generate.render.Foundation
-import de.fluchitconsulting.rechnungsgenerator.generate.render.Template
-import de.fluchitconsulting.rechnungsgenerator.generate.typesetting.FakeTypesetter
-import de.fluchitconsulting.rechnungsgenerator.generate.typesetting.LuaLatexTypesetter
-import de.fluchitconsulting.rechnungsgenerator.generate.typesetting.Typesetter
+import de.fluchitconsulting.rechnungsgenerator.pdf.render.Foundation
+import de.fluchitconsulting.rechnungsgenerator.pdf.render.Template
+import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.FakeTypesetter
+import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.LuaLatexTypesetter
+import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.Typesetter
 import de.fluchitconsulting.rechnungsgenerator.runCli
 import de.fluchitconsulting.rechnungsgenerator.setup.SetupCommand
 import de.fluchitconsulting.rechnungsgenerator.toolchain.ToolchainException

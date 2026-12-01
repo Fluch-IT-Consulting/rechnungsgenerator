@@ -10,12 +10,12 @@ import com.github.ajalt.clikt.core.subcommands
 import com.github.ajalt.clikt.parameters.options.versionOption
 import de.fluchitconsulting.rechnungsgenerator.core.model.InputFileException
 import de.fluchitconsulting.rechnungsgenerator.core.rules.RejectedException
-import de.fluchitconsulting.rechnungsgenerator.generate.DesignCommand
+import de.fluchitconsulting.rechnungsgenerator.design.DesignCommand
 import de.fluchitconsulting.rechnungsgenerator.generate.GenerateCommand
 import de.fluchitconsulting.rechnungsgenerator.generate.PdfViewer
 import de.fluchitconsulting.rechnungsgenerator.generate.SystemPdfViewer
-import de.fluchitconsulting.rechnungsgenerator.generate.typesetting.LuaLatexTypesetter
-import de.fluchitconsulting.rechnungsgenerator.generate.typesetting.TypesetterFactory
+import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.LuaLatexTypesetter
+import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.TypesetterFactory
 import de.fluchitconsulting.rechnungsgenerator.prepayments.PrepaymentsCommand
 import de.fluchitconsulting.rechnungsgenerator.setup.SetupCommand
 import de.fluchitconsulting.rechnungsgenerator.skill.SkillCommand

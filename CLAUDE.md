@@ -40,9 +40,9 @@ im Issue oder am Code – nicht hier.
   (`*-erwartet.tex`, `*-inhalt.tex`, `*-erwartet.xml`). Welches Beispiel zu
   welcher Rechnungsart gehört, steht in `exampleInvoices`
   (`core/model/TestFixtures.kt`).
-- Das Pflichtangaben-Netz, `MandatoryDetails` in `generate/sheet`, prüft am
+- Das Pflichtangaben-Netz, `MandatoryDetails` in `pdf/sheet`, prüft am
   zurückgelesenen PDF. Im Build setzt es die Beispiele zu echten PDFs: vier
-  Klassen über `PflichtangabenRun` in `generate/typesetting` (Test).
+  Klassen über `PflichtangabenRun` in `pdf/typesetting` (Test).
 - `.claude/skills/rechnung/` – der Skill zum Anlegen einer Rechnung, samt
   `naechste-nummer.py`, `offene-abschlaege.py` und der Vorlage des
   Vergabeskripts, `rechnungsnummer-vergabe` (ADR-0031). Sein Text gilt auch
@@ -71,7 +71,10 @@ im Issue oder am Code – nicht hier.
 
 ```
 Main.kt           Einstieg; übersetzt die Fachfehler aller Kommandos
-generate/         erzeuge, design pruefen
+generate/         erzeuge
+design/           design pruefen
+pdf/              die Strecke von der AcceptedInvoice zum geprüften PDF;
+                  keine Datei, nur Unterpakete
   render/         LaTeX aus der AcceptedInvoice
   einvoice/       XML der E-Rechnung (CiiWriter)
   sheet/          das gesetzte PDF zurückgelesen; das Pflichtangaben-Netz
@@ -88,9 +91,10 @@ core/             accepted → rules → calculation → model → localization 
                   Blätter ohne Projektimporte: text, serialization
 ```
 
-Ein Kommando importiert aus seinem Paket, dem Rand und dem Kern. Der Rand ist
-nach Art geschnitten, nicht nach Verbraucher; Satz und Einbetten bleiben bei
-`erzeuge` (ADR-0029). Der Schnitt trennt den Rand, nicht
+Ein Kommando importiert aus seinem Paket, der Strecke `pdf`, dem Rand und dem
+Kern, nie aus einem anderen Kommando. Rand und Strecke sind nach Art
+geschnitten, nicht nach Verbraucher (ADR-0029); in `pdf` kommt nur, was auf
+dem Weg zum geprüften PDF liegt. Der Schnitt trennt den Rand, nicht
 die Mitte: Was beide Kommandos brauchen, ist der größere Teil, deshalb bleibt
 der Kern beisammen. Maßgeblich ist die Tabelle in `PackageStructureTest`; die
 Gründe stehen in #107, #304, #310, #312, #431, #432 und ADR-0029.
@@ -186,7 +190,7 @@ Gründe stehen in #107, #304, #310, #312, #431, #432 und ADR-0029.
   geändert; weicht sie ab, entscheidet das Bild (`pdftoppm`), denn schon eine
   Leerzeile der Vorlage ändert die Trailer-ID. Einen Schalter zum
   Neu-Erzeugen gibt es nicht.
-- Eine neue schwere Testklasse in `generate.typesetting` kann die Verteilung
+- Eine neue schwere Testklasse in `pdf.typesetting` kann die Verteilung
   auf die Forks verschieben; die Messung steht an `maxParallelForks` in
   `build.gradle.kts`.
 - Die YAML-Beispiele und Skripte des `rechnung`-Skills stehen unter Test;
