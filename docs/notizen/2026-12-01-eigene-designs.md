@@ -17,7 +17,7 @@ Ein Design ist schon fast reine Vorlage (ADR-0011, ADR-0017). Was es bindet:
 | Registrierung | `Design`, `DesignSerializer` | geschlossene Menge; `label` ist der Dateiname |
 | Laden | `Template.of(design, language)` | Vorlage und Sprachdatei aus dem Klassenpfad |
 | Vokabular | `TemplateValue`, `TemplateMacro` | die Naht zwischen Renderer und Vorlage |
-| Statische Prüfung | `Template.of(source, languageFile)` | Grundlage, `\input{sprache}`, Makros, Pflicht-Platzhalter, `ZAHLUNGSANGABE`, `\zeichen…` je `Currency` – als `check`, also als Programmfehler |
+| Statische Prüfung | `Template.of(source, languageFile)` mit `TemplateFile` | Grundlage, `\input{sprache}`, Makros, Pflicht-Platzhalter, `ZAHLUNGSANGABE`, `\zeichen…` je `Currency` – als Eingabefehler mit Datei und Zeile |
 | Grundlage | `grundlage.sty`, `Foundation` | was kein Design anders setzen darf (ADR-0022) |
 | Dateien | `RenderedInvoice.files` | Grundlage, `sprache.tex`, Logo; Schriften lädt die Vorlage per Name aus TeX Live |
 | Laufzeit-Netz | `GenerateCommand`, `LatexCompiler` | PDF/A, `Overfull \vbox`, fehlende Zeichen |
@@ -57,7 +57,7 @@ mit; ein fremdes Design zieht niemand mit.
   helsinki zur API. Stattdessen `design neu <name> --von helsinki`: eine
   Kopie, die danach ganz dem Nutzer gehört.
 - **Prüfung in drei Stufen.** Statisch beim Laden, als Eingabefehler mit
-  Datei und Zeile statt als `check`. Bei jedem `erzeuge` mit eigenem Design
+  Datei und Zeile. Bei jedem `erzeuge` mit eigenem Design
   die Pflichtangaben dieser Rechnung am fertigen PDF; den Text liest PDFBox,
   das über Mustang im Paket liegt. Vollständig mit `design pruefen <name>`
   über einen mitgelieferten Satz Beispielrechnungen. Dafür zieht das Netz
@@ -86,7 +86,7 @@ mit; ein fremdes Design zieht niemand mit.
 
 ## Schritte, wenn es so kommt
 
-1. Die Prüfungen von `Template` als Eingabefehler; `Template.of` aus Pfaden.
+1. `Template.of` aus Pfaden; die Prüfungen sind schon Eingabefehler.
 2. helsinki und prag als Ordner mit Manifest; `Words` in die Manifeste.
 3. Vertragsversion, Abdruck-Test, Abdrücke früherer Versionen.
 4. Eigene Designs aus der Ablage laden, samt Warnung bei Namensgleichheit,
