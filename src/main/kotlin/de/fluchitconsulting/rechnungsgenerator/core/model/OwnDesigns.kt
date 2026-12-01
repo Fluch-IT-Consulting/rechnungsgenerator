@@ -4,7 +4,7 @@ import de.fluchitconsulting.rechnungsgenerator.core.serialization.InvalidValueEx
 import java.nio.file.Path
 import kotlin.io.path.isDirectory
 
-/** Eigene Designs liegen unter `designs/<name>/` neben den Stammdaten, relativ zu ihnen wie das Logo (ADR-0012, #625). */
+/** Eigene Designs liegen unter `designs/<name>/` neben den Stammdaten, relativ zu ihnen wie das Logo (ADR-0046, #625). */
 internal object OwnDesigns {
     const val FOLDER = "designs"
 

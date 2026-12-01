@@ -43,7 +43,7 @@ data class SellerConfig(
     @SerialName("akzentfarbe")
     @Serializable(with = AccentColorSerializer::class)
     val accentColor: RgbColor? = null,
-    // Nur der Pfad; gelesen wird in YamlLoader.loadSellerConfig, das den Ort der Stammdaten kennt (ADR-0012).
+    // Nur der Pfad; gelesen wird in YamlLoader.loadSellerConfig, das den Ort der Stammdaten kennt (ADR-0046).
     @SerialName("logo") val logoFile: String? = null,
     @Transient val logo: Logo? = null,
     // Ein eigenes Design gleichen Namens, das das eingebaute verdrängt; `erzeuge` warnt (#625).

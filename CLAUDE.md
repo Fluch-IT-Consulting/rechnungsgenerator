@@ -133,7 +133,7 @@ Gründe stehen in #107, #304, #310, #312, #431, #432 und ADR-0029.
 - Ziffern kommen als `\betrag{8337.50}` mit `toPlainString()`, die
   Schreibweise wählt die Sprachdatei (ADR-0043).
 - Ein Logo ist ein TikZ-Fragment; eine Bilddatei per `\includegraphics`
-  bricht PDF/A-1 (ADR-0012).
+  bricht PDF/A-1 (ADR-0046).
 - Was die Bytes des PDF bestimmt, gehört in `PdfSources`. Der Jobname bleibt
   `fileBaseName`: pdfx bildet aus ihm die DocumentID (ADR-0045).
 - **Neues Design** (ADR-0041): ein Ordner unter `designs/` (#621) mit einer
