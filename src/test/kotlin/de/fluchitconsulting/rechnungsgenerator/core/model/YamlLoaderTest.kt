@@ -38,7 +38,7 @@ class YamlLoaderTest : FunSpec({
     }
 
     test("ohne design gilt helsinki, mit design das genannte") {
-        // ADR-0011
+        // ADR-0041
         YamlLoader.parseSellerConfig(resource("stammdaten.yaml")).design shouldBe Design.HELSINKI
         YamlLoader.parseSellerConfig(resource("stammdaten.yaml") + "design: prag\n").design shouldBe Design.PRAG
     }
@@ -54,7 +54,7 @@ class YamlLoaderTest : FunSpec({
     }
 
     test("balken und raster sind unbekannte Designs wie jeder andere Wert") {
-        // Nachtrag zu ADR-0011
+        // Nachtrag zu ADR-0041
         listOf("balken", "raster").forEach { old ->
             withClue(old) {
                 val error =

@@ -37,7 +37,7 @@ data class SellerConfig(
     @SerialName("registergericht") val registerCourt: String? = null,
     @SerialName("handelsregister-nummer") val registerNumber: String? = null,
     @SerialName("geschaeftsfuehrer") val managingDirector: String? = null,
-    // ADR-0011
+    // ADR-0041
     @SerialName("design") val design: Design = Design.HELSINKI,
     // Ohne Eintrag die Vorgabe der Vorlage (ADR-0024).
     @SerialName("akzentfarbe")

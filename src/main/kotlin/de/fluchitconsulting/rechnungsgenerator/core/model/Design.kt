@@ -7,7 +7,7 @@ import kotlinx.serialization.Serializable
 import java.nio.file.Path
 
 /**
- * Gewählt in den Stammdaten (ADR-0011). Ein Design ist ein Ordner mit `design.yaml`, Vorlage und Sprachdateien;
+ * Gewählt in den Stammdaten (ADR-0041). Ein Design ist ein Ordner mit `design.yaml`, Vorlage und Sprachdateien;
  * [name] ist der Name des Ordners (#621). Ein eingebautes liegt im Klassenpfad, ein eigenes unter [folder] (#625).
  * Ein eigenes ohne [folder] ist erst genannt: Wo es liegt, weiß nur `YamlLoader.loadSellerConfig`.
  */
