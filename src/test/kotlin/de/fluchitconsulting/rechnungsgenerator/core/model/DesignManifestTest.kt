@@ -11,6 +11,7 @@ private fun manifest(
     pageNumber: String = "Seite <<SEITE>> von <<SEITEN>>",
     extra: String = "",
 ) = """
+    vertrag: 0
     sprachen: $languages
     pruefung:
       woerter:

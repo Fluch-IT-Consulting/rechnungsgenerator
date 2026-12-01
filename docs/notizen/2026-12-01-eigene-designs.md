@@ -47,7 +47,7 @@ mit; ein fremdes Design zieht niemand mit.
   `dateien/` für Schriften und TikZ-Fragmente. Gewählt wird es wie heute
   mit `design: <name>`.
 - **Das Manifest** `design.yaml` nennt `sprachen`, unter `pruefung` die
-  Wörter für das Netz und künftig `vertrag`.
+  Wörter für das Netz und `vertrag`.
 - **helsinki und prag haben intern dieselbe Form** (#621), damit es nur
   einen Weg gibt und die eingebauten Designs ihn jeden Tag prüfen.
 - **Kein Kotlin-Plugin.** Ein Design bleibt eine Vorlage mit dem Vokabular
@@ -62,10 +62,12 @@ mit; ein fremdes Design zieht niemand mit.
   das über Mustang im Paket liegt. Vollständig mit `design pruefen <name>`
   über einen mitgelieferten Satz Beispielrechnungen. Dafür zieht das Netz
   aus den Tests in den Produktionscode – der größte Schritt.
-- **Ein Abdruck des Vertrags** im Build: eine Prüfsumme über
-  `TemplateMacro`, die Pflicht-Platzhalter, `ZAHLUNGSANGABE`, `Currency`,
-  `Language` und die Makros der Grundlage. Ändert er sich, ist ein Test rot,
-  bis die Vertragsversion angehoben ist.
+- **Ein Abdruck des Vertrags** (#622), `DesignContract`: eine Zeile je
+  Makro, Platzhalter, `ZAHLUNGSANGABE`, `\zeichen…`, Sprachdatei und je
+  Makro und Paket der Grundlage. Statt einer Prüfsumme liegt der Abdruck
+  jeder Version unter `vertrag/<n>.txt`; so nennt die Meldung die Änderungen
+  seit der Version des Designs. Ändert er sich, ist ein Test rot, bis die
+  Vertragsversion angehoben ist.
 - **Sicherheit.** Ein Design ist Code wie das Logo-Fragment heute schon.
   `lualatex` läuft dann immer mit `--no-shell-escape`; ob `--safer` den
   Schrift-Cache von luaotfload stört, ist erst zu messen.
@@ -88,7 +90,7 @@ mit; ein fremdes Design zieht niemand mit.
 
 1. Die Prüfungen von `Template` als Eingabefehler – umgesetzt (#620).
 2. helsinki und prag als Ordner mit Manifest – umgesetzt (#621).
-3. Vertragsversion, Abdruck-Test, Abdrücke früherer Versionen.
+3. Vertragsversion, Abdruck-Test, Abdrücke früherer Versionen – umgesetzt (#622).
 4. Eigene Designs aus der Ablage laden, samt Warnung bei Namensgleichheit,
    `dateien/` und `--no-shell-escape`.
 5. Das Netz in den Produktionscode, Text per PDFBox.

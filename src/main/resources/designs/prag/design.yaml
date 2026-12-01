@@ -1,4 +1,7 @@
 # Das Manifest von prag (#621).
+
+# Die Version des Vertrags, für die das Design geschrieben ist (#622).
+vertrag: 0
 sprachen: [de-DE, en-GB, en-US]
 
 # Was das Pflichtangaben-Netz über das Design wissen muss. prag setzt keine

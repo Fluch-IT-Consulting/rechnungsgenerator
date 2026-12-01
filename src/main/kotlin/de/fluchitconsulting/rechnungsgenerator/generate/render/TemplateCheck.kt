@@ -86,7 +86,7 @@ internal object TemplateCheck {
     private fun currencySymbols(languageFile: TemplateFile): List<TemplateProblem> {
         val defined = NEWCOMMAND.findAll(languageFile.read).map { it.groupValues[1] }.toSet()
         return Currency.entries
-            .map { "zeichen${it.name}" }
+            .map(::currencySymbolOf)
             .filterNot { it in defined }
             .map { TemplateProblem(languageFile, null, "Die Sprachdatei kennt kein \\$it. Sie braucht \\newcommand{\\$it}.") }
     }

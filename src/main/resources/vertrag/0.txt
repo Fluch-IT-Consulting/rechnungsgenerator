@@ -1,0 +1,90 @@
+zeile \usepackage{grundlage} direkt nach \documentclass
+zeile \input{sprache}
+makro \positionstrenner 0
+makro \summentrenner 0
+makro \zeilenwechsel 0
+makro \zusammen 1
+makro \landzeile 1
+makro \hinweisabsatz 1
+makro \steuerhinweis 1
+makro \absetzungskopf 1
+makro \absetzungstabelle 1
+makro \absetzungsdetail 1
+makro \positionsdetail 1
+makro \positionszeile 7
+makro \summenzeile 2
+makro \abschlusszeile 2
+makro \nettozeile 1
+makro \steuerzeile 3
+makro \gesamtzeile 1
+makro \bankblock 0
+makro \betrag 1
+makro \eurobetrag 1
+makro \menge 1
+makro \prozent 1
+platzhalter <<FIRMA>>
+platzhalter <<INHABER>>
+platzhalter <<STRASSE>>
+platzhalter <<PLZ>>
+platzhalter <<ORT>>
+platzhalter <<EMAIL>>
+platzhalter <<TELEFON>>
+platzhalter <<WEBSEITE>>
+platzhalter <<USTID>>
+platzhalter <<STEUERNUMMER>>
+platzhalter <<REGISTERGERICHT>>
+platzhalter <<REGISTERNUMMER>>
+platzhalter <<GESCHAEFTSFUEHRUNG>>
+platzhalter <<KONTOINHABER>>
+platzhalter <<INSTITUT>>
+platzhalter <<IBAN>>
+platzhalter <<BIC>>
+platzhalter <<LOGO>>
+platzhalter <<AKZENTFARBE>>
+platzhalter <<DOKUMENTART>> pflicht
+platzhalter <<RECHNUNGSNUMMER>> pflicht
+platzhalter <<RECHNUNGSDATUM>> pflicht
+platzhalter <<WAEHRUNG>> pflicht
+platzhalter <<EMPFAENGER>> pflicht
+platzhalter <<KUNDE_USTID>> pflicht
+platzhalter <<KUNDENNUMMER>> pflicht
+platzhalter <<AUFTRAGSNUMMER>> pflicht
+platzhalter <<ZEITRAUM_BESCHRIFTUNG>> pflicht
+platzhalter <<LEISTUNGSZEITRAUM>> pflicht
+platzhalter <<VEREINNAHMT_AM>> pflicht
+platzhalter <<KUNDENREFERENZ>> pflicht
+platzhalter <<ZAHLUNGSZIEL>>
+platzhalter <<EINLEITUNG>>
+platzhalter <<RABATTSPALTE>>
+platzhalter <<POSITIONEN>> pflicht
+platzhalter <<SUMMEN>> pflicht
+platzhalter <<ARTHINWEIS>> pflicht
+platzhalter <<STEUERHINWEISE>> pflicht
+platzhalter <<UMRECHNUNG>> pflicht
+platzhalter <<ABSETZUNG>> pflicht
+platzhalter <<ZAHLUNGSFRIST>>
+platzhalter <<SKONTO>> pflicht
+platzhalter <<BANKVERBINDUNG>> pflicht
+platzhalter <<SCHLUSSSATZ>> pflicht
+zahlungsangabe <<ZAHLUNGSZIEL>> <<ZAHLUNGSFRIST>>
+waehrungszeichen \zeichenEUR
+waehrungszeichen \zeichenUSD
+waehrungszeichen \zeichenGBP
+waehrungszeichen \zeichenPLN
+waehrungszeichen \zeichenCZK
+waehrungszeichen \zeichenRON
+waehrungszeichen \zeichenSEK
+waehrungszeichen \zeichenNOK
+waehrungszeichen \zeichenCHF
+sprachdatei de-de.tex
+sprachdatei en-gb.tex
+sprachdatei en-us.tex
+grundlage \programmsatz
+grundlage \ungeteilt
+grundlage \wennweitereseite
+grundlage paket pdfx
+grundlage paket fontspec
+grundlage paket siunitx
+grundlage paket lastpage
+grundlage paket refcount
+grundlage paket longtable
