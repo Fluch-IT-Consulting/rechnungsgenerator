@@ -44,7 +44,7 @@ Frage.
 ## Der Konflikt mit der Reproduzierbarkeit
 
 Dieselben Quellen ergeben dasselbe PDF, Byte für Byte, auch mit
-eingebettetem XML (ADR-0005, ADR-0034). Darauf baut der Abgleich über die
+eingebettetem XML (ADR-0045, ADR-0034). Darauf baut der Abgleich über die
 Prüfsumme, wenn eine Vergleichsdatei rot wird. Eine Signatur trägt den
 Zeitpunkt des Signierens, ein Zeitstempel ohnehin. Wenn überhaupt, dann als
 eigener Schritt nach dem Generator: Das unsignierte PDF bleibt sein Ergebnis.

@@ -3,7 +3,7 @@ package de.fluchitconsulting.rechnungsgenerator.core.rules
 import de.fluchitconsulting.rechnungsgenerator.core.calculation.CalculatedInvoice
 
 /**
- * Hier und nicht beim Einlesen: Ob eine Nummer gültig ist, hängt an Rechnung und Stammdaten (ADR-0005). Die
+ * Hier und nicht beim Einlesen: Ob eine Nummer gültig ist, hängt an Rechnung und Stammdaten (ADR-0045). Die
  * Nummern der Abschläge bleiben ungeprüft, sie stammen womöglich aus der Zeit vor einem anderen Muster.
  */
 internal object InvoiceNumberRules {

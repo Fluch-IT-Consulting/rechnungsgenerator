@@ -137,7 +137,7 @@ enum class InvoiceType(
             }
         }
 
-    /** Deutsch in jeder Sprache: für die Meldungen und den Jobnamen, an dem die DocumentID hängt (ADR-0005). */
+    /** Deutsch in jeder Sprache: für die Meldungen und den Jobnamen, an dem die DocumentID hängt (ADR-0045). */
     val documentName: String get() = label.replaceFirstChar { it.uppercase() }
 
     /** Auf dem Blatt und in den Metadaten. */

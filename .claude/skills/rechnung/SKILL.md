@@ -104,7 +104,7 @@ wenn es ein Skript aufruft.
 `--rechnungsdatum` ist das Datum der Rechnung, ohne Angabe heute. Es bestimmt
 den Nummernkreis: Eine Rechnung vom 31.12., die erst am 2.1. geschrieben wird,
 gehört ins alte Jahr. `--stammdaten` prüft die Nummer gegen
-`rechnungsnummer-muster` (ADR-0005). Den Pfad schreibst du aus: Das Skript
+`rechnungsnummer-muster` (ADR-0045). Den Pfad schreibst du aus: Das Skript
 sucht die Wurzel nicht.
 
 Das Skript liest das Feld `nummer` jeder `.yaml` in der Ablage, auch in

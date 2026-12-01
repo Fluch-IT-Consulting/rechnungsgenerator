@@ -46,7 +46,7 @@ sealed interface Subject {
  * Liste. Getrennt bräuchte [Finding] statt dieses Enums ein offenes Interface (#314).
  */
 enum class Rule(val severity: Severity) {
-    // Die Form der Rechnungsnummer (ADR-0005)
+    // Die Form der Rechnungsnummer (ADR-0045)
     RECHNUNGSNUMMER_MIT_LEERRAUM(Severity.ABORT),
     RECHNUNGSNUMMER_OHNE_DATEINAMEN(Severity.ABORT),
     RECHNUNGSNUMMER_PASST_NICHT(Severity.ABORT),

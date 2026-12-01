@@ -452,7 +452,7 @@ class GenerateCommandTest : FunSpec({
             val pdf = file.resolveSibling("R.pdf")
             pdf.readText() shouldContain "%PDF"
             output.first() shouldBe pdf.toString()
-            // Der Name des PDF hängt nicht am Jobnamen (ADR-0005).
+            // Der Name des PDF hängt nicht am Jobnamen (ADR-0045).
             fake.jobName shouldBe "Rechnung-R26-042"
         }
 
