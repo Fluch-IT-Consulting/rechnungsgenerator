@@ -12,6 +12,12 @@ import kotlin.io.path.readText
 /** Eine Eingabedatei ist nicht zu lesen; die Meldung nennt Datei und Grund. */
 class InputFileException(message: String) : Exception(message)
 
+/** Eine Eingabe samt dem Namen, unter dem jede Meldung sie nennt: ein Pfad oder, im Klassenpfad, ein Name. */
+class SourceText(
+    val name: String,
+    val text: String,
+)
+
 // kaml im strikten Modus: Ein unbekannter Schlüssel ist ein Fehler, ein Tippfehler fällt so auf.
 object YamlLoader {
     private val yaml = Yaml.default
@@ -35,11 +41,7 @@ object YamlLoader {
 
     fun loadInvoice(path: Path): Invoice = read(path, ::parseInvoice)
 
-    /** Mit [name] statt Pfad: Ein eingebautes Design liegt im Klassenpfad. */
-    fun parseDesignManifest(
-        text: String,
-        name: String,
-    ): DesignManifest = parse(name, text, ::decodeDesignManifest)
+    fun parseDesignManifest(source: SourceText): DesignManifest = parse(source, ::decodeDesignManifest)
 
     /** Jeder Fehler nennt die Datei: kaml nennt nur den Schlüssel, und `erzeuge` liest zwei Dateien. */
     private fun <T> read(path: Path, parse: (String) -> T): T {
@@ -49,18 +51,17 @@ object YamlLoader {
             } catch (e: IOException) {
                 throw InputFileException("Die Datei $path konnte nicht gelesen werden: ${reasonFor(e)}.")
             }
-        return parse(path.toString(), text, parse)
+        return parse(SourceText(path.toString(), text), parse)
     }
 
     private fun <T> parse(
-        name: String,
-        text: String,
+        source: SourceText,
         parse: (String) -> T,
     ): T =
         try {
-            parse(text)
+            parse(source.text)
         } catch (e: SerializationException) {
-            throw InputFileException("Die Datei $name konnte nicht gelesen werden:\n${e.message}")
+            throw InputFileException("Die Datei ${source.name} konnte nicht gelesen werden:\n${e.message}")
         }
 
     // Das Netz prüft jede Sprache, die das Design spricht; ohne ihre Wörter erkennte es keine fehlende Angabe.
