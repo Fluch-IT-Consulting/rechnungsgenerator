@@ -799,7 +799,7 @@ class InvoiceRendererTest : FunSpec({
         }
 
         test("jeder Hinweis auf eine Steuerbefreiung ist ein eigener Satz") {
-            // Zwischen zwei Hinweisen darf die Seite brechen, in einem nicht (ADR-0020).
+            // Zwischen zwei Hinweisen darf die Seite brechen, in einem nicht (ADR-0039).
             val tex =
                 render(
                     testInvoice(

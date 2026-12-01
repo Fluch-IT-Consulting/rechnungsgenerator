@@ -136,7 +136,7 @@ Gründe stehen in #107, #304, #310, #312, #431, #432 und ADR-0029.
   `fileBaseName`: pdfx bildet aus ihm die DocumentID (ADR-0005).
 - **Neues Design** (ADR-0011): ein Ordner unter `designs/` (#621) mit einer
   Vorlage, die Grundlage und
-  `\input{sprache}` lädt und die Folgeseiten selbst setzt (ADR-0020); je
+  `\input{sprache}` lädt und die Folgeseiten selbst setzt (ADR-0039); je
   Sprache eine Sprachdatei mit allen `\wort…`, jedem `\zeichen…` und
   `\eurobetrag` (ADR-0037, ADR-0038, ADR-0027); einer `design.yaml` mit `vertrag`,
   Sprachen und den Wörtern, an denen das Pflichtangaben-Netz Lücken erkennt; ein

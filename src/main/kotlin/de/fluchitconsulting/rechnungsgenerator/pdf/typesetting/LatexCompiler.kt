@@ -140,7 +140,7 @@ class LatexCompiler(private val luaLatex: LuaLatex) {
     private class Pass(val jobName: String, val log: String) {
         /**
          * Bei `Overfull \vbox` schneidet LuaLaTeX mit Exitcode 0 ab, was übersteht – ein gültiges PDF/A ohne den Inhalt
-         * (ADR-0020). `Overfull \hbox` ragt nur über den Rand, das meldet [overflowHint].
+         * (ADR-0040). `Overfull \hbox` ragt nur über den Rand, das meldet [overflowHint].
          */
         fun overflowReport(): String? {
             val lines = log.lines().filter { it.startsWith("Overfull \\vbox") }.distinct()
@@ -151,7 +151,7 @@ class LatexCompiler(private val luaLatex: LuaLatex) {
 
         /**
          * Ein Zeichen, das die Schrift nicht hat, lässt LuaLaTeX mit Exitcode 0 weg – womöglich aus einer Pflichtangabe
-         * (#487, ADR-0020). Das Protokoll bricht die Meldung nach 79 Zeichen um, auch mitten im Namen der Schrift.
+         * (#487, ADR-0040). Das Protokoll bricht die Meldung nach 79 Zeichen um, auch mitten im Namen der Schrift.
          */
         fun missingCharactersReport(): String? {
             val byFont =
