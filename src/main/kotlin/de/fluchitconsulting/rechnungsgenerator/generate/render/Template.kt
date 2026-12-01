@@ -1,15 +1,15 @@
 package de.fluchitconsulting.rechnungsgenerator.generate.render
 
 import de.fluchitconsulting.rechnungsgenerator.core.model.Design
-import de.fluchitconsulting.rechnungsgenerator.core.values.Currency
+import de.fluchitconsulting.rechnungsgenerator.core.model.InputFileException
 import de.fluchitconsulting.rechnungsgenerator.core.values.Language
 
 internal val PLACEHOLDER = Regex("<<([A-Z_]+)>>")
 
 /**
- * Eine geprüfte Vorlage samt Sprachdatei (ADR-0017, ADR-0025). Gebaut wird nur über [of]; jede Prüfung ist
- * ein [check], denn keine Rechnungsdatei kann sie auslösen – laufen Vorlage und Renderer auseinander, ist das
- * ein Fehler im Programm.
+ * Eine geprüfte Vorlage samt Sprachdatei (ADR-0017, ADR-0025). Gebaut wird nur über [of]; ein Mangel der Vorlage
+ * ist ein Eingabefehler, denn ein Design kann auch von außen kommen. Liefert der Renderer falsche Werte, ist das
+ * dagegen ein Fehler im Programm und ein [check].
  */
 class Template private constructor(
     private val source: String,
@@ -63,90 +63,28 @@ class Template private constructor(
 
         const val LANGUAGE_FILE_USAGE = "\\input{sprache}"
 
-        private val NEWCOMMAND = Regex("""\\newcommand\{\\([a-zA-Z]+)}(?:\[(\d+)])?""")
-
         fun of(design: Design, language: Language): Template =
             of(
-                resource("/templates/${design.label}.tex", "Vorlage"),
-                resource("/templates/${languageFileOf(design, language)}", "Sprachdatei"),
+                resource("${design.label}.tex", "Vorlage"),
+                resource(languageFileOf(design, language), "Sprachdatei"),
             )
 
         fun languageFileOf(design: Design, language: Language): String = "${design.label}-${language.tag.lowercase()}.tex"
 
-        private fun resource(path: String, what: String): String =
-            checkNotNull(Template::class.java.getResource(path)) { "$what $path fehlt" }.readText()
-
-        /** Erst die Kommentarzeilen streichen, dann prüfen: Geprüft wird nur, was TeX liest. */
-        fun of(source: String, languageFile: String): Template {
-            val withoutComments = withoutCommentLines(source)
-            val languageWithoutComments = withoutCommentLines(languageFile)
-            checkFoundation(withoutComments)
-            checkLanguageFile(withoutComments, languageWithoutComments)
-            checkMacros(withoutComments + "\n" + languageWithoutComments)
-            checkPlaceholders(withoutComments)
-            return Template(withoutComments, languageFile)
+        private fun resource(name: String, what: String): TemplateFile {
+            val path = "/templates/$name"
+            return TemplateFile(name, checkNotNull(Template::class.java.getResource(path)) { "$what $path fehlt" }.readText())
         }
 
-        // Ein fehlendes Währungszeichen setzte still nichts: `\csname` macht aus einem unbekannten Namen `\relax` (#409).
-        private fun checkLanguageFile(source: String, languageFile: String) {
-            check(source.lines().any { it.trim() == LANGUAGE_FILE_USAGE }) {
-                "Die Vorlage lädt ihre Sprachdatei nicht. Sie braucht eine Zeile $LANGUAGE_FILE_USAGE."
+        /** Nennt jeden Mangel mit Datei und Zeile auf einmal: Wer ein Design schreibt, soll nicht einzeln nachbessern. */
+        fun of(source: TemplateFile, languageFile: TemplateFile): Template {
+            val problems = TemplateCheck.problemsOf(source, languageFile)
+            if (problems.isNotEmpty()) {
+                throw InputFileException(
+                    "Die Vorlage ${source.name} lässt sich nicht verwenden:\n" + problems.joinToString("\n") { "  " + it.describe() },
+                )
             }
-            PLACEHOLDER.find(languageFile)?.let {
-                error("Die Sprachdatei enthält ${it.value}. Werte der Rechnung setzt die Vorlage, die Sprachdatei nur Wörter.")
-            }
-            val defined = NEWCOMMAND.findAll(languageFile).map { it.groupValues[1] }.toSet()
-            Currency.entries.forEach { currency ->
-                check(currencySymbolOf(currency) in defined) {
-                    "Die Sprachdatei kennt kein Zeichen für $currency. Sie braucht \\newcommand{\\${currencySymbolOf(currency)}}."
-                }
-            }
-        }
-
-        private fun currencySymbolOf(currency: Currency): String = "zeichen${currency.name}"
-
-        // Ohne Grundlage übersetzte eine Vorlage weiter, nur das Rundungsverbot von siunitx fehlte still (ADR-0022).
-        private fun checkFoundation(source: String) {
-            val afterClass =
-                source
-                    .lines()
-                    .dropWhile { !it.startsWith("\\documentclass") }
-                    .drop(1)
-                    .firstOrNull { it.isNotBlank() }
-            check(afterClass?.trim() == Foundation.USAGE) {
-                "Die Vorlage lädt die Grundlage nicht direkt nach \\documentclass. Die erste Zeile danach muss " +
-                    "${Foundation.USAGE} sein, denn die Grundlage lädt pdfx."
-            }
-        }
-
-        private fun checkMacros(source: String) {
-            val defined =
-                NEWCOMMAND
-                    .findAll(source)
-                    .associate { it.groupValues[1] to (it.groupValues[2].toIntOrNull() ?: 0) }
-
-            TemplateMacro.entries.forEach { macro ->
-                val arity =
-                    checkNotNull(defined[macro.macroName]) {
-                        "Der Renderer ruft \\${macro.macroName} auf, aber die Vorlage definiert es nicht."
-                    }
-                check(arity == macro.arity) {
-                    "\\${macro.macroName} nimmt in der Vorlage $arity Argumente, im Renderer ${macro.arity}."
-                }
-            }
-        }
-
-        private fun checkPlaceholders(source: String) {
-            TemplateValue.entries.filter { it.required }.forEach { key ->
-                check(key.placeholder in source) {
-                    "Die Vorlage setzt ${key.placeholder} nicht, und das darf keine Vorlage weglassen."
-                }
-            }
-            check(TemplateValue.ZAHLUNGSANGABE.any { it.placeholder in source }) {
-                "Die Vorlage sagt nichts über die Zahlung: Sie setzt keinen von " +
-                    TemplateValue.ZAHLUNGSANGABE.joinToString(", ") { it.placeholder } +
-                    ", und einen davon muss jede Vorlage setzen."
-            }
+            return Template(withoutCommentLines(source.text), languageFile.text)
         }
     }
 }
