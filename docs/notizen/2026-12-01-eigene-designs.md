@@ -21,7 +21,7 @@ Ein Design ist schon fast reine Vorlage (ADR-0011, ADR-0017). Was es bindet:
 | Grundlage | `grundlage.sty`, `Foundation` | was kein Design anders setzen darf (ADR-0022) |
 | Dateien | `RenderedInvoice.files` | Grundlage, `sprache.tex`, Logo; Schriften lädt die Vorlage per Name aus TeX Live |
 | Laufzeit-Netz | `GenerateCommand`, `LatexCompiler` | PDF/A, `Overfull \vbox`, fehlende Zeichen |
-| Build-Netz | `TemplateTest`, `InvoiceRendererTest`, `PflichtangabenRun` | Pflichtangaben am fertigen PDF, je Art, Sprache, Währung |
+| Build-Netz | `TemplateTest`, `InvoiceRendererTest`, `PflichtangabenRun` über `MandatoryDetails` | Pflichtangaben am fertigen PDF, je Art, Sprache, Währung; `MandatoryDetails` liegt schon im Produktionscode (#623) |
 
 Das Pflichtangaben-Netz braucht je Design Wissen, das am PDF nicht
 abzulesen ist: die Beschriftungen und den Ort des Schlusssatzes. Beides
@@ -97,7 +97,8 @@ mit; ein fremdes Design zieht niemand mit.
 4. Eigene Designs aus der Ablage laden (#625): Laden aus `designs/<name>/`
    neben den Stammdaten, Warnung bei Namensgleichheit, `-no-shell-escape`
    und `dateien/` und `waehrungen` samt Regel – umgesetzt (#625).
-5. Das Netz in den Produktionscode, Text per PDFBox.
+5. Das Netz in den Produktionscode, Text per PDFBox (#623): `Sheet` und
+   `MandatoryDetails` in `generate/sheet` – umgesetzt.
 6. Prüfung jeder Rechnung mit eigenem Design; `design pruefen`.
 7. `design neu`, `design liste`, Wiki-Seite, Hinweis im `rechnung`-Skill;
    README und Release-Notes nennen das Feature experimentell.
