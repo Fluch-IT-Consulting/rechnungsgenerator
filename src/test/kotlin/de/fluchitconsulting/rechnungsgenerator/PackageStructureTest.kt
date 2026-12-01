@@ -50,6 +50,8 @@ class PackageStructureTest : FunSpec({
             "$root.design" to
                 setOf(
                     "$pdf",
+                    // Für die Dateinamen eines Designs, die design neu kopiert (#626).
+                    "$pdf.render",
                     "$pdf.typesetting",
                     "$root.toolchain",
                     "$root.toolchain.validation",

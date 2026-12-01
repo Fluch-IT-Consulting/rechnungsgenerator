@@ -72,7 +72,7 @@ im Issue oder am Code – nicht hier.
 ```
 Main.kt           Einstieg; übersetzt die Fachfehler aller Kommandos
 generate/         erzeuge
-design/           design pruefen
+design/           design neu, liste, pruefen
 pdf/              die Strecke von der AcceptedInvoice zum geprüften PDF;
                   ihr Eingang InvoicePdf
   render/         LaTeX aus der AcceptedInvoice

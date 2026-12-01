@@ -72,6 +72,13 @@ aussehen soll – frag dann nach. Dasselbe gilt für `logo:` (ADR-0012), die
 Datei eines Logos neben den Stammdaten; beide Designs setzen es. Und für
 `akzentfarbe:` (ADR-0024), die Farbe des Balkens in `helsinki`.
 
+Neben den beiden eingebauten kann es eigene Designs geben, je ein Ordner unter
+`designs/` neben den Stammdaten; `rechnungsgenerator design liste` zeigt sie.
+Sie sind experimentell: Nach einem Update kann `erzeuge` eines ablehnen und
+nennt dann, was sich geändert hat. Ein neues legst du nur an, wenn der Nutzer
+es verlangt, mit `rechnungsgenerator design neu <name> --von helsinki`, und
+prüfst es danach mit `rechnungsgenerator design pruefen <name>`.
+
 Soll aus einem Bild ein Logo werden, lies [`logo.md`](logo.md): Ein Logo ist
 eine TikZ-Zeichnung, keine Bilddatei, und dort steht, wie du sie anlegst und
 prüfst.

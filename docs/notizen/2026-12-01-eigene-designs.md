@@ -101,8 +101,9 @@ mit; ein fremdes Design zieht niemand mit.
    `MandatoryDetails` in `pdf/sheet` – umgesetzt.
 6. Prüfung jeder Rechnung mit eigenem Design; `design pruefen` über
    elf mitgelieferte Beispiele unter `beispiele/` – umgesetzt (#624).
-7. `design neu`, `design liste`, Wiki-Seite, Hinweis im `rechnung`-Skill;
-   README und Release-Notes nennen das Feature experimentell.
+7. `design neu`, `design liste`, Hinweis im `rechnung`-Skill, README nennt
+   das Feature experimentell – umgesetzt (#626). Offen: die Wiki-Seite
+   „Eigene Designs“ und der Satz in den Release-Notes.
 
 Das ADR, das ADR-0011 in „Mitgebrachte Designs“ ablöst, entsteht vor dem
 ersten Release mit eigenen Designs; diese Notiz fällt dann weg (#470).
