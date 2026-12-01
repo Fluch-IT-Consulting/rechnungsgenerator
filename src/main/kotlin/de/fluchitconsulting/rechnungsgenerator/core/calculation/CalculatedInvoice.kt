@@ -19,7 +19,7 @@ data class CalculatedLine(
     // BT-137, Basis des Rabatts.
     val base: Money = (item.unitPrice * item.quantity).roundToAmount()
 
-    // BT-136. Der Betrag übernimmt das Vorzeichen der Basis, sonst forderte ein Storno mehr zurück (ADR-0013).
+    // BT-136. Der Betrag übernimmt das Vorzeichen der Basis, sonst forderte ein Storno mehr zurück (ADR-0044).
     val discountAmount: Money? =
         when (val discount = item.discount) {
             null -> null

@@ -58,7 +58,7 @@ class CalculatedInvoiceTest : FunSpec({
         totals.grossTotal shouldBe Money("398.65")
     }
 
-    // BG-27, ADR-0013
+    // BG-27, ADR-0044
     context("Rabatt") {
         test("mindert das Positionsnetto um den Rabattbetrag") {
             val invoice = testInvoice(items = listOf(testItem(quantity = "1", unitPrice = "800.00", discount = "30")))

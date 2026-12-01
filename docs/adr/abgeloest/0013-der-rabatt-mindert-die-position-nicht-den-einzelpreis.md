@@ -1,5 +1,7 @@
 # Der Rabatt mindert die Position, nicht den Einzelpreis
 
+Abgelöst durch ADR-0044.
+
 Eine Position kann einen Rabatt tragen: `rabatt: 30` heißt 30 %. Er mindert
 den Positionsbetrag, der Einzelpreis bleibt so stehen, wie er vereinbart ist.
 In der Sprache von EN 16931 ist das ein Abschlag auf Positionsebene (BG-27):

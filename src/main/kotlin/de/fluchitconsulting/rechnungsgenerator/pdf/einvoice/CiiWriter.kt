@@ -134,7 +134,7 @@ object CiiWriter {
     }
 
     /**
-     * BG-27 (ADR-0013). Ein Satz mit seiner Basis, ein Betrag allein. Nur Code 95 und kein Text: Ein Text müsste nach
+     * BG-27 (ADR-0044). Ein Satz mit seiner Basis, ein Betrag allein. Nur Code 95 und kein Text: Ein Text müsste nach
      * BR-CO-07 dasselbe sagen.
      */
     private fun XmlElements.discount(line: CalculatedLine) {
