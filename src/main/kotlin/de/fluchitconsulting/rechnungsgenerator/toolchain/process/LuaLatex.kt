@@ -27,6 +27,8 @@ class LuaLatex(private val runner: ProcessRunner) {
     ): LuaLatexRun {
         val params =
             listOf(
+                // Ein Design ist Code wie das Logo; aus ihm darf kein Befehl der Shell laufen (#625).
+                "-no-shell-escape",
                 "-interaction=nonstopmode",
                 "-halt-on-error",
                 "-jobname=$jobName",

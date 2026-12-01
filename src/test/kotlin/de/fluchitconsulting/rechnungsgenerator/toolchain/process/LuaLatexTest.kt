@@ -30,6 +30,7 @@ class LuaLatexTest : FunSpec({
         runner.commands.single() shouldBe
             listOf(
                 "lualatex",
+                "-no-shell-escape",
                 "-interaction=nonstopmode",
                 "-halt-on-error",
                 "-jobname=rechnung",
