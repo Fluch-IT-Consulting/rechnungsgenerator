@@ -5,7 +5,7 @@ import de.fluchitconsulting.rechnungsgenerator.core.text.VariableResolver
 
 /**
  * Die Werte, die ein [TextTemplate] als `<<NAME>>` nennen kann. Nicht die Platzhalter der Vorlage: Diese löst
- * ein [VariableResolver] auf (ADR-0019).
+ * ein [VariableResolver] auf (ADR-0048).
  */
 enum class InvoiceVariable {
     // BG-3: BT-25 und BT-26

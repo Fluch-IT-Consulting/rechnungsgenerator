@@ -81,7 +81,7 @@ class PackageStructureTest : FunSpec({
                     "$core.values",
                     "$core.text",
                 ),
-            // ADR-0034; core.text für den Pflichtsatz (ADR-0019).
+            // ADR-0034; core.text für den Pflichtsatz (ADR-0048).
             "$pdf.einvoice" to
                 setOf(
                     "$core.accepted",
@@ -91,7 +91,7 @@ class PackageStructureTest : FunSpec({
                     "$core.values",
                     "$core.text",
                 ),
-            // #623; core.text für den Pflichtsatz (ADR-0019).
+            // #623; core.text für den Pflichtsatz (ADR-0048).
             "$pdf.sheet" to
                 setOf(
                     "$root.toolchain",

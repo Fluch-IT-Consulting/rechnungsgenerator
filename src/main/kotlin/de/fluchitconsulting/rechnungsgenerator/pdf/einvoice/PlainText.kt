@@ -14,7 +14,7 @@ private fun datePattern(language: Language): DateTimeFormatter =
         Language.AMERICAN_ENGLISH -> DateTimeFormatter.ofPattern("MMMM d, yyyy", language.locale)
     }
 
-/** Das Format neben `toLatex` (ADR-0019). Nichts wird maskiert, das tut der XML-Writer. */
+/** Das Format neben `toLatex` (ADR-0048). Nichts wird maskiert, das tut der XML-Writer. */
 internal fun <V> TextTemplate<V>.toPlainText(
     language: Language,
     resolver: VariableResolver<V>,

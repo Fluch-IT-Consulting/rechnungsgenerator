@@ -1,7 +1,7 @@
 package de.fluchitconsulting.rechnungsgenerator.core.text
 
 /**
- * Nicht die Vorlage eines Designs: Ein TextTemplate kennt weder Format noch Vokabular (ADR-0019). Zerlegt wird beim
+ * Nicht die Vorlage eines Designs: Ein TextTemplate kennt weder Format noch Vokabular (ADR-0048). Zerlegt wird beim
  * Bau, damit ein unbekannter Name dort wirft, wo der Wortlaut steht.
  */
 class TextTemplate<out V> private constructor(

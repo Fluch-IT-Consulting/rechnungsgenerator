@@ -7,7 +7,7 @@ import de.fluchitconsulting.rechnungsgenerator.core.text.TextValue
 import de.fluchitconsulting.rechnungsgenerator.core.text.VariableResolver
 
 /**
- * Woher ein Wert kommt, nicht wie er aussieht (ADR-0019). Außen die Variable, nicht die Art, damit sich das `when`
+ * Woher ein Wert kommt, nicht wie er aussieht (ADR-0048). Außen die Variable, nicht die Art, damit sich das `when`
  * als Liste aller Variablen liest. Gefragt wird [InvoiceKind], wo der Bezug nicht mehr optional ist.
  */
 internal class InvoiceVariableResolver(private val accepted: AcceptedInvoice) : VariableResolver<InvoiceVariable> {
