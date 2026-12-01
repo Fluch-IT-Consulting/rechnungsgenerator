@@ -104,24 +104,30 @@ class GenerateCommandTest : FunSpec({
         fun sellerConfigWith(design: String): Path =
             root.resolve("stammdaten-$design.yaml").also { it.writeText(resource("stammdaten.yaml") + "design: $design\n") }
 
-        fun copyOfPrag(name: String) {
+        // Eine Kopie von helsinki, weil der FakeTypesetter eine mit helsinki gesetzte Rechnung liefert (#624).
+        fun copyOf(
+            design: String,
+            name: String,
+        ) {
             val target = root.resolve("designs/$name").createDirectories()
-            Path.of("src/main/resources/designs/prag").listDirectoryEntries().forEach { it.copyTo(target.resolve(it.name)) }
+            Path.of("src/main/resources/designs/$design").listDirectoryEntries().forEach { it.copyTo(target.resolve(it.name)) }
         }
 
-        test("eine Kopie von prag unter eigenem Namen setzt dasselbe wie prag") {
-            copyOfPrag("kopie")
+        fun copyOfHelsinki(name: String) = copyOf("helsinki", name)
+
+        test("eine Kopie von helsinki unter eigenem Namen setzt dasselbe wie helsinki") {
+            copyOfHelsinki("kopie")
             val own = FakeTypesetter()
             val builtIn = FakeTypesetter()
 
             generate(own, "-o", root.resolve("kopie.pdf").toString(), sellerConfigFile = sellerConfigWith("kopie"))
-            generate(builtIn, "-o", root.resolve("prag.pdf").toString(), sellerConfigFile = sellerConfigWith("prag"))
+            generate(builtIn, "-o", root.resolve("helsinki.pdf").toString(), sellerConfigFile = sellerConfigWith("helsinki"))
 
             checkNotNull(own.sources).tex shouldBe checkNotNull(builtIn.sources).tex
         }
 
         test("ein eingebautes Design gleichen Namens sticht, und eine Warnung auf stderr nennt den Ordner") {
-            copyOfPrag("helsinki")
+            copyOf("prag", "helsinki")
             val errors = mutableListOf<String>()
             val command = RechnungsgeneratorCommand({ FakeTypesetter() }, FakePdfViewer())
             command.context { echoMessage = { _, message, _, err -> if (err) errors += message.toString() } }
@@ -142,7 +148,7 @@ class GenerateCommandTest : FunSpec({
         }
 
         test("was unter dateien/ liegt, geht mit in den Satz") {
-            copyOfPrag("mit-dateien")
+            copyOfHelsinki("mit-dateien")
             root
                 .resolve("designs/mit-dateien/dateien")
                 .createDirectories()
@@ -159,7 +165,7 @@ class GenerateCommandTest : FunSpec({
             listOf(Foundation.FILE_NAME, Template.LANGUAGE_FILE_NAME, "logo.tex").forEach { reserved ->
                 withClue(reserved) {
                     val name = "belegt-${reserved.substringBefore('.')}"
-                    copyOfPrag(name)
+                    copyOfHelsinki(name)
                     root
                         .resolve("designs/$name/dateien")
                         .createDirectories()
@@ -182,7 +188,7 @@ class GenerateCommandTest : FunSpec({
         }
 
         test("ein Verzeichnis unter dateien/ wird abgelehnt") {
-            copyOfPrag("verschachtelt")
+            copyOfHelsinki("verschachtelt")
             root.resolve("designs/verschachtelt/dateien/schriften").createDirectories()
 
             val error =
@@ -194,7 +200,7 @@ class GenerateCommandTest : FunSpec({
         }
 
         test("ein Design nur für EUR braucht kein Zeichen einer anderen Währung") {
-            copyOfPrag("nur-euro")
+            copyOfHelsinki("nur-euro")
             val folder = root.resolve("designs/nur-euro")
             val manifest = folder.resolve("design.yaml")
             manifest.writeText(manifest.readText().replace(Regex("waehrungen: \\[.*]"), "waehrungen: [EUR]"))
@@ -210,8 +216,33 @@ class GenerateCommandTest : FunSpec({
             checkNotNull(typesetter.sources).files.getValue(Template.LANGUAGE_FILE_NAME).decodeToString() shouldNotContain "zeichenUSD"
         }
 
+        test("fehlt im PDF eines eigenen Designs eine Pflichtangabe, kommt es nicht ans Ziel, und die Meldung nennt die Lücke") {
+            // Das PDF des FakeTypesetter zeigt die Position aus rechnung.yaml, nicht diese: wie ein Design, das sie verschluckt.
+            copyOfHelsinki("lueckenhaft")
+            val changed =
+                root.resolve("geaendert.yaml").also {
+                    it.writeText(resource("rechnung.yaml").replace("IT-Beratungsleistungen", "Softwareentwicklung"))
+                }
+            val target = root.resolve("lueckenhaft.pdf")
+
+            val error =
+                shouldThrow<ToolchainException> {
+                    generate(
+                        FakeTypesetter(),
+                        "-o",
+                        target.toString(),
+                        sellerConfigFile = sellerConfigWith("lueckenhaft"),
+                        invoiceFile = changed,
+                    )
+                }
+
+            error.message!! shouldContain "Das Design lueckenhaft setzt nicht jede Pflichtangabe"
+            error.message!! shouldContain "Bezeichnung der Position 1: „Softwareentwicklung“ steht nicht im PDF"
+            target.exists() shouldBe false
+        }
+
         test("ein Mangel im eigenen Design nennt die Datei mit ihrem Pfad") {
-            copyOfPrag("kaputt")
+            copyOfHelsinki("kaputt")
             root.resolve("designs/kaputt/vorlage.tex").writeText("\\documentclass{article}\n")
 
             val error =

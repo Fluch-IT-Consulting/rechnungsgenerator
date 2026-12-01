@@ -15,6 +15,8 @@ import de.fluchitconsulting.rechnungsgenerator.core.model.YamlLoader
 import de.fluchitconsulting.rechnungsgenerator.core.rules.RejectedException
 import de.fluchitconsulting.rechnungsgenerator.generate.einvoice.CiiWriter
 import de.fluchitconsulting.rechnungsgenerator.generate.render.InvoiceRenderer
+import de.fluchitconsulting.rechnungsgenerator.generate.sheet.MandatoryDetails
+import de.fluchitconsulting.rechnungsgenerator.generate.sheet.Sheet
 import de.fluchitconsulting.rechnungsgenerator.generate.typesetting.LuaLatexTypesetter
 import de.fluchitconsulting.rechnungsgenerator.generate.typesetting.TypesetPdf
 import de.fluchitconsulting.rechnungsgenerator.generate.typesetting.TypesetterFactory
@@ -125,6 +127,7 @@ class GenerateCommand(
                 }
             // Ein ungültiges PDF/A kommt nicht ans Ziel, auch nicht mit --ueberschreiben, und endet mit Exitcode 1.
             requireValidPdfA(typesetPdf, target, workFiles, logoNote)
+            requireMandatoryDetails(typesetPdf, acceptedInvoice, target, workFiles)
             copyToTarget(typesetPdf.pdf, target)
             report(target, typesetPdf, acceptedInvoice, workFiles)
             // Zuletzt und nur für ein gültiges PDF am Ziel. Ein Fehlschlag ist ein Hinweis, der Exitcode bleibt 0.
@@ -167,6 +170,23 @@ class GenerateCommand(
                     "${typesetPdf.validation.describe()}\n${workFiles.pdfNote(typesetPdf.pdf)}$logoNote",
             )
         }
+    }
+
+    // Ein eigenes Design kann eine Pflichtangabe unsichtbar setzen; die eingebauten hält das Netz im Build (#624).
+    private fun requireMandatoryDetails(
+        typesetPdf: TypesetPdf,
+        acceptedInvoice: AcceptedInvoice,
+        target: Path,
+        workFiles: WorkFiles,
+    ) {
+        val design = acceptedInvoice.calculated.config.design
+        if (design.isBuiltIn) return
+        val gaps = MandatoryDetails.gapsIn(Sheet.read(typesetPdf.pdf), acceptedInvoice.calculated, design.manifest.check)
+        if (gaps.isEmpty()) return
+        throw ToolchainException(
+            "Das Design $design setzt nicht jede Pflichtangabe dieser Rechnung, das PDF wurde nicht nach $target " +
+                "geschrieben:\n" + gaps.joinToString("\n") { "  $it" } + "\n${workFiles.pdfNote(typesetPdf.pdf)}",
+        )
     }
 
     private fun copyToTarget(
