@@ -28,6 +28,8 @@ im Issue oder am Code – nicht hier.
 - `docs/adr/` – die Entscheidungen, der Dateiname sagt welche. Vor einer
   Änderung das ADR des Bereichs lesen, samt „Verworfen“ und Nachträgen.
   Entscheidungen ohne ADR stehen im Issue, auf das Code oder Test verweisen.
+  Ein abgelöstes ADR zieht nach `docs/adr/abgeloest/` (#651); seine Nummer
+  bleibt vergeben, die nächste zählt beide Ordner.
 - `docs/notizen/` – durchdachte, aber **nicht entschiedene** Fragen, je eine
   Datei mit Datum. Wer eine davon neu aufwirft, liest erst nach; binden tun
   sie nicht. Eine Notiz steht auf heutigem Stand, ohne Nachträge. Ist ihre
