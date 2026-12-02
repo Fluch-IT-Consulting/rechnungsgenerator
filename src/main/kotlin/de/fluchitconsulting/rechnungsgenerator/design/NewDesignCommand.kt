@@ -38,6 +38,11 @@ internal class NewDesignCommand : CoreCliktCommand(name = "neu") {
         if (target.exists()) {
             throw CliktError("$target gibt es schon. design neu ersetzt kein Design; wähle einen anderen Namen.")
         }
+        // Sonst lägen Ordner und ZIP gleichen Namens da, und keines der beiden ließe sich mehr laden (#698).
+        val zip = OwnDesigns.zipOf(sellerConfig, newName)
+        if (zip.exists()) {
+            throw CliktError("$zip gibt es schon. design neu legt daneben keinen Ordner gleichen Namens an; wähle einen anderen Namen.")
+        }
 
         copy(source, target)
 

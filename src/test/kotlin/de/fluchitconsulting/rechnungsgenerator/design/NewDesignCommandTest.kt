@@ -8,6 +8,7 @@ import de.fluchitconsulting.rechnungsgenerator.core.model.Design
 import de.fluchitconsulting.rechnungsgenerator.core.model.InputFileException
 import de.fluchitconsulting.rechnungsgenerator.core.model.OwnDesigns
 import de.fluchitconsulting.rechnungsgenerator.core.model.builtInDesignSources
+import de.fluchitconsulting.rechnungsgenerator.core.model.ownDesignZip
 import de.fluchitconsulting.rechnungsgenerator.core.values.Language
 import de.fluchitconsulting.rechnungsgenerator.pdf.render.DesignFolder
 import io.kotest.assertions.throwables.shouldThrow
@@ -123,5 +124,35 @@ class NewDesignCommandTest : FunSpec({
                 ownFolder(case).resolve("vorlage.tex").exists() shouldBe true
             }
         }
+    }
+
+    test("neben einem ZIP gleichen Namens legt es keinen Ordner an (#698)") {
+        val zip = ownDesignZip(sellerConfig, "havana")
+
+        val error = shouldThrow<CliktError> { create("havana") }
+
+        error.message!! shouldContain "${zip.toAbsolutePath().normalize()} gibt es schon"
+        ownFolder("havana").exists() shouldBe false
+    }
+
+    test("von einem ZIP ein Ordner, ohne __MACOSX/, versteckte Einträge und den Ordner auf oberster Ebene (#698)") {
+        val junk = byteArrayOf(0)
+        val extra =
+            mapOf(
+                "havana/dateien/schrift.otf" to byteArrayOf(1, 2),
+                "havana/dateien/._schrift.otf" to junk,
+                "havana/.DS_Store" to junk,
+                "__MACOSX/havana/._vorlage.tex" to junk,
+            )
+        ownDesignZip(sellerConfig, "havana", prefix = "havana/", extra = extra)
+
+        create("kopie", "--von", "havana")
+
+        val folder = ownFolder("kopie")
+        folder.listDirectoryEntries().map { it.name } shouldContainExactlyInAnyOrder
+            listOf("design.yaml", "vorlage.tex", "de-de.tex", "en-gb.tex", "en-us.tex", "dateien")
+        folder.resolve("dateien").listDirectoryEntries().map { it.name } shouldContainExactlyInAnyOrder listOf("schrift.otf")
+        folder.resolve("vorlage.tex").readText() shouldBe builtInDesignSources.resolve("prag/vorlage.tex").readText()
+        DesignFolder.of(OwnDesigns.designNamed(sellerConfig, "kopie")).template(Language.GERMAN)
     }
 })
