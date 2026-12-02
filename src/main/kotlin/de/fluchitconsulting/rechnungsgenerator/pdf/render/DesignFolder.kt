@@ -1,12 +1,14 @@
 package de.fluchitconsulting.rechnungsgenerator.pdf.render
 
 import de.fluchitconsulting.rechnungsgenerator.core.model.Design
+import de.fluchitconsulting.rechnungsgenerator.core.model.DesignZip
 import de.fluchitconsulting.rechnungsgenerator.core.model.InputFileException
 import de.fluchitconsulting.rechnungsgenerator.core.model.packagedResource
 import de.fluchitconsulting.rechnungsgenerator.core.values.Language
 import java.io.IOException
 import java.nio.file.NoSuchFileException
 import java.nio.file.Path
+import kotlin.io.path.CopyActionResult
 import kotlin.io.path.ExperimentalPathApi
 import kotlin.io.path.copyToRecursively
 import kotlin.io.path.isDirectory
@@ -68,7 +70,26 @@ class DesignFolder private constructor(
                     filesOf(design).forEach { target.resolve(it).writeBytes(packagedResource(pathInPackage(design, it)).readBytes()) }
                 }
                 is Design.Own -> {
-                    design.folder.copyToRecursively(target, followLinks = false, overwrite = true)
+                    if (design.zip == null) {
+                        design.folder.copyToRecursively(target, followLinks = false, overwrite = true)
+                    } else {
+                        copyFromZip(design.folder, target)
+                    }
+                }
+            }
+        }
+
+        // Aus dem ZIP wird ein Ordner, ohne das, was der Finder beim Packen dazulegt (#698).
+        @OptIn(ExperimentalPathApi::class)
+        private fun copyFromZip(
+            folder: Path,
+            target: Path,
+        ) {
+            folder.copyToRecursively(target, followLinks = false) { source, destination ->
+                if (source != folder && DesignZip.isIgnored(source)) {
+                    CopyActionResult.SKIP_SUBTREE
+                } else {
+                    source.copyToIgnoringExistingDirectory(destination, followLinks = false)
                 }
             }
         }

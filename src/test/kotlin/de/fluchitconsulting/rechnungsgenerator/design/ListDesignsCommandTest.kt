@@ -3,6 +3,7 @@ package de.fluchitconsulting.rechnungsgenerator.design
 import com.github.ajalt.clikt.core.context
 import com.github.ajalt.clikt.core.parse
 import de.fluchitconsulting.rechnungsgenerator.RechnungsgeneratorCommand
+import de.fluchitconsulting.rechnungsgenerator.core.model.ownDesignZip
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
@@ -63,5 +64,20 @@ class ListDesignsCommandTest : FunSpec({
         own[1] shouldStartWith "  kaputt: fehlerhaft. "
         own[2] shouldStartWith "  mein: Sprachen de-DE, en-GB, en-US; Währungen EUR"
         own[3] shouldBe "  prag: wird nicht geladen, das eingebaute Design gleichen Namens geht vor"
+    }
+
+    test("ein ZIP wie einen Ordner, mit der Herkunft dahinter; Konflikt und ungültiger Name als Fehler des Designs (#698)") {
+        ownDesignZip(sellerConfig, "havana")
+        run("neu", "doppelt", "--von", "prag")
+        ownDesignZip(sellerConfig, "doppelt")
+        ownDesignZip(sellerConfig, "Havana Design")
+        designs().resolve("notizen.txt").writeText("kein Design")
+
+        val own = run("liste").dropWhile { !it.startsWith("Eigene") }.drop(1)
+
+        own.size shouldBe 3
+        own[0] shouldBe "  Havana Design.zip: wird nicht geladen, kein gültiger Designname"
+        own[1] shouldStartWith "  doppelt und doppelt.zip: fehlerhaft. Das Design doppelt liegt zweimal neben den Stammdaten"
+        own[2] shouldBe "  havana: Sprachen de-DE, en-GB, en-US; Währungen EUR, USD, GBP, PLN, CZK, RON, SEK, NOK, CHF (havana.zip)"
     }
 })
