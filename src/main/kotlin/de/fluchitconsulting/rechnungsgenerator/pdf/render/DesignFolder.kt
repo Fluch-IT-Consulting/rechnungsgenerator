@@ -2,16 +2,20 @@ package de.fluchitconsulting.rechnungsgenerator.pdf.render
 
 import de.fluchitconsulting.rechnungsgenerator.core.model.Design
 import de.fluchitconsulting.rechnungsgenerator.core.model.InputFileException
+import de.fluchitconsulting.rechnungsgenerator.core.model.packagedResource
 import de.fluchitconsulting.rechnungsgenerator.core.values.Language
 import java.io.IOException
 import java.nio.file.NoSuchFileException
 import java.nio.file.Path
+import kotlin.io.path.ExperimentalPathApi
+import kotlin.io.path.copyToRecursively
 import kotlin.io.path.isDirectory
 import kotlin.io.path.isRegularFile
 import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.name
 import kotlin.io.path.readBytes
 import kotlin.io.path.readText
+import kotlin.io.path.writeBytes
 
 /**
  * Ein Design als Ordner: `design.yaml`, `vorlage.tex` und je Sprache eine Sprachdatei wie `de-de.tex` (#621). * Die eingebauten liegen in derselben Form im Klassenpfad wie ein eigenes in der Ablage (#625).
@@ -53,7 +57,30 @@ class DesignFolder private constructor(
                 is Design.Own -> fromFolder(design)
             }
 
-        fun builtIn(design: Design.BuiltIn): DesignFolder = of(design) { resource("/designs/${design.name}/$it") }
+        fun builtIn(design: Design.BuiltIn): DesignFolder = of(design) { packagedResource(pathInPackage(design, it)).readText() }
+
+        /** Ein eingebautes Datei für Datei aus dem Paket, ein eigenes mit allem, was in seinem Ordner liegt (#626). */
+        @OptIn(ExperimentalPathApi::class)
+        fun copy(
+            design: Design,
+            target: Path,
+        ) {
+            when (design) {
+                is Design.BuiltIn -> {
+                    filesOf(design).forEach { target.resolve(it).writeBytes(packagedResource(pathInPackage(design, it)).readBytes()) }
+                }
+                is Design.Own -> {
+                    design.folder.copyToRecursively(target, followLinks = false, overwrite = true)
+                }
+            }
+        }
+
+        private fun filesOf(design: Design): List<String> = listOf(MANIFEST, TEMPLATE) + design.manifest.languages.map(::languageFileOf)
+
+        private fun pathInPackage(
+            design: Design.BuiltIn,
+            name: String,
+        ): String = "/designs/${design.name}/$name"
 
         /** [load] liefert den Text einer Datei des Ordners, benannt relativ zu ihm. */
         internal fun of(
@@ -103,8 +130,5 @@ class DesignFolder private constructor(
             }
             return entries.associate { it.name to it.readBytes() }
         }
-
-        private fun resource(path: String): String =
-            checkNotNull(DesignFolder::class.java.getResource(path)) { "$path fehlt im Paket" }.readText()
     }
 }

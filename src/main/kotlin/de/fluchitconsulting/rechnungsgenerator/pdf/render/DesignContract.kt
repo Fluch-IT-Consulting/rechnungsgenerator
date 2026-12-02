@@ -1,6 +1,7 @@
 package de.fluchitconsulting.rechnungsgenerator.pdf.render
 
 import de.fluchitconsulting.rechnungsgenerator.core.model.DesignManifest
+import de.fluchitconsulting.rechnungsgenerator.core.model.currencySymbolOf
 import de.fluchitconsulting.rechnungsgenerator.core.values.Currency
 import de.fluchitconsulting.rechnungsgenerator.core.values.Language
 import kotlinx.serialization.descriptors.SerialDescriptor
@@ -42,5 +43,3 @@ object DesignContract {
                 }
         }
 }
-
-internal fun currencySymbolOf(currency: Currency): String = "zeichen${currency.name}"
