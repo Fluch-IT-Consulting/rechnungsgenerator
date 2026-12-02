@@ -6,10 +6,14 @@ import de.fluchitconsulting.rechnungsgenerator.core.model.DesignName
 import de.fluchitconsulting.rechnungsgenerator.core.model.InputFileException
 import de.fluchitconsulting.rechnungsgenerator.core.model.SourceText
 import de.fluchitconsulting.rechnungsgenerator.core.model.YamlLoader
+import de.fluchitconsulting.rechnungsgenerator.core.model.currencySymbolOf
 import de.fluchitconsulting.rechnungsgenerator.core.model.manifestTextOf
+import de.fluchitconsulting.rechnungsgenerator.core.values.Currency
+import de.fluchitconsulting.rechnungsgenerator.core.values.Language
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
@@ -29,6 +33,16 @@ class DesignContractTest : FunSpec({
         withClue("Abdruck jetzt:\n" + DesignContract.fingerprint().joinToString("\n")) {
             DesignContractVersions.fingerprintOf(DesignContractVersions.CURRENT) shouldBe DesignContract.fingerprint()
         }
+    }
+
+    test("keine Währung und keine Sprache steht einzeln im Abdruck, sonst legte jede neue die eigenen Designs still") {
+        // #663: Welche Währungen und Sprachen ein Design setzt, nennt seine design.yaml.
+        val individually =
+            Currency.entries.flatMap { listOf(it.name, "\\" + currencySymbolOf(it)) } +
+                Language.entries.flatMap { listOf(it.tag, DesignFolder.languageFileOf(it)) }
+        val words = DesignContract.fingerprint().flatMap { it.split(" ") }
+
+        words.filter { it in individually }.shouldBeEmpty()
     }
 
     test("der Abdruck jeder früheren Version liegt bei, damit die Meldung ihre Änderungen nennen kann") {

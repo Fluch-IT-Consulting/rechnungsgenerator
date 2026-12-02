@@ -80,18 +80,8 @@ platzhalter <<SKONTO>> pflicht
 platzhalter <<BANKVERBINDUNG>> pflicht
 platzhalter <<SCHLUSSSATZ>> pflicht
 zahlungsangabe <<ZAHLUNGSZIEL>> <<ZAHLUNGSZIELSATZ>>
-waehrung EUR mit \zeichenEUR
-waehrung USD mit \zeichenUSD
-waehrung GBP mit \zeichenGBP
-waehrung PLN mit \zeichenPLN
-waehrung CZK mit \zeichenCZK
-waehrung RON mit \zeichenRON
-waehrung SEK mit \zeichenSEK
-waehrung NOK mit \zeichenNOK
-waehrung CHF mit \zeichenCHF
-sprachdatei de-de.tex
-sprachdatei en-gb.tex
-sprachdatei en-us.tex
+waehrung <Code> mit \zeichen<Code>
+sprachdatei <sprache>.tex
 grundlage \programmsatz
 grundlage \ungeteilt
 grundlage \wennweitereseite

@@ -141,7 +141,8 @@ Ablage liest.
 - **Eine neue Währung** ist ein Eintrag in `Currency` und ein Zeichen in
   `Spelling`. Ein Design, das sie setzen soll, nennt sie unter `waehrungen`
   und hat in jeder Sprachdatei ein `\zeichen…`; für die eingebauten verlangt
-  das der Test. Die neue Währung ändert den Vertrag der Designs (#622).
+  das der Test. Den Vertrag der Designs ändert sie nicht, sein Abdruck nennt
+  nur die Regel `\zeichen<Code>` (#622, #663).
 - **Ein neues Design** bringt je Sprachdatei ein Zeichen für jede Währung
   unter seinen `waehrungen` mit.
 

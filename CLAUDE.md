@@ -153,7 +153,7 @@ Gründe stehen in #107, #304, #310, #312, #431, #432 und ADR-0049.
   setzt, nennt sie unter `waehrungen` und hat ein `\zeichen…` in jeder
   Sprachdatei (#625).
 - **Vertrag der Designs** (#622): Ändert sich, was ein Design voraussetzt
-  (Makro, Platzhalter, Währung, Sprache, Grundlage), wird `DesignContractTest`
+  (Makro, Platzhalter, Grundlage), wird `DesignContractTest`
   rot. Solange eigene Designs experimentell sind, bleibt
   `DesignContractVersions.CURRENT` bei 0: den neuen Abdruck als
   `src/main/resources/vertrag/0.txt` ablegen, `vertrag` in den `design.yaml`
