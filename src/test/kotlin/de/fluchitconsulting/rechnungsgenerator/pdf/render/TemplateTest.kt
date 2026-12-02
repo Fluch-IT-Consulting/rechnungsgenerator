@@ -60,7 +60,7 @@ class TemplateTest : FunSpec({
     test("für jedes Design lässt sich die Vorlage in jeder Sprache bauen") {
         Design.BUILT_IN.forEach { design ->
             Language.entries.forEach { language ->
-                withClue("$design $language") { Template.of(design, language) }
+                withClue("$design $language") { DesignFolder.of(design).template(language) }
             }
         }
     }

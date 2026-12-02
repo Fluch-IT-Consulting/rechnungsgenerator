@@ -31,7 +31,7 @@ class DesignFolder private constructor(
     fun template(language: Language): Template {
         if (language !in manifest.languages) {
             throw InputFileException(
-                "Das Design $design spricht kein $language. Seine $MANIFEST nennt unter sprachen: " +
+                "Das Design $design spricht kein $language. Seine ${Design.MANIFEST} nennt unter sprachen: " +
                     manifest.languages.joinToString() + ".",
             )
         }
@@ -39,8 +39,6 @@ class DesignFolder private constructor(
     }
 
     companion object {
-        const val MANIFEST = Design.MANIFEST
-
         const val TEMPLATE = "vorlage.tex"
 
         /** Schriften und TikZ-Fragmente eines eigenen Designs; sie liegen beim Satz neben der Vorlage (#625). */
@@ -75,7 +73,8 @@ class DesignFolder private constructor(
             }
         }
 
-        private fun filesOf(design: Design): List<String> = listOf(MANIFEST, TEMPLATE) + design.manifest.languages.map(::languageFileOf)
+        private fun filesOf(design: Design): List<String> =
+            listOf(Design.MANIFEST, TEMPLATE) + design.manifest.languages.map(::languageFileOf)
 
         private fun pathInPackage(
             design: Design.BuiltIn,

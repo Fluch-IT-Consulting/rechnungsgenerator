@@ -1,9 +1,7 @@
 package de.fluchitconsulting.rechnungsgenerator.pdf.render
 
-import de.fluchitconsulting.rechnungsgenerator.core.model.Design
 import de.fluchitconsulting.rechnungsgenerator.core.model.InputFileException
 import de.fluchitconsulting.rechnungsgenerator.core.values.Currency
-import de.fluchitconsulting.rechnungsgenerator.core.values.Language
 
 internal val PLACEHOLDER = Regex("<<([A-Z_]+)>>")
 
@@ -64,8 +62,6 @@ class Template private constructor(
         const val LANGUAGE_FILE_NAME = "sprache.tex"
 
         const val LANGUAGE_FILE_USAGE = "\\input{sprache}"
-
-        fun of(design: Design, language: Language): Template = DesignFolder.of(design).template(language)
 
         /** Nennt jeden Mangel mit Datei und Zeile auf einmal: Wer ein Design schreibt, soll nicht einzeln nachbessern. */
         fun of(
