@@ -39,4 +39,4 @@ internal fun CoreCliktCommand.sellerConfigOption() =
     ).path(mustExist = true, canBeDir = false)
 
 internal fun sellerConfigOf(configFile: Path?): Path =
-    configFile ?: Root.of(Path.of("").toAbsolutePath().resolve(Root.SELLER_CONFIG)).sellerConfig
+    configFile ?: Root.ofDirectory(Path.of("")).sellerConfig

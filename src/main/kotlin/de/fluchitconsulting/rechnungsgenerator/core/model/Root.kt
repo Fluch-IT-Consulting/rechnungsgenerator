@@ -28,6 +28,19 @@ value class Root private constructor(val directory: Path) {
          */
         fun of(invoiceFile: Path): Root {
             val start = invoiceFile.toAbsolutePath().normalize().parent
+            return search(start) { "Zu $invoiceFile gibt es keine Stammdaten: Weder in $start noch ${noRootAbove()}" }
+        }
+
+        /** Ab [directory] selbst, für ein Kommando ohne Rechnungsdatei; die Meldung nennt keine Datei (#676). */
+        fun ofDirectory(directory: Path): Root {
+            val start = directory.toAbsolutePath().normalize()
+            return search(start) { "Es gibt keine Stammdaten: Weder im Arbeitsverzeichnis $start noch ${noRootAbove()}" }
+        }
+
+        private fun search(
+            start: Path,
+            missing: () -> String,
+        ): Root {
             for (directory in generateSequence(start) { it.parent }) {
                 // Halb eingerichtet bricht ab, statt weiter oben zu suchen: Sonst stünde der falsche Aussteller da.
                 when (val folder = folderIn(directory)) {
@@ -45,12 +58,12 @@ value class Root private constructor(val directory: Path) {
                     )
                 }
             }
-            throw InputFileException(
-                "Zu $invoiceFile gibt es keine Stammdaten: Weder in $start noch in einem Verzeichnis darüber " +
-                    "liegt der Ordner $FOLDER mit der Datei $SELLER_CONFIG. " +
-                    "Mit rechnungsgenerator einrichten entsteht beides, oder gib die Stammdaten mit -s an.",
-            )
+            throw InputFileException(missing())
         }
+
+        private fun noRootAbove(): String =
+            "in einem Verzeichnis darüber liegt der Ordner $FOLDER mit der Datei $SELLER_CONFIG. " +
+                "Mit rechnungsgenerator einrichten entsteht beides, oder gib die Stammdaten mit -s an."
 
         /**
          * Anders als [of] wirft sie nicht und übergeht einen halb eingerichteten Ordner: Sie liefert `einrichten`
