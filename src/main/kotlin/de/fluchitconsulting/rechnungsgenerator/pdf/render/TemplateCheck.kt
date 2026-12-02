@@ -132,7 +132,6 @@ internal object TemplateCheck {
             it.groupValues[1] to Definition(file, file.lineAt(it.range.first), it.groupValues[2].toIntOrNull() ?: 0)
         }
 
-    // Ein Platzhalter ohne Wert stünde sonst gesetzt in einem gültigen PDF/A (#30).
     private fun unknownPlaceholders(template: TemplateFile): List<TemplateProblem> {
         val known = TemplateValue.entries.map { it.name }.toSet()
         return PLACEHOLDER

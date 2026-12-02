@@ -5,7 +5,7 @@ import de.fluchitconsulting.rechnungsgenerator.core.model.currencySymbolOf
 
 /**
  * Was das gewählte Design setzen kann, sagt seine `design.yaml` (#625). Ein Design ohne die Währung der Rechnung
- * setzte ihr Zeichen still nicht: `\csname` macht aus einem unbekannten Namen `\relax` (#409).
+ * setzte ihr Zeichen still nicht (#409).
  */
 internal object DesignRules {
     fun check(calculated: CalculatedInvoice): List<Finding> {
