@@ -113,5 +113,5 @@ aufrufen.
 - **Das Paket `pdf` ist die Strecke zum geprüften PDF**, die `erzeuge` und
   `design pruefen` teilen (ADR-0029, Nachtrag vom 01.12.2026).
 
-Durchdacht in der Notiz aus #617, umgesetzt in #618, #628 bis #632, #636 bis
+Durchdacht in der Notiz aus #617, umgesetzt in #618, #629 bis #632, #636 bis
 #640 (Issues #619 bis #626).

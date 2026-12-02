@@ -7,7 +7,7 @@ eingebettetem CII-XML im Profil EXTENDED. Ohne den Schalter bleibt alles beim
 PDF/A-1b. Mit ihm läuft `erzeuge` so:
 
 1. Aus derselben `AcceptedInvoice` liefert der Renderer die LaTeX-Quellen und
-   `CiiWriter` in `generate.einvoice` das XML. `PdfSources` trägt es als
+   `CiiWriter` in `pdf.einvoice` das XML. `PdfSources` trägt es als
    Anhang.
 2. Mustangs Validator prüft das XML gegen Schema und Schematron des Profils,
    noch bevor LuaLaTeX setzt.
@@ -67,9 +67,10 @@ Lauf, denn der Exporter prüft nichts; im Prototyp bettete er auch ein XML ohne
 Länderkennungen und mit falschem Gesamtbetrag ein.
 
 **Der Schnitt folgt den bestehenden Nähten.** `CiiWriter` liest die
-`AcceptedInvoice` wie der Renderer und liegt neben ihm in `generate.einvoice`.
+`AcceptedInvoice` wie der Renderer und liegt neben ihm in der Strecke, in
+`pdf.einvoice`.
 Einbetten gehört zum Satz und liegt hinter der Naht `Typesetter` in
-`generate.typesetting`; der Prüfer des XML liegt im Rand
+`pdf.typesetting`; der Prüfer des XML liegt im Rand
 `toolchain.validation` (ADR-0029). Der Schalter ändert nur, was in
 `PdfSources` steht und nach welchem Profil geprüft wird; `run` in `erzeuge`
 hat keinen zweiten Zweig.
