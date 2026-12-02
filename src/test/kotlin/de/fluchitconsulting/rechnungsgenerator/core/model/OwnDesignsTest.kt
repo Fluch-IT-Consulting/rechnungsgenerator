@@ -44,18 +44,18 @@ class OwnDesignsTest : FunSpec({
         error.message!! shouldContain "helsinki, prag"
     }
 
-    test("ein eingebautes Design sticht ein eigenes gleichen Namens, und die Stammdaten merken sich den Ordner") {
+    test("ein eingebautes Design sticht ein eigenes gleichen Namens, und die Warnung nennt dessen Ordner") {
         val file = sellerConfigWith("prag")
         val folder = file.resolveSibling("designs/prag").createDirectories()
 
         val config = YamlLoader.loadSellerConfig(file)
 
         config.design shouldBe Design.PRAG
-        config.shadowedDesign shouldBe folder.toAbsolutePath().normalize()
+        OwnDesigns.shadowWarning(file, config.design)!! shouldContain folder.toAbsolutePath().normalize().toString()
     }
 
     test("ohne einen solchen Ordner verdrängt das eingebaute nichts") {
-        YamlLoader.loadSellerConfig(sellerConfigWith("prag")).shadowedDesign shouldBe null
+        OwnDesigns.shadowWarning(sellerConfigWith("prag"), Design.PRAG) shouldBe null
     }
 
     test("ein Name, der ein Pfad wäre, wird abgelehnt") {

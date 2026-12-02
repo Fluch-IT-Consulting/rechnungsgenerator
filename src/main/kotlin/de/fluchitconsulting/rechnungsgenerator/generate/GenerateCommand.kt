@@ -11,6 +11,7 @@ import de.fluchitconsulting.rechnungsgenerator.core.accepted.AcceptedInvoice
 import de.fluchitconsulting.rechnungsgenerator.core.accepted.Verdict
 import de.fluchitconsulting.rechnungsgenerator.core.calculation.CalculatedInvoice
 import de.fluchitconsulting.rechnungsgenerator.core.model.Design
+import de.fluchitconsulting.rechnungsgenerator.core.model.OwnDesigns
 import de.fluchitconsulting.rechnungsgenerator.core.model.Root
 import de.fluchitconsulting.rechnungsgenerator.core.model.YamlLoader
 import de.fluchitconsulting.rechnungsgenerator.core.rules.RejectedException
@@ -85,13 +86,9 @@ class GenerateCommand(
         // Erst die Werkzeuge prüfen: Ein Abbruch mitten im Satz wäre schwerer zu deuten.
         typesetter.checkAvailable()
 
-        val config = YamlLoader.loadSellerConfig(configFile ?: Root.of(invoiceFile).sellerConfig)
-        config.shadowedDesign?.let {
-            echo(
-                "Warnung: Das eingebaute Design ${config.design} verdrängt das eigene in $it; das eigene wird nicht geladen.",
-                err = true,
-            )
-        }
+        val sellerConfig = configFile ?: Root.of(invoiceFile).sellerConfig
+        val config = YamlLoader.loadSellerConfig(sellerConfig)
+        OwnDesigns.shadowWarning(sellerConfig, config.design)?.let { echo(it, err = true) }
         val invoice = YamlLoader.loadInvoice(invoiceFile)
 
         // Alle Abbrüche auf einmal: Wer fünf Fehler hat, soll nicht fünfmal starten (#49).

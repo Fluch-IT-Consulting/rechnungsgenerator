@@ -42,6 +42,7 @@ internal class CheckDesignCommand(
 
         val sellerConfig = sellerConfigOf(configFile)
         val design = name?.let { OwnDesigns.designNamed(sellerConfig, it) } ?: YamlLoader.loadSellerConfig(sellerConfig).design
+        OwnDesigns.shadowWarning(sellerConfig, design)?.let { echo(it, err = true) }
         val config = YamlLoader.parseSellerConfig(resource(SELLER_CONFIG)).copy(design = design)
 
         val failures =

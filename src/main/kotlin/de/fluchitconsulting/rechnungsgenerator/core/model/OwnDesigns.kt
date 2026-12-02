@@ -45,13 +45,29 @@ internal object OwnDesigns {
         config: SellerConfig,
     ): SellerConfig {
         val name = config.designName
-        val folder = folderOf(sellerConfig, name)
-        return when (val design = find(sellerConfig, name)) {
-            is Design.BuiltIn -> config.copy(design = design, shadowedDesign = folder.takeIf { it.isDirectory() })
-            is Design.Own -> config.copy(design = design)
-            null -> throw InputFileException("Die Stammdaten $sellerConfig nennen unter design '$name'. ${missing(folder)}")
-        }
+        val design =
+            find(sellerConfig, name)
+                ?: throw InputFileException(
+                    "Die Stammdaten $sellerConfig nennen unter design '$name'. ${missing(folderOf(sellerConfig, name))}",
+                )
+        return config.copy(design = design)
     }
+
+    /** Die Warnung, wenn [design] ein eigenes gleichen Namens neben den Stammdaten verdrängt (ADR-0036). */
+    fun shadowWarning(
+        sellerConfig: Path,
+        design: Design,
+    ): String? =
+        when (design) {
+            is Design.BuiltIn -> {
+                folderBeside(sellerConfig).resolve(design.name).takeIf { it.isDirectory() }?.let {
+                    "Warnung: Das eingebaute Design $design verdrängt das eigene in $it; das eigene wird nicht geladen."
+                }
+            }
+            is Design.Own -> {
+                null
+            }
+        }
 
     /** Ein Design nach seinem Namen, etwa von der Kommandozeile; von den Stammdaten zählt nur ihr Ort (#673). */
     fun designNamed(
