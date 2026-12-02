@@ -57,8 +57,9 @@ Sätze wie das Blatt.
 Sprache übersetzt erst, wenn jeder Satz einen Wortlaut hat, wie `InvoiceType`
 ohne Vorgabewerte (ADR-0009). Für die Sprachdateien gibt es keinen Compiler:
 `Template.of` prüft Vorlage und Sprachdatei zusammen auf jedes Makro des
-Renderers und jedes Währungszeichen, und für die eingebauten Designs hält ein
-Test, dass alle Sprachdateien eines Designs dieselben Makros definieren.
+Renderers und ein Währungszeichen für jede Währung unter `waehrungen`
+(ADR-0038), und für die eingebauten Designs hält ein Test, dass alle
+Sprachdateien eines Designs dieselben Makros definieren.
 
 **Die Pflichtsätze sagen Glied für Glied dasselbe.** Sie stehen je Art als
 Parameter `germanMandatoryNote` und `englishMandatoryNote` in `InvoiceType`,
@@ -163,9 +164,10 @@ ablehnt, was sie noch nicht kann, werfende Zweige für die fehlenden Sätze und
 einen Test, der beide zusammenhält. Er setzt jedes Beispiel in der neuen
 Sprache und verlangt entweder allein diesen Abbruch oder ein geprüftes PDF.
 Ableiten lässt sich die Regel aus den Zweigen nicht, denn ein Teil der Sätze
-steht im Rand (`pdf.render`), den der Kern nicht kennt. Ein leerer Satz statt
-des Wurfs fehlte still auf dem Blatt. Ist die Sprache vollständig, fällt das
-Gerüst wieder weg; eine Regel, die nie anschlägt, wäre Pflege ohne Nutzen.
+steht in der Strecke (`pdf.render`), die der Kern nicht kennt. Ein leerer
+Satz statt des Wurfs fehlte still auf dem Blatt. Ist die Sprache vollständig,
+fällt das Gerüst wieder weg; eine Regel, die nie anschlägt, wäre Pflege ohne
+Nutzen.
 
 ## Was die Tests halten
 
