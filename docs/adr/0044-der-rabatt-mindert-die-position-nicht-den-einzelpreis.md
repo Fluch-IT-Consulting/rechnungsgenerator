@@ -76,10 +76,10 @@ dasteht, entscheidet die Vorlage mit `\ifblank` (ADR-0042), wie beim Logo
 nicht, *was* dasteht, sondern *ob* sie ein Mittel einsetzt; eine Vorlage ohne
 dieses Mittel braucht ihn nicht. Dass ein Design keinen Betrag zeigt, der
 nicht Menge × Einzelpreis ist, ohne Grund, prüft das Pflichtangaben-Netz
-(ADR-0039): Die Rabattspalte steht genau dann da, wenn eine Position einen
-Rabatt hat, und jeder Rabatt steht so da, wie er vereinbart ist. Die
-Beschriftung der Spalte nennt ein Design unter `pruefung` in seiner
-`design.yaml`.
+(ADR-0039): Hat eine Position einen Rabatt, steht die Rabattspalte da, und
+jeder Rabatt steht so da, wie er vereinbart ist. Ohne Rabatt darf ein Design
+die Spalte setzen und ihre Zellen leer lassen (#687). Die Beschriftung der
+Spalte nennt ein Design unter `pruefung` in seiner `design.yaml`.
 
 ## Verworfen
 
