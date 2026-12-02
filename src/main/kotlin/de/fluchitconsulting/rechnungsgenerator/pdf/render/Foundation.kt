@@ -11,7 +11,7 @@ class Foundation private constructor(
     private val read: String get() = withoutCommentLines(String(content))
 
     /** Was eine Vorlage aus der Grundlage verwenden darf: ihre Makros und die Pakete, die sie lädt (#622). */
-    val macroNames: List<String> get() = DEFINITION.findAll(read).map { it.groupValues[1].ifEmpty { it.groupValues[2] } }.toList()
+    val macroNames: List<String> get() = macroNamesIn(read)
 
     val packages: List<String> get() = PACKAGE.findAll(read).map { it.groupValues[1] }.toList()
 
@@ -39,10 +39,13 @@ class Foundation private constructor(
                 )
             }
             val macroNames = TemplateMacro.entries.map { it.macroName }.toSet()
-            DEFINITION.findAll(read).map { it.groupValues[1].ifEmpty { it.groupValues[2] } }.firstOrNull { it in macroNames }?.let {
+            macroNamesIn(read).firstOrNull { it in macroNames }?.let {
                 error("Die Grundlage definiert \\$it. Makros, die der Renderer aufruft, definiert die Vorlage selbst.")
             }
             return Foundation(source.toByteArray())
         }
+
+        private fun macroNamesIn(text: String): List<String> =
+            DEFINITION.findAll(text).map { it.groupValues[1].ifEmpty { it.groupValues[2] } }.toList()
     }
 }

@@ -20,6 +20,9 @@ data class DesignManifest(
     @SerialName("pruefung") val mandatoryDetailsHints: MandatoryDetailsHints,
 )
 
+/** Das Makro, mit dem jede Sprachdatei das Zeichen einer Währung unter `waehrungen` setzt, ohne Backslash (ADR-0038). */
+fun currencySymbolOf(currency: Currency): String = "zeichen${currency.name}"
+
 /** Was das Pflichtangaben-Netz über ein Design wissen muss und am PDF nicht ablesen kann. */
 @Serializable
 data class MandatoryDetailsHints(

@@ -14,11 +14,8 @@ import de.fluchitconsulting.rechnungsgenerator.pdf.render.DesignFolder
 import java.io.IOException
 import java.nio.file.FileSystemException
 import java.nio.file.Path
-import kotlin.io.path.ExperimentalPathApi
-import kotlin.io.path.copyToRecursively
 import kotlin.io.path.createDirectories
 import kotlin.io.path.exists
-import kotlin.io.path.writeBytes
 
 /**
  * `design neu`: eine Kopie eines Designs als eigenes neben den Stammdaten. Sie gehört danach ganz dem Nutzer; eine
@@ -62,34 +59,17 @@ internal class NewDesignCommand : CoreCliktCommand(name = "neu") {
     }
 
     // Ein halb kopiertes Design bleibt nicht liegen: Ein zweiter Versuch fände den Ordner sonst schon vor.
-    @OptIn(ExperimentalPathApi::class)
     private fun copy(
         source: Design,
         target: Path,
     ) {
         try {
             target.createDirectories()
-            when (source) {
-                is Design.BuiltIn -> copyBuiltIn(source, target)
-                is Design.Own -> source.folder.copyToRecursively(target, followLinks = false, overwrite = true)
-            }
+            DesignFolder.copy(source, target)
         } catch (e: IOException) {
             target.toFile().deleteRecursively()
             val reason = if (e is FileSystemException) e.reason ?: e.message else e.message
             throw CliktError("Das Design ließ sich nicht nach $target kopieren: $reason")
-        }
-    }
-
-    private fun copyBuiltIn(
-        design: Design.BuiltIn,
-        target: Path,
-    ) {
-        val names =
-            listOf(DesignFolder.MANIFEST, DesignFolder.TEMPLATE) + design.manifest.languages.map(DesignFolder::languageFileOf)
-        names.forEach { name ->
-            val path = "/designs/${design.name}/$name"
-            val bytes = checkNotNull(NewDesignCommand::class.java.getResource(path)) { "$path fehlt im Paket" }.readBytes()
-            target.resolve(name).writeBytes(bytes)
         }
     }
 }

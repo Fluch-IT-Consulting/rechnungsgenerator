@@ -61,7 +61,7 @@ object YamlLoader {
 
     fun loadBuiltInManifest(design: DesignName): DesignManifest {
         val name = "$design/${Design.MANIFEST}"
-        val text = checkNotNull(YamlLoader::class.java.getResource("/designs/$name")) { "$name fehlt im Paket" }.readText()
+        val text = packagedResource("/designs/$name").readText()
         return parseDesignManifest(design, SourceText(name, text))
     }
 
@@ -124,12 +124,7 @@ object YamlLoader {
     private fun <T> decodeLenient(
         deserializer: DeserializationStrategy<T>,
         text: String,
-    ): T =
-        try {
-            lenientYaml.decodeFromString(deserializer, text)
-        } catch (e: YamlException) {
-            throw SerializationException(YamlErrors.describe(e), e)
-        }
+    ): T = describingYamlErrors { lenientYaml.decodeFromString(deserializer, text) }
 
     private fun decodeSellerConfig(text: String): SellerConfig = decode(SellerConfig.serializer(), text)
 
@@ -137,9 +132,11 @@ object YamlLoader {
     private fun <T> decode(
         deserializer: DeserializationStrategy<T>,
         text: String,
-    ): T =
+    ): T = describingYamlErrors { decodeChecked(deserializer, text) }
+
+    private inline fun <T> describingYamlErrors(decode: () -> T): T =
         try {
-            decodeChecked(deserializer, text)
+            decode()
         } catch (e: YamlException) {
             throw SerializationException(YamlErrors.describe(e), e)
         }

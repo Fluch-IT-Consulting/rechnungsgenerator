@@ -11,6 +11,7 @@ import de.fluchitconsulting.rechnungsgenerator.core.calculation.CalculatedInvoic
 import de.fluchitconsulting.rechnungsgenerator.core.model.Design
 import de.fluchitconsulting.rechnungsgenerator.core.model.OwnDesigns
 import de.fluchitconsulting.rechnungsgenerator.core.model.YamlLoader
+import de.fluchitconsulting.rechnungsgenerator.core.model.packagedResource
 import de.fluchitconsulting.rechnungsgenerator.pdf.InvoicePdf
 import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.Typesetter
 import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.TypesetterFactory
@@ -108,8 +109,7 @@ internal class CheckDesignCommand(
         }
     }
 
-    private fun resource(name: String): String =
-        checkNotNull(CheckDesignCommand::class.java.getResource("/$FOLDER/$name")) { "$name fehlt im Paket" }.readText()
+    private fun resource(name: String): String = packagedResource("/$FOLDER/$name").readText()
 
     private companion object {
         const val FOLDER = "beispiele"

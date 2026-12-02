@@ -1,5 +1,6 @@
 package de.fluchitconsulting.rechnungsgenerator.pdf.render
 
+import de.fluchitconsulting.rechnungsgenerator.core.model.currencySymbolOf
 import de.fluchitconsulting.rechnungsgenerator.core.values.Currency
 
 /** Eine Datei eines Designs; ihr Name steht in jeder Meldung, die sie betrifft. */
