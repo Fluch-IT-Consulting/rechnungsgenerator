@@ -10,7 +10,6 @@ import de.fluchitconsulting.rechnungsgenerator.core.model.Design
 import de.fluchitconsulting.rechnungsgenerator.core.model.DesignName
 import de.fluchitconsulting.rechnungsgenerator.core.model.InputFileException
 import de.fluchitconsulting.rechnungsgenerator.core.model.OwnDesigns
-import de.fluchitconsulting.rechnungsgenerator.core.model.YamlLoader
 import de.fluchitconsulting.rechnungsgenerator.pdf.render.DesignFolder
 import java.io.IOException
 import java.nio.file.FileSystemException
@@ -38,7 +37,7 @@ internal class NewDesignCommand : CoreCliktCommand(name = "neu") {
     override fun run() {
         val sellerConfig = sellerConfigOf(configFile)
         val newName = newName(sellerConfig)
-        val source = YamlLoader.loadDesign(sellerConfig, template)
+        val source = OwnDesigns.designNamed(sellerConfig, template)
         val target = OwnDesigns.folderOf(sellerConfig, newName)
         if (target.exists()) {
             throw CliktError("$target gibt es schon. design neu ersetzt kein Design; wähle einen anderen Namen.")

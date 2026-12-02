@@ -9,6 +9,7 @@ import de.fluchitconsulting.rechnungsgenerator.core.accepted.AcceptedInvoice
 import de.fluchitconsulting.rechnungsgenerator.core.accepted.Verdict
 import de.fluchitconsulting.rechnungsgenerator.core.calculation.CalculatedInvoice
 import de.fluchitconsulting.rechnungsgenerator.core.model.Design
+import de.fluchitconsulting.rechnungsgenerator.core.model.OwnDesigns
 import de.fluchitconsulting.rechnungsgenerator.core.model.YamlLoader
 import de.fluchitconsulting.rechnungsgenerator.pdf.InvoicePdf
 import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.Typesetter
@@ -40,7 +41,7 @@ internal class CheckDesignCommand(
         typesetter.checkAvailable()
 
         val sellerConfig = sellerConfigOf(configFile)
-        val design = name?.let { YamlLoader.loadDesign(sellerConfig, it) } ?: YamlLoader.loadSellerConfig(sellerConfig).design
+        val design = name?.let { OwnDesigns.designNamed(sellerConfig, it) } ?: YamlLoader.loadSellerConfig(sellerConfig).design
         val config = YamlLoader.parseSellerConfig(resource(SELLER_CONFIG)).copy(design = design)
 
         val failures =

@@ -6,7 +6,7 @@ import com.github.ajalt.clikt.core.parse
 import de.fluchitconsulting.rechnungsgenerator.RechnungsgeneratorCommand
 import de.fluchitconsulting.rechnungsgenerator.core.model.Design
 import de.fluchitconsulting.rechnungsgenerator.core.model.InputFileException
-import de.fluchitconsulting.rechnungsgenerator.core.model.YamlLoader
+import de.fluchitconsulting.rechnungsgenerator.core.model.OwnDesigns
 import de.fluchitconsulting.rechnungsgenerator.core.values.Language
 import de.fluchitconsulting.rechnungsgenerator.pdf.render.DesignFolder
 import io.kotest.assertions.throwables.shouldThrow
@@ -15,6 +15,7 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.types.shouldBeInstanceOf
 import java.nio.file.Path
 import kotlin.io.path.createDirectories
@@ -57,7 +58,7 @@ class NewDesignCommandTest : FunSpec({
         folder.listDirectoryEntries().forEach { file ->
             withClue(file.name) { file.readText() shouldBe Path.of("src/main/resources/designs/helsinki/${file.name}").readText() }
         }
-        val design = YamlLoader.loadDesign(sellerConfig, "mein")
+        val design = OwnDesigns.designNamed(sellerConfig, "mein")
         design.shouldBeInstanceOf<Design.Own>()
         DesignFolder.of(design).template(Language.GERMAN)
     }
@@ -102,10 +103,24 @@ class NewDesignCommandTest : FunSpec({
         shouldThrow<InputFileException> { create("../mein") }.message!! shouldContain "Ungültiger Designname"
     }
 
-    test("ein Vorbild, das es nicht gibt, nennt, wo es liegen müsste") {
+    test("ein Vorbild, das es nicht gibt, nennt, wo es liegen müsste, und nicht die Stammdaten") {
         val error = shouldThrow<InputFileException> { create("mein", "--von", "fehlt") }
 
+        error.message!! shouldContain "Ein Design 'fehlt' gibt es nicht"
         error.message!! shouldContain ownFolder("fehlt").toString()
+        error.message!! shouldNotContain "Stammdaten"
         ownFolder("mein").exists() shouldBe false
+    }
+
+    test("von den Stammdaten zählt nur der Ort, auch wenn sie sich nicht lesen lassen") {
+        unreadableSellerConfigs.forEach { (case, text) ->
+            withClue(case) {
+                sellerConfig.writeText(text)
+
+                create(case, "--von", "prag")
+
+                ownFolder(case).resolve("vorlage.tex").exists() shouldBe true
+            }
+        }
     }
 })

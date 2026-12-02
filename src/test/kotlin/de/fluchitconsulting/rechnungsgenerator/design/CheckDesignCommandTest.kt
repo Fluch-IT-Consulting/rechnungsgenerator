@@ -17,6 +17,7 @@ import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldNotContain
 import java.nio.file.Path
 import kotlin.io.path.copyTo
 import kotlin.io.path.createDirectories
@@ -89,10 +90,27 @@ class CheckDesignCommandTest : FunSpec({
         error.message!! shouldContain "Das Design prag besteht die Prüfung nicht"
     }
 
-    test("ein Design, das es nicht gibt, nennt, wo es liegen müsste") {
+    test("ein Design, das es nicht gibt, nennt, wo es liegen müsste, und nicht die Stammdaten") {
         val error = shouldThrow<InputFileException> { check({ FakeTypesetter() }, "fehlt") }
 
+        error.message!! shouldContain "Ein Design 'fehlt' gibt es nicht"
         error.message!! shouldContain root.resolve("designs/fehlt").toString()
+        error.message!! shouldNotContain "Stammdaten"
+    }
+
+    test("mit Namen zählt von den Stammdaten nur der Ort, auch wenn sie sich nicht lesen lassen") {
+        unreadableSellerConfigs.forEach { (case, text) ->
+            withClue(case) {
+                val unreadable = createTempDirectory("unlesbar").resolve("stammdaten.yaml").also { it.writeText(text) }
+                val output = mutableListOf<String>()
+                val command = DesignCommand({ FakeTypesetter() }, examples = listOf("rechnung"))
+                command.context { echoMessage = { _, message, _, _ -> output += message.toString() } }
+
+                command.parse(arrayOf("pruefen", "helsinki", "-s", unreadable.toString()))
+
+                output.last() shouldBe "Das Design helsinki besteht die Prüfung."
+            }
+        }
     }
 
     test("ein ungültiger Name ist ein Eingabefehler") {
