@@ -176,6 +176,26 @@ class OwnDesignsTest : FunSpec({
             error.message!! shouldContain OwnDesigns.zipOf(file, DesignName.of("havana")).toString()
         }
 
+        test("fehlt seine design.yaml, nennt die Meldung sie als Datei im ZIP") {
+            val file = sellerConfigWith("havana")
+            val zip =
+                zipWith(file.resolveSibling("designs").createDirectories().resolve("havana.zip"), mapOf("vorlage.tex" to byteArrayOf()))
+
+            val error = shouldThrow<InputFileException> { YamlLoader.loadSellerConfig(file) }
+
+            error.message shouldBe "Dem Design havana fehlt ${zip.toAbsolutePath().normalize()}: design.yaml."
+        }
+
+        test("ein Mangel seiner design.yaml nennt sie als Datei im ZIP") {
+            val file = sellerConfigWith("havana")
+            val manifest = manifestTextOf(Design.PRAG).withCurrencies("[]").toByteArray()
+            val zip = ownDesignZip(file, "havana", prefix = "havana/", extra = mapOf("havana/design.yaml" to manifest))
+
+            val error = shouldThrow<InputFileException> { YamlLoader.loadSellerConfig(file) }
+
+            error.message!! shouldStartWith "Die Datei ${zip.toAbsolutePath().normalize()}: design.yaml konnte nicht gelesen werden"
+        }
+
         test("mehr als 50 MB ausgepackt sind ein Eingabefehler") {
             val file = sellerConfigWith("havana")
             val zip = ownDesignZip(file, "havana", extra = (1..51).associate { "dateien/teil-$it.bin" to megabyte })

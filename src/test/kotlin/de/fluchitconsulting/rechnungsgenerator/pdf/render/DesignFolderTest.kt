@@ -6,16 +6,20 @@ import de.fluchitconsulting.rechnungsgenerator.core.model.InputFileException
 import de.fluchitconsulting.rechnungsgenerator.core.model.OwnDesigns
 import de.fluchitconsulting.rechnungsgenerator.core.model.builtInDesignSources
 import de.fluchitconsulting.rechnungsgenerator.core.model.ownDesignZip
+import de.fluchitconsulting.rechnungsgenerator.core.model.zipWith
 import de.fluchitconsulting.rechnungsgenerator.core.values.Language
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldStartWith
 import java.nio.file.Path
+import kotlin.io.path.createDirectories
 import kotlin.io.path.createTempDirectory
 import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.name
+import kotlin.io.path.readBytes
 import kotlin.io.path.readText
 
 /** #621 */
@@ -85,5 +89,45 @@ class DesignFolderTest : FunSpec({
         template.files.getValue("schrift.otf").toList() shouldBe listOf<Byte>(1, 2)
         template.files.getValue(Template.LANGUAGE_FILE_NAME).decodeToString() shouldBe
             builtInDesignSources.resolve("prag/de-de.tex").readText()
+    }
+
+    context("eine Meldung nennt eine Datei im ZIP als …/havana.zip: <datei> (#698)") {
+        fun zipDesign(extra: Map<String, ByteArray>): Pair<Path, Design> {
+            val sellerConfig = createTempDirectory("design-zip").resolve("stammdaten.yaml")
+            val zip = ownDesignZip(sellerConfig, "havana", prefix = "havana/", extra = extra)
+            return zip to checkNotNull(OwnDesigns.find(sellerConfig, DesignName.of("havana")))
+        }
+
+        test("ein Mangel der Vorlage, dann die Zeile wie bisher") {
+            val template = "<<GIBTS_NICHT>>\n" + builtInDesignSources.resolve("prag/vorlage.tex").readText()
+            val (zip, design) = zipDesign(mapOf("havana/vorlage.tex" to template.toByteArray()))
+
+            val error = shouldThrow<InputFileException> { DesignFolder.of(design).template(Language.GERMAN) }
+
+            error.message!! shouldContain "$zip: vorlage.tex, Zeile 1: "
+        }
+
+        test("eine fehlende Sprachdatei") {
+            val sellerConfig = createTempDirectory("design-zip").resolve("stammdaten.yaml")
+            val source = builtInDesignSources.resolve("prag")
+            val zip =
+                zipWith(
+                    sellerConfig.resolveSibling("designs").createDirectories().resolve("havana.zip"),
+                    listOf(Design.MANIFEST, DesignFolder.TEMPLATE).associateWith { source.resolve(it).readBytes() },
+                )
+            val design = checkNotNull(OwnDesigns.find(sellerConfig, DesignName.of("havana")))
+
+            val error = shouldThrow<InputFileException> { DesignFolder.of(design).template(Language.GERMAN) }
+
+            error.message shouldBe "Dem Design havana fehlt $zip: de-de.tex."
+        }
+
+        test("eine Datei unter dateien/ mit einem Namen, den der Satz belegt") {
+            val (zip, design) = zipDesign(mapOf("havana/dateien/sprache.tex" to byteArrayOf()))
+
+            val error = shouldThrow<InputFileException> { DesignFolder.of(design).template(Language.GERMAN) }
+
+            error.message!! shouldStartWith "Das Design havana bringt $zip: dateien/sprache.tex mit."
+        }
     }
 })
