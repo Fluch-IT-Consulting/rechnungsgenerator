@@ -24,7 +24,7 @@ class DesignFolderTest : FunSpec({
     test("ein Ordner enthält Manifest, Vorlage und je Sprache eine Sprachdatei, sonst nichts") {
         Design.BUILT_IN.forEach { design ->
             val expected =
-                setOf(DesignFolder.MANIFEST, DesignFolder.TEMPLATE) + design.manifest.languages.map { DesignFolder.languageFileOf(it) }
+                setOf(Design.MANIFEST, DesignFolder.TEMPLATE) + design.manifest.languages.map { DesignFolder.languageFileOf(it) }
 
             withClue(design) {
                 designs
@@ -59,7 +59,7 @@ class DesignFolderTest : FunSpec({
         val source = designs.resolve("prag")
         val folder =
             DesignFolder.of(Design.PRAG) {
-                check(it != DesignFolder.MANIFEST) { "design.yaml gelesen" }
+                check(it != Design.MANIFEST) { "design.yaml gelesen" }
                 source.resolve(it).toFile().readText()
             }
 

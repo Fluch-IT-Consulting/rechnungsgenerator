@@ -12,7 +12,7 @@ object InvoiceRenderer {
 
     fun render(acceptedInvoice: AcceptedInvoice): RenderedInvoice {
         val calculated = acceptedInvoice.calculated
-        val template = Template.of(calculated.config.design, calculated.invoice.language)
+        val template = DesignFolder.of(calculated.config.design).template(calculated.invoice.language)
         val logo = includedLogo(template, acceptedInvoice)
         // includesLogo folgt aus dem Logo, nicht aus files: Dort liegt immer auch die Grundlage (#203).
         return RenderedInvoice(
