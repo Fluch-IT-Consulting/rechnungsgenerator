@@ -32,8 +32,8 @@ class LatexCompiler(private val luaLatex: LuaLatex) {
         writeSources(workingDir, jobName, sources)
         val last = typeset(workingDir, jobName, sources)
         // Gefragt wird das Protokoll des letzten Laufs: Aus ihm stammt das PDF.
-        last.overflowReport()?.let { throw TypesettingException(it) }
-        last.missingCharactersReport()?.let { throw TypesettingException(it) }
+        last.overflowReport()?.let { throw DroppedContentException(it) }
+        last.missingCharactersReport()?.let { throw DroppedContentException(it) }
         return CompiledPdf(pdfOrFail(workingDir, jobName), last.overflowHint(), rerunHint(last.log))
     }
 
@@ -53,10 +53,10 @@ class LatexCompiler(private val luaLatex: LuaLatex) {
                     luaLatex.run(workingDir, jobName, id, creationDate)
                 } catch (e: ToolTimeoutException) {
                     // Ein Satzfehler: Die Eingaben sind maskiert, hängen kann am ehesten ein Logo (#507).
-                    throw TypesettingException(e.message!!, e)
+                    throw LatexFailedException(e.message!!, e)
                 }
             log = run.log
-            if (run.failed) throw TypesettingException(Pass(jobName, log).errorReport())
+            if (run.failed) throw LatexFailedException(Pass(jobName, log).errorReport())
             passes++
         } while (needsAnotherPass(log) && passes < MAX_PASSES)
         return Pass(jobName, log)
@@ -215,7 +215,13 @@ class LatexCompiler(private val luaLatex: LuaLatex) {
 }
 
 /**
- * LuaLaTeX ist an den Quellen gescheitert oder hing. Nur hier kann das Logo schuld sein, nicht an Prüfer, XML oder
+ * Der Satz ist an den Quellen gescheitert. Nur hier kann das Logo schuld sein, nicht an Prüfer, XML oder
  * Einbetten; deshalb nennt `erzeuge` es allein bei diesem Typ (#491, #507).
  */
-class TypesettingException(message: String, cause: Throwable? = null) : ToolchainException(message, cause)
+sealed class TypesettingException(message: String, cause: Throwable? = null) : ToolchainException(message, cause)
+
+/** LuaLaTeX brach ab oder hing. Das trifft meist jedes Blatt eines Designs; `design pruefen` hört dann auf (#697). */
+class LatexFailedException(message: String, cause: Throwable? = null) : TypesettingException(message, cause)
+
+/** LuaLaTeX hat gesetzt, aber was übersteht oder der Schrift fehlt, fehlt im PDF (ADR-0040). Hängt oft an einem Blatt. */
+class DroppedContentException(message: String) : TypesettingException(message)

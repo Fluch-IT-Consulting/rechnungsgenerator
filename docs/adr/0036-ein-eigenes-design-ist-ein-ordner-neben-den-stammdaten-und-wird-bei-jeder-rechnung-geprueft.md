@@ -28,7 +28,12 @@ Geprüft wird ein eigenes Design in drei Stufen:
    Beispielrechnungen, je als PDF/A-1b und als E-Rechnung (#624). Ein
    Beispiel ohne `sprache` setzt es in jeder Sprache des Designs, eines in
    einer Währung, die das Design nicht nennt, gar nicht. Dazu kommt je
-   Sprache die Zeichenprobe aller Währungen des Designs (#664).
+   Sprache die Zeichenprobe aller Währungen des Designs (#664). Je Sprache
+   setzt es zuerst ein Blatt, das erste PDF/A-1b dieser Sprache. Bricht daran
+   `lualatex` ab oder hängt, endet `design pruefen` sofort mit genau diesem
+   Fehler; sonst setzt es die übrigen Blätter und sammelt die Befunde, auch
+   einen LaTeX-Fehler, der erst dort auftritt. Überlaufende Zeilen und
+   fehlende Zeichen brechen nie ab, sie hängen oft an einem Blatt (#697).
 
 Angelegt wird ein eigenes Design mit `design neu <name> --von <design>`, als
 Kopie eines eingebauten oder eigenen; `design liste` zeigt alle (#626).
@@ -120,6 +125,11 @@ Schrift-Cache. Gemessen am 01. und 02.12.2026 mit TeX Live 2026 (LuaHBTeX
   braucht einen Kurs (ADR-0027), Abschlags- und Schlussrechnung gehen in ihr
   gar nicht (ADR-0038). Die Zeichenprobe stellt jede Währung auf ein Blatt
   (#664).
+- **Abbruch beim ersten LaTeX-Fehler**, auf welchem Blatt auch immer. Ein
+  Fehler, der nur ein Blatt trifft, etwa nur mit Rabattspalte, verdeckte die
+  Befunde aller Blätter dahinter bis zum nächsten Lauf (#697).
+- **Nur ein Blatt vorweg.** Ein Fehler in einer Sprachdatei kostete weiter
+  alle Blätter dieser Sprache, bei drei Sprachen rund 20 (#697).
 
 ## Konsequenzen
 

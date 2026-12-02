@@ -12,6 +12,7 @@ import de.fluchitconsulting.rechnungsgenerator.core.model.withCurrencies
 import de.fluchitconsulting.rechnungsgenerator.pdf.render.Foundation
 import de.fluchitconsulting.rechnungsgenerator.pdf.render.Template
 import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.FakeTypesetter
+import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.LatexFailedException
 import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.LuaLatexTypesetter
 import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.Typesetter
 import de.fluchitconsulting.rechnungsgenerator.runCli
@@ -679,7 +680,9 @@ class GenerateCommandTest : FunSpec({
             val error =
                 shouldThrow<ToolchainException> {
                     generate(
-                        FakeTypesetter(typesettingFailure = "lualatex konnte Rechnung-R26-042.tex nicht übersetzen"),
+                        FakeTypesetter(
+                            typesettingFailure = { LatexFailedException("lualatex konnte Rechnung-R26-042.tex nicht übersetzen") },
+                        ),
                         "-o",
                         target("logo-kaputt"),
                         sellerConfigFile = sellerConfigWithLogo("prag"),
@@ -743,7 +746,9 @@ class GenerateCommandTest : FunSpec({
             val error =
                 shouldThrow<ToolchainException> {
                     generate(
-                        FakeTypesetter(typesettingFailure = "lualatex konnte Rechnung-R26-042.tex nicht übersetzen"),
+                        FakeTypesetter(
+                            typesettingFailure = { LatexFailedException("lualatex konnte Rechnung-R26-042.tex nicht übersetzen") },
+                        ),
                         "-o",
                         target("ohne-logo-kaputt"),
                     )
@@ -801,7 +806,8 @@ class GenerateCommandTest : FunSpec({
 
     // #507: Die Meldung zitiert Zeilen der .tex, und ohne den Schalter ist sie gelöscht.
     test("scheitert der Satz, sagt die Meldung, wo die Arbeitsdateien liegen oder wie sie liegen bleiben") {
-        val typesetter = FakeTypesetter(typesettingFailure = "lualatex konnte Rechnung-R26-042.tex nicht übersetzen")
+        val typesetter =
+            FakeTypesetter(typesettingFailure = { LatexFailedException("lualatex konnte Rechnung-R26-042.tex nicht übersetzen") })
 
         val withoutFlag =
             shouldThrow<ToolchainException> { generate(typesetter, "-o", inputDir.resolve("satz-ohne.pdf").toString()) }

@@ -237,7 +237,7 @@ class LatexCompilerTest : FunSpec({
     }
 
     test("hängt LuaLaTeX über die Zeitgrenze, ist das ein Satzfehler (#507)") {
-        val error = shouldThrow<TypesettingException> { typeset(FakeProcessRunner(FakeProcessRunner.Run(timedOut = true))) }
+        val error = shouldThrow<LatexFailedException> { typeset(FakeProcessRunner(FakeProcessRunner.Run(timedOut = true))) }
 
         error.message shouldBe "lualatex hat nach 2m nicht geantwortet und wurde abgebrochen."
     }
@@ -248,7 +248,7 @@ class LatexCompilerTest : FunSpec({
                 FakeProcessRunner.Run(exitCode = 1, files = mapOf("rechnung.log" to transcript("lualatex-abbruch.log"))),
             )
 
-        val error = shouldThrow<TypesettingException> { typeset(runner) }
+        val error = shouldThrow<LatexFailedException> { typeset(runner) }
 
         error.message!! shouldContain "Undefined control sequence"
         error.message!! shouldContain "gibtesnicht"
@@ -292,7 +292,8 @@ class LatexCompilerTest : FunSpec({
         test("bricht ab, obwohl LuaLaTeX Erfolg meldet, und nennt die Zeile aus dem Protokoll") {
             val runner = FakeProcessRunner(successfulRun(overflow))
 
-            val error = shouldThrow<TypesettingException> { typeset(runner) }
+            // Kein Abbruch von LuaLaTeX: design pruefen setzt danach weiter (#697).
+            val error = shouldThrow<DroppedContentException> { typeset(runner) }
 
             error.message!! shouldContain "mehr, als das Blatt fasst"
             error.message!! shouldContain "Overfull \\vbox (405.0pt too high)"
@@ -330,7 +331,7 @@ class LatexCompilerTest : FunSpec({
         test("bricht ab, obwohl LuaLaTeX Erfolg meldet, und nennt jedes Zeichen einmal, mit Codepunkt und Schrift") {
             val runner = FakeProcessRunner(successfulRun(missing))
 
-            val message = shouldThrow<TypesettingException> { typeset(runner) }.message!!
+            val message = shouldThrow<DroppedContentException> { typeset(runner) }.message!!
 
             message shouldContain "[texgyreheros-regular.otf]: П (U+041F), р (U+0440), и (U+0438), м (U+043C), е (U+0435), ✓ (U+2713)"
             message shouldContain "[texgyreheros-bold.otf]: С (U+0421), о (U+043E), ф (U+0444), и (U+0438), я (U+044F)"
