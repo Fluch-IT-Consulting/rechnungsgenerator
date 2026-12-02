@@ -141,7 +141,7 @@ Gründe stehen in #107, #304, #310, #312, #431, #432 und ADR-0049.
   `\input{sprache}` lädt und die Folgeseiten selbst setzt (ADR-0039); je
   Sprache eine Sprachdatei mit allen `\wort…`, jedem `\zeichen…` und
   `\eurobetrag` (ADR-0037, ADR-0038, ADR-0027); einer `design.yaml` mit `vertrag`,
-  Sprachen und den Wörtern, an denen das Pflichtangaben-Netz Lücken erkennt; ein
+  `sprachen`, `waehrungen` und den Wörtern, an denen das Pflichtangaben-Netz Lücken erkennt; ein
   Eintrag in `Design.BUILT_IN`; je Sprache ein Volltext als Vergleichsdatei;
   ein Eintrag mit den Seitenzahlen in `PflichtangabenRun.designs`.
 - **Neue Sprache** (ADR-0037): ein Wortlaut in jedem `when`. Kommt sie

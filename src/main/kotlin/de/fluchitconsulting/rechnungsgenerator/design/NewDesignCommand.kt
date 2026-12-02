@@ -18,8 +18,7 @@ import kotlin.io.path.createDirectories
 import kotlin.io.path.exists
 
 /**
- * `design neu`: eine Kopie eines Designs als eigenes neben den Stammdaten. Sie gehört danach ganz dem Nutzer; eine
- * Ableitung, die mit dem Vorbild mitwächse, gibt es nicht (#626).
+ * `design neu`: eine Kopie eines Designs als eigenes neben den Stammdaten (ADR-0036).
  */
 internal class NewDesignCommand : CoreCliktCommand(name = "neu") {
     override fun help(context: Context) =
