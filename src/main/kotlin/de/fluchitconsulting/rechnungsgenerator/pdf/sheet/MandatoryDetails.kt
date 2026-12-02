@@ -187,8 +187,8 @@ private fun Gaps.verifyItems(facts: Facts) {
     }
 }
 
-// Keine Pflichtangabe, weil schon im Entgelt berücksichtigt (Nr. 7); die
-// Spalte steht trotzdem genau dann, wenn eine Position einen Rabatt hat (#213).
+// Keine Pflichtangabe, weil schon im Entgelt berücksichtigt (Nr. 7); hat eine
+// Position Rabatt, steht er trotzdem da. Ohne Rabatt darf die Spalte stehen (#687).
 private fun Gaps.verifyDiscounts(facts: Facts) {
     with(facts) {
         calculated.lines.forEachIndexed { i, line ->
@@ -202,11 +202,7 @@ private fun Gaps.verifyDiscounts(facts: Facts) {
                 }
             }
         }
-        if (invoice.items.any { it.discount != null }) {
-            shows("Kopf der Rabattspalte", words.discountHeading)
-        } else {
-            lacks("Kopf der Rabattspalte", words.discountHeading)
-        }
+        if (invoice.items.any { it.discount != null }) shows("Kopf der Rabattspalte", words.discountHeading)
     }
 }
 

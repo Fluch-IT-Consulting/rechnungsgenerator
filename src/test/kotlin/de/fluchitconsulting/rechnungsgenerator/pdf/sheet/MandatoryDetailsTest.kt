@@ -59,9 +59,17 @@ class MandatoryDetailsTest : FunSpec({
             ("Schlusssatz" to Gap.Kind.Incomplete)
     }
 
-    // #665: Der Kopf der Rabattspalte steht nur, wenn eine Position Rabatt hat.
+    // #687: Ohne Rabatt darf ein Design die Spalte setzen und die Zellen leer lassen.
+    test("ein Kopf der Rabattspalte ohne Rabatt ist keine Lücke") {
+        val withDiscountColumn = sheet.editLines { lines -> lines.map { it.replace("EINZELPREIS BETRAG", "EINZELPREIS RABATT BETRAG") } }
+
+        withDiscountColumn.text shouldContain "RABATT"
+        MandatoryDetails.gapsIn(withDiscountColumn, calculated, hints).shouldBeEmpty()
+    }
+
+    // #665: Auf einem einseitigen Blatt steht kein Fortsetzungshinweis.
     context("ein Wort des Designs auch im Freitext der Rechnung") {
-        val introduction = "Der RABATT aus dem Angebot ist eingerechnet."
+        val introduction = "Fortsetzung auf der nächsten Seite folgt die Aufstellung der Stunden."
         val withIntroduction = CalculatedInvoice(calculated.invoice.copy(introduction = introduction), calculated.config)
         val sheetWithIntroduction =
             sheet.editLines { lines ->
@@ -73,13 +81,10 @@ class MandatoryDetailsTest : FunSpec({
         }
 
         test("wo das Design es setzt, meldet das Netz es weiter") {
-            val withDiscountColumn =
-                sheetWithIntroduction.editLines { lines ->
-                    lines.map { it.replace("EINZELPREIS BETRAG", "EINZELPREIS RABATT BETRAG") }
-                }
+            val withContinuationNote = sheetWithIntroduction.editLines { it + "Fortsetzung auf der nächsten Seite" }
 
-            MandatoryDetails.gapsIn(withDiscountColumn, withIntroduction, hints).map { it.detail to it.kind } shouldBe
-                listOf("Kopf der Rabattspalte" to Gap.Kind.Unexpected)
+            MandatoryDetails.gapsIn(withContinuationNote, withIntroduction, hints).map { it.detail to it.kind } shouldBe
+                listOf("Fortsetzungshinweis" to Gap.Kind.Unexpected)
         }
     }
 })
