@@ -81,7 +81,8 @@ internal class CheckDesignCommand(
             inWorkDir { dir ->
                 try {
                     val typesetPdf = invoicePdf.typeset(typesetter, dir)
-                    if (!typesetPdf.validation.valid) listOf(typesetPdf.validation.describe()) else invoicePdf.gapsIn(typesetPdf)
+                    if (!typesetPdf.validation.valid) return@inWorkDir listOf(typesetPdf.validation.describe())
+                    invoicePdf.gapsIn(typesetPdf).map { it.describe() }
                 } catch (e: ToolchainException) {
                     listOf(e.message.orEmpty())
                 }

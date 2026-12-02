@@ -325,9 +325,9 @@ Neue Einträge kommen mit dem Pull Request des Umbaus, der sie gefunden hat
   Funktionen und mindestens 11 Argumente primitiven Typs hat, und dann bei
   einem Anteil über 30 % aller Argumente. Eine Funktion ohne Argumente zählt
   bei den 7 mit, wie bei String Heavy Function Arguments. Primitiv sind
-  `String`, `Int`, `Long`, `Double`, `Boolean` und `Char`, nicht aber
-  `List<String>`, `BigDecimal`, `LocalDate` oder `Any`. Der Anteil zählt
-  Argumente, auch wenn die Meldung von „functions“ spricht.
+  `String`, `Int`, `Long`, `Double`, `Boolean` und `Char`, auch als
+  `vararg`, nicht aber `List<String>`, `BigDecimal`, `LocalDate` oder `Any`.
+  Der Anteil zählt Argumente, auch wenn die Meldung von „functions“ spricht.
 - **Grenzen:** Ausgemessen an Kotlin-Dateien aus einzeiligen Funktionen.
   Eine Datei aus Strings trägt oft beide Befunde, dann 9.38 statt 9.68.
 - **Mechanismus:** Wie beim Mindestmaß für String Heavy Function Arguments:
@@ -347,6 +347,13 @@ Neue Einträge kommen mit dem Pull Request des Umbaus, der sie gefunden hat
     Befund; 30.0 %, 29.7 % und 25 % nicht.
   - 11 Funktionen mit je einem `String` und einem `Path`: gemeldet als
     50 %.
+  - #677, `pdf/sheet/MandatoryDetails.kt`: Auf `main` stand die Datei mit
+    12 primitiven von 40 Argumenten genau auf 30.0 %, 10.0. Der Helfer
+    `wholeOnSomePage(detail: String, vararg spellings: String)` hob sie auf
+    14 von 42, gemeldet als 33 %, 9.68. Mit `expect(condition, detail, kind,
+    expected)` statt `expect(condition, gap)` waren es 15 von 44, gemeldet
+    als 34 %. Der Befund blieb: Den Helfer aufzulösen hätte dieselben drei
+    Zeilen an sechs Stellen wiederholt, nur um unter die Schwelle zu kommen.
 
 ### Dateien ohne Wert
 

@@ -4,6 +4,7 @@ import de.fluchitconsulting.rechnungsgenerator.core.accepted.AcceptedInvoice
 import de.fluchitconsulting.rechnungsgenerator.core.model.Design
 import de.fluchitconsulting.rechnungsgenerator.pdf.einvoice.CiiWriter
 import de.fluchitconsulting.rechnungsgenerator.pdf.render.InvoiceRenderer
+import de.fluchitconsulting.rechnungsgenerator.pdf.sheet.Gap
 import de.fluchitconsulting.rechnungsgenerator.pdf.sheet.MandatoryDetails
 import de.fluchitconsulting.rechnungsgenerator.pdf.sheet.Sheet
 import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.PdfSources
@@ -30,8 +31,8 @@ class InvoicePdf private constructor(
         workingDir: Path,
     ): TypesetPdf = typesetter.typeset(workingDir = workingDir, jobName = accepted.fileBaseName, sources = sources)
 
-    /** Was das Pflichtangaben-Netz im gesetzten PDF vermisst, je Lücke eine Zeile. */
-    fun gapsIn(pdf: TypesetPdf): List<String> =
+    /** Was das Pflichtangaben-Netz im gesetzten PDF vermisst. */
+    fun gapsIn(pdf: TypesetPdf): List<Gap> =
         MandatoryDetails.gapsIn(Sheet.read(pdf.pdf), accepted.calculated, design.manifest.check)
 
     companion object {
