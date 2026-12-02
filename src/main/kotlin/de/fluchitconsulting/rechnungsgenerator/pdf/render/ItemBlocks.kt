@@ -89,7 +89,7 @@ internal object ItemBlocks {
             ?: Latex.EMPTY
 
     /**
-     * Die Zahlungsfrist als Satz, für `prag` (#211). „ohne Abzug“ nur mit Skonto; „sofort“ und Skonto zusammen
+     * Das Zahlungsziel als Satz, für `prag` (#211). „ohne Abzug“ nur mit Skonto; „sofort“ und Skonto zusammen
      * gibt es nicht (SKONTOFRIST_NICHT_VOR_ZAHLUNGSZIEL).
      */
     fun paymentTermNote(calculatedInvoice: CalculatedInvoice): Latex {

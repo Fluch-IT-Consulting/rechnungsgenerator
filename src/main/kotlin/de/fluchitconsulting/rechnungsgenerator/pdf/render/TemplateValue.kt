@@ -76,7 +76,7 @@ enum class TemplateValue(
     ABSETZUNG(true),
 
     // Ein Satz aus Kotlin: „sofort“, „1 Tag“ und „x Tage“ gehen über \ifblank hinaus (#211). Siehe ZAHLUNGSANGABE.
-    ZAHLUNGSFRIST(false),
+    ZAHLUNGSZIELSATZ(false),
     SKONTO(true),
     BANKVERBINDUNG(true),
 
@@ -88,9 +88,9 @@ enum class TemplateValue(
 
     companion object {
         /**
-         * Einen von beiden setzt jede Vorlage: `helsinki` das Datum im Kopf, `prag` die Frist als Satz. Eine
+         * Einen von beiden setzt jede Vorlage: `helsinki` das Datum im Kopf, `prag` das Zahlungsziel als Satz. Eine
          * benannte Regel und keine allgemeine Liste von Gruppen, denn es gibt nur diesen einen Fall (#249).
          */
-        val ZAHLUNGSANGABE: Set<TemplateValue> = setOf(ZAHLUNGSZIEL, ZAHLUNGSFRIST)
+        val ZAHLUNGSANGABE: Set<TemplateValue> = setOf(ZAHLUNGSZIEL, ZAHLUNGSZIELSATZ)
     }
 }

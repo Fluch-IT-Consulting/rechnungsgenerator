@@ -14,8 +14,8 @@ hängt, steht an drei Orten:
   - Name des Dokuments, Pflichtsatz und Beschriftung des Zeitraums in
     `InvoiceType`;
   - der Vorgabegrund in `TaxCategory`, die Einheiten in `Unit`;
-  - Zahlungsfrist, Steuerhinweis und Skonto in `ItemBlocks`, die Absetzung
-    in `DeductionBlocks`;
+  - der Satz zum Zahlungsziel, Steuerhinweis und Skonto in `ItemBlocks`, die
+    Absetzung in `DeductionBlocks`;
   - die Vorgabe des Schlusssatzes in `SellerConfig`.
 
   Die Daten schreibt `DateFormat` für das Blatt und `PlainText` für das XML.

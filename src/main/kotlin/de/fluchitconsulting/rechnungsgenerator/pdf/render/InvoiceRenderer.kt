@@ -181,7 +181,7 @@ object InvoiceRenderer {
             TemplateValue.ABSETZUNG -> {
                 DeductionBlocks.deductionBlock(acceptedInvoice)
             }
-            TemplateValue.ZAHLUNGSFRIST -> {
+            TemplateValue.ZAHLUNGSZIELSATZ -> {
                 ItemBlocks.paymentTermNote(calculatedInvoice)
             }
             TemplateValue.SKONTO -> {

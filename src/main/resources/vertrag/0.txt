@@ -2,7 +2,7 @@ manifest vertrag pflicht
 manifest sprachen pflicht
 manifest waehrungen pflicht
 manifest pruefung pflicht
-manifest pruefung.zahlungsfrist-vor-schlusssatz
+manifest pruefung.zahlungszielsatz-vor-schlusssatz
 manifest pruefung.woerter pflicht
 manifest pruefung.woerter.*.faelligkeit pflicht
 manifest pruefung.woerter.*.bankverbindung
@@ -75,11 +75,11 @@ platzhalter <<ARTHINWEIS>> pflicht
 platzhalter <<STEUERHINWEISE>> pflicht
 platzhalter <<UMRECHNUNG>> pflicht
 platzhalter <<ABSETZUNG>> pflicht
-platzhalter <<ZAHLUNGSFRIST>>
+platzhalter <<ZAHLUNGSZIELSATZ>>
 platzhalter <<SKONTO>> pflicht
 platzhalter <<BANKVERBINDUNG>> pflicht
 platzhalter <<SCHLUSSSATZ>> pflicht
-zahlungsangabe <<ZAHLUNGSZIEL>> <<ZAHLUNGSFRIST>>
+zahlungsangabe <<ZAHLUNGSZIEL>> <<ZAHLUNGSZIELSATZ>>
 waehrung EUR mit \zeichenEUR
 waehrung USD mit \zeichenUSD
 waehrung GBP mit \zeichenGBP

@@ -60,9 +60,14 @@ lehnt das Programm ab und listet, was sich seither geändert hat; geprüft wird
 `vertrag` vor allen anderen Schlüsseln.
 
 **Vertrag 0 ist experimentell.** Jede neue Fassung darf eigene Designs
-brechen, und eine Migrationsnotiz gibt es noch nicht. Vertrag 1 mit
-Migrationsnotizen kommt, wenn es Nutzer gibt. README und Release-Notes nennen
-das Feature experimentell.
+brechen, und eine Migrationsnotiz gibt es noch nicht. Solange eigene Designs
+experimentell sind, wird die Version nicht gezählt: Eine Änderung schreibt
+`vertrag/0.txt` neu (#670). Ein altes Design scheitert dann nicht an
+`vertrag`, sondern an der Prüfung, die den alten Namen findet: einen
+unbekannten Schlüssel lehnt `YamlLoader` ab, einen unbekannten Platzhalter
+`TemplateCheck` mit Datei und Zeile. Ob die Version später steigt, wenn sich
+etwas Wesentliches ändert, wird entschieden, wenn sich die eigenen Designs
+bewährt haben. README und Release-Notes nennen das Feature experimentell.
 
 **Eine neue Währung lehnt nur Rechnungen in ihr ab.** Ein Design nennt unter
 `waehrungen`, wofür jede Sprachdatei ein Zeichen setzt; eine Rechnung in einer
@@ -101,10 +106,11 @@ aufrufen.
 
 ## Konsequenzen
 
-- **Jede Änderung am Vertrag macht `DesignContractTest` rot.** Dann steigt
-  `DesignContractVersions.CURRENT`, der neue Abdruck kommt unter
-  `vertrag/<CURRENT>.txt`, und `vertrag` in jeder `design.yaml` zieht nach.
-  Frühere Abdrücke bleiben.
+- **Jede Änderung am Vertrag macht `DesignContractTest` rot.** Solange der
+  Vertrag experimentell ist, schreibt sie `vertrag/0.txt` neu, und `vertrag`
+  in den `design.yaml` bleibt 0 (#670). Steigt die Version später, kommt der
+  neue Abdruck unter `vertrag/<CURRENT>.txt`, `vertrag` in jeder
+  `design.yaml` zieht nach, und frühere Abdrücke bleiben.
 - **`erzeuge` mit eigenem Design liest das PDF zurück.** Das kostet eine
   Textextraktion je Rechnung; die eingebauten sparen sie sich.
 - **Die Beispielrechnungen liegen zweimal**, unter `src/test/resources/` und

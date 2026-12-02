@@ -216,20 +216,20 @@ class TemplateTest : FunSpec({
 
         test("aus einer Gruppe genügt einer, gleich welcher") {
             // #211
-            val withoutPaymentInfo = required - TemplateValue.ZAHLUNGSZIEL - TemplateValue.ZAHLUNGSFRIST
+            val withoutPaymentInfo = required - TemplateValue.ZAHLUNGSZIEL - TemplateValue.ZAHLUNGSZIELSATZ
 
             templateOf(templateWith(withoutPaymentInfo + TemplateValue.ZAHLUNGSZIEL))
-            templateOf(templateWith(withoutPaymentInfo + TemplateValue.ZAHLUNGSFRIST))
+            templateOf(templateWith(withoutPaymentInfo + TemplateValue.ZAHLUNGSZIELSATZ))
         }
 
         test("fehlt eine Gruppe ganz, werden alle ihre Platzhalter genannt") {
             val error =
                 shouldThrow<InputFileException> {
-                    templateOf(templateWith(required - TemplateValue.ZAHLUNGSZIEL - TemplateValue.ZAHLUNGSFRIST))
+                    templateOf(templateWith(required - TemplateValue.ZAHLUNGSZIEL - TemplateValue.ZAHLUNGSZIELSATZ))
                 }
 
             error.message!! shouldContain "<<ZAHLUNGSZIEL>>"
-            error.message!! shouldContain "<<ZAHLUNGSFRIST>>"
+            error.message!! shouldContain "<<ZAHLUNGSZIELSATZ>>"
         }
 
         test("die Angaben der Stammdaten darf eine Vorlage weglassen") {
@@ -266,6 +266,13 @@ class TemplateTest : FunSpec({
 
             error.message!! shouldContain "vorlage.tex, Zeile ${lines + 1}: "
             error.message!! shouldContain "<<FRIMA>>"
+        }
+
+        test("der alte Platzhalter <<ZAHLUNGSFRIST>> wird mit Datei und Zeile genannt (#670)") {
+            val error = shouldThrow<InputFileException> { templateOf("$body\n<<ZAHLUNGSFRIST>>") }
+
+            error.message!! shouldContain "vorlage.tex, Zeile ${lines + 1}: "
+            error.message!! shouldContain "<<ZAHLUNGSFRIST>>"
         }
 
         test("Kommentarzeilen zählen mit, denn die Zeile ist die der Datei") {

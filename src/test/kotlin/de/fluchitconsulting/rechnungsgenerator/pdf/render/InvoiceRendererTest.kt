@@ -604,9 +604,9 @@ class InvoiceRendererTest : FunSpec({
         }
     }
 
-    context("Zahlungsfrist") {
+    context("Zahlungsziel als Satz") {
         // #211; die Stammdaten des Tests haben 14 Tage.
-        fun paymentTerm(invoice: Invoice): String = valueOf(TemplateValue.ZAHLUNGSFRIST, invoice)
+        fun paymentTerm(invoice: Invoice): String = valueOf(TemplateValue.ZAHLUNGSZIELSATZ, invoice)
 
         test("mehrere Tage ab Rechnungsdatum") {
             paymentTerm(testInvoice()) shouldBe "\\hinweisabsatz{Die Zahlung ist 14 Tage nach Rechnungsdatum fällig.}"
@@ -655,18 +655,18 @@ class InvoiceRendererTest : FunSpec({
             valueOf(TemplateValue.ZEITRAUM_BESCHRIFTUNG, english()) shouldBe "Service period"
         }
 
-        test("die Zahlungsfrist in allen drei Formen") {
-            valueOf(TemplateValue.ZAHLUNGSFRIST, english()) shouldBe
+        test("das Zahlungsziel als Satz in allen drei Formen") {
+            valueOf(TemplateValue.ZAHLUNGSZIELSATZ, english()) shouldBe
                 "\\hinweisabsatz{Payment is due 14 days after the invoice date.}"
-            valueOf(TemplateValue.ZAHLUNGSFRIST, english(paymentTermDaysOverride = 1)) shouldBe
+            valueOf(TemplateValue.ZAHLUNGSZIELSATZ, english(paymentTermDaysOverride = 1)) shouldBe
                 "\\hinweisabsatz{Payment is due 1 day after the invoice date.}"
-            valueOf(TemplateValue.ZAHLUNGSFRIST, english(paymentTermDaysOverride = 0)) shouldBe
+            valueOf(TemplateValue.ZAHLUNGSZIELSATZ, english(paymentTermDaysOverride = 0)) shouldBe
                 "\\hinweisabsatz{Payment is due immediately.}"
         }
 
         // "in full" wie das "Due in full by" im Kopf von helsinki (#406).
-        test("die Zahlungsfrist mit Skonto") {
-            valueOf(TemplateValue.ZAHLUNGSFRIST, english(skonto = listOf(SkontoTier(rate = Percent("2"), days = 7)))) shouldBe
+        test("das Zahlungsziel als Satz mit Skonto") {
+            valueOf(TemplateValue.ZAHLUNGSZIELSATZ, english(skonto = listOf(SkontoTier(rate = Percent("2"), days = 7)))) shouldBe
                 "\\hinweisabsatz{Payment is due in full 14 days after the invoice date.}"
         }
 

@@ -374,10 +374,10 @@ private fun Gaps.verifyClosingLine(facts: Facts) {
             showsOnPage(page, "Grußformel beim Schlusssatz", greeting)
             showsOnPage(page, "Name beim Schlusssatz", config.ownerName)
         }
-        // Ohne Skonto ist die Zahlungsfrist der Satz direkt vor dem Schlusssatz.
+        // Ohne Skonto steht der Satz zum Zahlungsziel direkt vor dem Schlusssatz.
         val paymentTermLast = dueDate != null && invoice.skonto.isEmpty()
         if (hints.paymentTermBeforeClosingLine && paymentTermLast) {
-            showsOnPage(page, "Zahlungsfrist beim Schlusssatz", words.dueDateLabel)
+            showsOnPage(page, "Zahlungsziel beim Schlusssatz", words.dueDateLabel)
         }
     }
 }

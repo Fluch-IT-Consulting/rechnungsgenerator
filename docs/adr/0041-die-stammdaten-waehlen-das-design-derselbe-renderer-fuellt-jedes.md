@@ -40,7 +40,7 @@ verschieden aus, nur weil einer ihn vergaß.
 Angabe des Briefbogens und nicht als Zahlungsaufforderung, wie `helsinki` mit
 der IBAN in seiner Fußzeile. `\bankblock` ist in `prag` definiert und leer;
 der Renderer ruft ihn weiter nur bei `requestsPayment` auf. Ob ein Dokument
-zur Zahlung auffordert, zeigt dort allein die Zahlungsfrist.
+zur Zahlung auffordert, zeigt dort allein der Satz zum Zahlungsziel.
 
 **Je Rechnungsart der Inhalt, je Design und Sprache das Satzbild** (#204).
 Eine Vergleichsdatei mit der ganzen Vorlage je Art änderte sich bei jeder

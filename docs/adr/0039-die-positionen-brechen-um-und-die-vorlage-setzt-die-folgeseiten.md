@@ -21,10 +21,10 @@ Was auf jeder Seite gilt, gilt für jedes Design:
   Bankverbindung dürfen auf die nächste Seite rutschen.
 - **Schlusssatz, Gruß und Name bleiben beisammen** und rutschen nur
   gemeinsam. Ein Design ohne Gruß hängt den Schlusssatz an den Satz davor,
-  in `prag` an die Zahlungsfrist, beim Storno an den Pflichtsatz.
+  in `prag` an den Satz zum Zahlungsziel, beim Storno an den Pflichtsatz.
 - **Kein fachlicher Satz unter den Summen bricht über zwei Seiten**:
-  Pflichtsatz, Zahlungsfrist, Skonto, der Satz zum ausgeglichenen Restbetrag
-  und jeder Hinweis auf eine Steuerbefreiung. Zwischen zwei Sätzen darf die
+  Pflichtsatz, der Satz zum Zahlungsziel, Skonto, der Satz zum ausgeglichenen
+  Restbetrag und jeder Hinweis auf eine Steuerbefreiung. Zwischen zwei Sätzen darf die
   Seite brechen, in einem nicht.
 - **Eine einseitige Rechnung** hat keine Seitenzahl und keinen
   Fortsetzungshinweis.
@@ -101,8 +101,8 @@ Beispielen im Build, für ein eigenes bei jedem `erzeuge` (ADR-0036).
 - **Auf der Seite der letzten Position** den Gesamtbetrag; Schlusssatz,
   Gruß und Name auf einer Seite.
 - **Jeden fachlichen Satz ganz auf einer Seite**: Befreiungsgrund samt dem
-  Entgelt, mit dem sein Satz beginnt, Pflichtsatz, Zahlungsfrist, Skonto mit
-  allen Stufen und den Satz zum ausgeglichenen Restbetrag.
+  Entgelt, mit dem sein Satz beginnt, Pflichtsatz, den Satz zum Zahlungsziel,
+  Skonto mit allen Stufen und den Satz zum ausgeglichenen Restbetrag.
 - **Die Seitenzahl jeder Beispieldatei** steht je Design in
   `PflichtangabenRun.designs`, nachgemessen und nicht hergeleitet; jede
   andere hat eine Seite. So fällt auch eine gewöhnliche Rechnung auf, die
@@ -138,8 +138,8 @@ Satzbild; die Prüfung bleibt dann richtig, trifft den Fall aber nicht mehr.
 - **Ein neues Design** setzt die Folgeseiten selbst; die Liste oben ist die
   Checkliste, und das Netz prüft sie. Unter `pruefung` in seiner
   `design.yaml` nennt es die Wörter, an denen das Netz Seitenzahl,
-  Fortsetzungshinweis und Spaltenkopf erkennt, und ob die Zahlungsfrist vor
-  dem Schlusssatz steht (ADR-0036).
+  Fortsetzungshinweis und Spaltenkopf erkennt, und ob der Satz zum
+  Zahlungsziel vor dem Schlusssatz steht (ADR-0036).
 - **Die Seitenzahlen der Beispiele** sind eine weitere Vergleichsgröße, die
   mit dem Satzbild neu gemessen wird.
 

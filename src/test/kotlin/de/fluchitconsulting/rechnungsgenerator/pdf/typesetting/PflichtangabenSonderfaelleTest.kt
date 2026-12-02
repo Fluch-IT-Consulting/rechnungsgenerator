@@ -77,7 +77,7 @@ class PflichtangabenSonderfaelleTest : FunSpec({
             sheet.shows("Skonto", "For payment by 21 August 2026, an early payment discount of 2%")
             if (design.hints.paymentTermBeforeClosingLine) {
                 sheet.shows(
-                    "Zahlungsfrist",
+                    "Zahlungsziel",
                     "Payment is due in full 14 days after the invoice date.",
                 )
             }
