@@ -39,6 +39,15 @@ class OwnDesignsTest : FunSpec({
         design.manifest shouldBe Design.PRAG.manifest
     }
 
+    test("fehlt seine design.yaml, sagt die Meldung es wie bei den anderen Dateien des Designs (#675)") {
+        val file = sellerConfigWith("eigenes")
+        val folder = file.resolveSibling("designs/eigenes").createDirectories()
+
+        val error = shouldThrow<InputFileException> { YamlLoader.loadSellerConfig(file) }
+
+        error.message shouldBe "Dem Design eigenes fehlt ${folder.toAbsolutePath().normalize().resolve("design.yaml")}."
+    }
+
     test("ein Mangel seiner design.yaml fällt schon beim Laden der Stammdaten auf (#674)") {
         val file = sellerConfigWith("eigenes")
         ownDesign(file, "eigenes", resource("designs/prag/design.yaml").replace(Regex("waehrungen: \\[.*]"), "waehrungen: []"))

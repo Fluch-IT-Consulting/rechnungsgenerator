@@ -2,7 +2,10 @@ package de.fluchitconsulting.rechnungsgenerator.pdf.render
 
 import de.fluchitconsulting.rechnungsgenerator.core.model.Design
 import de.fluchitconsulting.rechnungsgenerator.core.model.DesignContractVersions
+import de.fluchitconsulting.rechnungsgenerator.core.model.DesignName
 import de.fluchitconsulting.rechnungsgenerator.core.model.InputFileException
+import de.fluchitconsulting.rechnungsgenerator.core.model.SourceText
+import de.fluchitconsulting.rechnungsgenerator.core.model.YamlLoader
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FunSpec
@@ -15,13 +18,9 @@ import kotlin.io.path.readText
 
 private val pragManifest = Path.of("src/main/resources/designs/prag/design.yaml").readText()
 
-private fun pragFor(contract: String) =
-    DesignFolder.of(Design.PRAG) {
-        when (it) {
-            DesignFolder.MANIFEST -> pragManifest.replace("vertrag: ${DesignContractVersions.CURRENT}", "vertrag: $contract")
-            else -> error("$it nicht erwartet")
-        }
-    }
+private fun parse(manifest: String) = YamlLoader.parseDesignManifest(DesignName.of("prag"), SourceText("prag/design.yaml", manifest))
+
+private fun pragFor(contract: String) = parse(pragManifest.replace("vertrag: ${DesignContractVersions.CURRENT}", "vertrag: $contract"))
 
 /** #622 */
 class DesignContractTest : FunSpec({
@@ -39,7 +38,7 @@ class DesignContractTest : FunSpec({
     }
 
     test("jedes eingebaute Design ist für die jetzige Version geschrieben") {
-        Design.BUILT_IN.forEach { withClue(it) { DesignFolder.builtIn(it).manifest.contract shouldBe DesignContractVersions.CURRENT } }
+        Design.BUILT_IN.forEach { withClue(it) { it.manifest.contract shouldBe DesignContractVersions.CURRENT } }
     }
 
     test("die Änderungen nennen, was neu ist und was entfällt") {
@@ -60,7 +59,7 @@ class DesignContractTest : FunSpec({
     test("vertrag fehlt, ist das Manifest unvollständig") {
         val error =
             shouldThrow<InputFileException> {
-                DesignFolder.of(Design.PRAG) { pragManifest.replace(Regex("vertrag: \\d+\n"), "") }
+                parse(pragManifest.replace(Regex("vertrag: \\d+\n"), ""))
             }
 
         error.message!! shouldContain "vertrag"

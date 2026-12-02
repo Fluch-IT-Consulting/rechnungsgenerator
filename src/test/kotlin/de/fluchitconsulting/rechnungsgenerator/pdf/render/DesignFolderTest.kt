@@ -23,9 +23,8 @@ class DesignFolderTest : FunSpec({
 
     test("ein Ordner enthält Manifest, Vorlage und je Sprache eine Sprachdatei, sonst nichts") {
         Design.BUILT_IN.forEach { design ->
-            val folder = DesignFolder.builtIn(design)
             val expected =
-                setOf(DesignFolder.MANIFEST, DesignFolder.TEMPLATE) + folder.manifest.languages.map { DesignFolder.languageFileOf(it) }
+                setOf(DesignFolder.MANIFEST, DesignFolder.TEMPLATE) + design.manifest.languages.map { DesignFolder.languageFileOf(it) }
 
             withClue(design) {
                 designs
@@ -38,9 +37,8 @@ class DesignFolderTest : FunSpec({
     }
 
     test("eine Sprache, die das Manifest nicht nennt, ist ein Eingabefehler") {
-        val manifest = Path.of("src/main/resources/designs/prag/design.yaml").toFile().readText()
-        val german = manifest.replace("sprachen: [de-DE, en-GB, en-US]", "sprachen: [de-DE]")
-        val folder = DesignFolder.of(Design.PRAG) { if (it == DesignFolder.MANIFEST) german else error("$it nicht erwartet") }
+        val german = Design.Own("nur-deutsch", Path.of("nur-deutsch"), Design.PRAG.manifest.copy(languages = listOf(Language.GERMAN)))
+        val folder = DesignFolder.of(german) { error("$it nicht erwartet") }
 
         val error = shouldThrow<InputFileException> { folder.template(Language.BRITISH_ENGLISH) }
 
@@ -49,18 +47,22 @@ class DesignFolderTest : FunSpec({
     }
 
     test("ein Mangel der Vorlage nennt die Datei samt Ordner") {
-        val manifest = Path.of("src/main/resources/designs/prag/design.yaml").toFile().readText()
-        val folder =
-            DesignFolder.of(Design.PRAG) {
-                when (it) {
-                    DesignFolder.MANIFEST -> manifest
-                    else -> ""
-                }
-            }
+        val folder = DesignFolder.of(Design.PRAG) { "" }
 
         val error = shouldThrow<InputFileException> { folder.template(Language.GERMAN) }
 
         error.message!! shouldContain "prag/vorlage.tex: "
         error.message!! shouldContain "prag/de-de.tex: "
+    }
+
+    test("die design.yaml liest der Ordner nicht, das Manifest trägt schon das Design (#675)") {
+        val source = designs.resolve("prag")
+        val folder =
+            DesignFolder.of(Design.PRAG) {
+                check(it != DesignFolder.MANIFEST) { "design.yaml gelesen" }
+                source.resolve(it).toFile().readText()
+            }
+
+        folder.template(Language.GERMAN)
     }
 })

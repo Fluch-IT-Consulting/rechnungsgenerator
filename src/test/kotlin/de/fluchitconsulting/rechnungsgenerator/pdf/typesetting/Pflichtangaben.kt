@@ -8,7 +8,6 @@ import de.fluchitconsulting.rechnungsgenerator.core.model.YamlLoader
 import de.fluchitconsulting.rechnungsgenerator.core.values.Currency
 import de.fluchitconsulting.rechnungsgenerator.core.values.Language
 import de.fluchitconsulting.rechnungsgenerator.core.values.Money
-import de.fluchitconsulting.rechnungsgenerator.pdf.render.DesignFolder
 import de.fluchitconsulting.rechnungsgenerator.pdf.render.InvoiceRenderer
 import de.fluchitconsulting.rechnungsgenerator.pdf.sheet.MandatoryDetails
 import de.fluchitconsulting.rechnungsgenerator.pdf.sheet.Sheet
@@ -43,7 +42,7 @@ data class Design(
     val pages: Map<String, Int>,
 ) {
     val check: DesignCheck =
-        DesignFolder.builtIn(checkNotNull(BuiltInDesign.BUILT_IN.find { it.name == name })).manifest.check
+        checkNotNull(BuiltInDesign.BUILT_IN.find { it.name == name }).manifest.check
 }
 
 /**
