@@ -6,8 +6,11 @@ import de.fluchitconsulting.rechnungsgenerator.RechnungsgeneratorCommand
 import de.fluchitconsulting.rechnungsgenerator.core.model.Design
 import de.fluchitconsulting.rechnungsgenerator.core.model.InputFileException
 import de.fluchitconsulting.rechnungsgenerator.core.model.copyOfBuiltIn
+import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.DroppedContentException
 import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.FakeTypesetter
+import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.LatexFailedException
 import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.LuaLatexTypesetter
+import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.PdfSources
 import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.Toolchain
 import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.TypesetterFactory
 import de.fluchitconsulting.rechnungsgenerator.toolchain.ToolchainException
@@ -16,6 +19,8 @@ import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.ints.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
@@ -123,6 +128,92 @@ class CheckDesignCommandTest : FunSpec({
         shouldThrow<ToolchainException> { command.parse(arrayOf("pruefen", "nur-franken", "-s", sellerConfig.toString())) }
 
         output.map { it.substringBefore(":") } shouldContainExactly listOf("Zeichenprobe de-DE (PDF/A-1b)")
+    }
+
+    context("ein Blatt je Sprache vorweg: Scheitert daran lualatex, hört design pruefen auf (#697)") {
+        // Deutsch und Englisch, in Euro: Der Vorlauf setzt rechnung de-DE und rechnung en-GB, beide als PDF/A-1b.
+        fun failingCheck(
+            name: String,
+            typesetter: FakeTypesetter,
+            examples: List<String> = EXAMPLES,
+        ): Pair<List<String>, ToolchainException> {
+            copyOf(Design.HELSINKI, name, languages = "[de-DE, en-GB]", currencies = "[EUR]")
+            val output = mutableListOf<String>()
+            val command = DesignCommand({ typesetter }, examples)
+            command.context { echoMessage = { _, message, _, _ -> output += message.toString() } }
+            val error = shouldThrow<ToolchainException> { command.parse(arrayOf("pruefen", name, "-s", sellerConfig.toString())) }
+            return output to error
+        }
+
+        fun latexFailure() = LatexFailedException("lualatex konnte Rechnung.tex nicht übersetzen:\n\n! Undefined control sequence.")
+
+        // Die erste Zeile jeder Sprachdatei nennt ihre Sprache.
+        fun inEnglish(sources: PdfSources) =
+            sources.files
+                .getValue("sprache.tex")
+                .decodeToString()
+                .lineSequence()
+                .first()
+                .contains("en-GB")
+
+        test("scheitert es in jeder Sprache, endet es nach dem ersten Blatt und nennt Blatt und Meldung einmal") {
+            var sheets = 0
+
+            val (output, error) =
+                failingCheck(
+                    "kaputt",
+                    FakeTypesetter(typesettingFailure = {
+                        sheets++
+                        latexFailure()
+                    }),
+                )
+
+            sheets shouldBe 1
+            output shouldBe emptyList()
+            error.message!! shouldContain "Das Design kaputt besteht die Prüfung nicht. Schon rechnung de-DE (PDF/A-1b) lässt sich"
+            error.message!!.split("Undefined control sequence") shouldHaveSize 2
+        }
+
+        test("scheitert es nur an einer Sprachdatei, endet es mit dem Vorlauf, ohne die übrigen Blätter zu setzen") {
+            val (output, error) =
+                failingCheck("englisch-kaputt", FakeTypesetter(typesettingFailure = { if (inEnglish(it)) latexFailure() else null }))
+
+            output shouldContainExactly listOf("rechnung de-DE (PDF/A-1b): in Ordnung")
+            error.message!! shouldContain "Schon rechnung en-GB (PDF/A-1b) lässt sich nicht setzen"
+        }
+
+        test("ein LaTeX-Fehler nach dem Vorlauf wird mit ungültigem PDF/A gesammelt, und es setzt weiter") {
+            val typesetter =
+                FakeTypesetter(valid = false, typesettingFailure = { if (it.einvoice != null) latexFailure() else null })
+
+            val (output, error) = failingCheck("e-rechnung-kaputt", typesetter, examples = listOf("rechnung"))
+
+            // Die Zeilen in der Reihenfolge des Satzes, die Befunde in der geplanten.
+            output.map { it.substringBefore(":") } shouldContainExactly
+                listOf(
+                    "rechnung de-DE (PDF/A-1b)",
+                    "rechnung en-GB (PDF/A-1b)",
+                    "rechnung de-DE (PDF/A-3u)",
+                    "rechnung en-GB (PDF/A-3u)",
+                    "Zeichenprobe de-DE (PDF/A-1b)",
+                    "Zeichenprobe en-GB (PDF/A-1b)",
+                )
+            val message = error.message!!
+            message shouldContain "rechnung de-DE (PDF/A-3u):\n  lualatex konnte Rechnung.tex nicht übersetzen"
+            message shouldContain "rechnung de-DE (PDF/A-1b):\n  "
+            message shouldContain "Datei ist keine PDF/A"
+            message.indexOf("rechnung de-DE (PDF/A-3u):") shouldBeLessThan message.indexOf("rechnung en-GB (PDF/A-1b):")
+        }
+
+        test("überlaufende Zeilen und fehlende Zeichen brechen nicht ab, auch im Vorlauf nicht") {
+            val typesetter = FakeTypesetter(typesettingFailure = { DroppedContentException("Diese Zeichen fehlten im PDF") })
+
+            val (output, error) = failingCheck("zeichen-fehlen", typesetter, examples = listOf("rechnung"))
+
+            output shouldHaveSize 6
+            output.forEach { it shouldContain "1 Befund(e)" }
+            error.message!!.split("Diese Zeichen fehlten im PDF") shouldHaveSize 7
+        }
     }
 
     test("ohne Namen das Design aus den Stammdaten") {

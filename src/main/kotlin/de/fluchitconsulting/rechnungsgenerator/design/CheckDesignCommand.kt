@@ -17,11 +17,13 @@ import de.fluchitconsulting.rechnungsgenerator.core.model.packagedResource
 import de.fluchitconsulting.rechnungsgenerator.core.values.Language
 import de.fluchitconsulting.rechnungsgenerator.pdf.CurrencySample
 import de.fluchitconsulting.rechnungsgenerator.pdf.InvoicePdf
+import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.LatexFailedException
 import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.TypesetPdf
 import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.Typesetter
 import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.TypesetterFactory
 import de.fluchitconsulting.rechnungsgenerator.toolchain.ToolchainException
 import de.fluchitconsulting.rechnungsgenerator.toolchain.validation.BuiltInPdfAValidator
+import de.fluchitconsulting.rechnungsgenerator.toolchain.validation.PdfAProfile
 import java.io.IOException
 import java.nio.file.Path
 import kotlin.io.path.createTempDirectory
@@ -29,7 +31,8 @@ import kotlin.io.path.createTempDirectory
 /**
  * `design pruefen`: setzt jede mitgelieferte Beispielrechnung im Design, in jeder seiner Sprachen, als PDF/A-1b und
  * als E-Rechnung, denn PDF/A-3u kann anders brechen (#624); dazu je Sprache die Zeichenprobe seiner Währungen (#664).
- * Geprüft wird wie bei `erzeuge`: PDF/A und das Pflichtangaben-Netz.
+ * Geprüft wird wie bei `erzeuge`: PDF/A und das Pflichtangaben-Netz. Je Sprache setzt es ein Blatt vorweg; scheitert
+ * daran lualatex, hört es auf (#697).
  */
 internal class CheckDesignCommand(
     private val typesetterFor: TypesetterFactory,
@@ -56,17 +59,43 @@ internal class CheckDesignCommand(
         // Jede Sprache hat ihre Zeichenprobe, und YamlLoader lehnt leere sprachen und waehrungen ab: So setzt jedes
         // Design mindestens ein Blatt, auch wenn kein Beispiel in seine Sprachen und Währungen passt (#664).
         val sheets = examplesIn(config) + currencySamplesIn(config)
+        val vorlauf = vorlaufOf(sheets, design, typesetter)
         val failures =
             sheets.mapNotNull { sheet ->
                 when (sheet) {
                     is Planned.Rejected -> sheet.failure
-                    is Planned.Proof -> check(typesetter, sheet)
+                    is Planned.Proof -> if (sheet in vorlauf) vorlauf[sheet] else check(typesetter, sheet)
                 }
             }
         if (failures.isNotEmpty()) {
             throw ToolchainException("Das Design $design besteht die Prüfung nicht:\n\n" + failures.joinToString("\n\n"))
         }
         echo("Das Design $design besteht die Prüfung.")
+    }
+
+    /**
+     * Je Sprache das erste PDF/A-1b-Blatt, gesetzt wie jedes andere. Bricht lualatex ab oder hängt, träfe das meist
+     * jedes weitere Blatt dieser Sprache: Dann hört das Kommando auf (#697).
+     */
+    private fun vorlaufOf(
+        sheets: List<Planned>,
+        design: Design,
+        typesetter: Typesetter,
+    ): Map<Planned.Proof, String?> {
+        val proofs = sheets.filterIsInstance<Planned.Proof>()
+        return design.manifest.languages
+            .mapNotNull { language -> proofs.firstOrNull { it.language == language && it.profile == PdfAProfile.PDFA_1B } }
+            .associateWith { proof ->
+                try {
+                    check(typesetter, proof, abortsOnLatexFailure = true)
+                } catch (e: LatexFailedException) {
+                    throw ToolchainException(
+                        "Das Design $design besteht die Prüfung nicht. Schon ${proof.label} lässt sich nicht setzen, " +
+                            "die übrigen Blätter bleiben ungesetzt:\n\n${e.message}",
+                        e,
+                    )
+                }
+            }
     }
 
     private fun examplesIn(config: SellerConfig): List<Planned> =
@@ -77,7 +106,7 @@ internal class CheckDesignCommand(
                 accept(label, CalculatedInvoice(invoice.copy(language = language), config)) { accepted ->
                     listOf(false, true).map { zugferd ->
                         val invoicePdf = InvoicePdf.of(accepted, eInvoice = zugferd)
-                        Planned.Proof("$label (${invoicePdf.profile.label})", invoicePdf::typeset) { typesetPdf ->
+                        Planned.Proof(label, language, invoicePdf.profile, invoicePdf::typeset) { typesetPdf ->
                             invoicePdf.gapsIn(typesetPdf).map { it.describe() }
                         }
                     }
@@ -105,7 +134,7 @@ internal class CheckDesignCommand(
             val invoice = base.copy(language = language, currency = currencies.first())
             accept(label, CalculatedInvoice(invoice, config)) { accepted ->
                 val sample = CurrencySample.of(accepted, currencies)
-                listOf(Planned.Proof("$label (${sample.profile.label})", sample::typeset, sample::deviationsIn))
+                listOf(Planned.Proof(label, language, sample.profile, sample::typeset, sample::deviationsIn))
             }
         }
     }
@@ -125,10 +154,14 @@ internal class CheckDesignCommand(
             }
         }
 
-    /** `null`, wenn das Blatt besteht; sonst, woran es scheitert. Die Zeile je Blatt geht auf stdout. */
+    /**
+     * `null`, wenn das Blatt besteht; sonst, woran es scheitert. Die Zeile je Blatt geht auf stdout. Eine
+     * [LatexFailedException] wirft es mit [abortsOnLatexFailure] weiter, statt sie als Befund zu sammeln.
+     */
     private fun check(
         typesetter: Typesetter,
         proof: Planned.Proof,
+        abortsOnLatexFailure: Boolean = false,
     ): String? {
         val problems =
             inWorkDir { dir ->
@@ -137,6 +170,7 @@ internal class CheckDesignCommand(
                     if (!typesetPdf.validation.valid) return@inWorkDir listOf(typesetPdf.validation.describe())
                     proof.problemsIn(typesetPdf)
                 } catch (e: ToolchainException) {
+                    if (abortsOnLatexFailure && e is LatexFailedException) throw e
                     listOf(e.message.orEmpty())
                 }
             }
@@ -168,10 +202,14 @@ internal class CheckDesignCommand(
         ) : Planned
 
         class Proof(
-            val label: String,
+            sheet: String,
+            val language: Language,
+            val profile: PdfAProfile,
             val typeset: (Typesetter, Path) -> TypesetPdf,
             val problemsIn: (TypesetPdf) -> List<String>,
-        ) : Planned
+        ) : Planned {
+            val label = "$sheet (${profile.label})"
+        }
     }
 
     private companion object {

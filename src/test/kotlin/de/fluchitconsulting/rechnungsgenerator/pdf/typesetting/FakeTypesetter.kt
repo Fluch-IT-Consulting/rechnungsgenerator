@@ -10,7 +10,8 @@ import kotlin.io.path.copyTo
 /** Merkt sich seinen Aufruf: Das Arbeitsverzeichnis legt das Kommando selbst an und nennt es niemandem. */
 class FakeTypesetter(
     private val valid: Boolean = true,
-    private val typesettingFailure: String? = null,
+    // Je Blatt, denn design pruefen setzt viele, und ein Fehler kann an einer Sprache hängen (#697).
+    private val typesettingFailure: (PdfSources) -> TypesettingException? = { null },
     // Ein Werkzeug scheitert, aber nicht am Satz: Prüfer, XML, Einbetten (#491).
     private val failure: String? = null,
     // Bricht den Vertrag der Naht absichtlich (#300).
@@ -36,7 +37,7 @@ class FakeTypesetter(
         this.workingDir = workingDir
         this.jobName = jobName
         this.sources = sources
-        if (typesettingFailure != null) throw TypesettingException(typesettingFailure)
+        typesettingFailure(sources)?.let { throw it }
         if (failure != null) throw ToolchainException(failure)
         if (ioFailure != null) throw IOException(ioFailure)
         // Der Name, den LuaLatexTypesetter dem eingebetteten PDF gibt (#390).
