@@ -13,31 +13,35 @@ import java.nio.file.Path
 sealed class Design {
     abstract val name: String
 
-    /** Gelesen beim ersten Zugriff; ein Mangel darin ist ein Eingabefehler wie einer der Stammdaten. */
-    val manifest: DesignManifest by lazy { YamlLoader.loadDesignManifest(this) }
+    // Gelesen, wo das Design entsteht, und nicht erst in einer Regel (#674).
+    abstract val manifest: DesignManifest
 
     final override fun toString(): String = name
 
     class BuiltIn internal constructor(
         override val name: String,
+        override val manifest: DesignManifest,
     ) : Design()
 
     data class Own(
         override val name: String,
         val folder: Path,
+        override val manifest: DesignManifest,
     ) : Design()
 
     companion object {
         const val MANIFEST = "design.yaml"
 
-        val HELSINKI = BuiltIn("helsinki")
+        val HELSINKI = loadBuiltIn("helsinki")
 
-        val PRAG = BuiltIn("prag")
+        val PRAG = loadBuiltIn("prag")
 
         /** Die Designs im Paket, je ein Ordner unter `/designs/` im Klassenpfad. */
         val BUILT_IN: List<BuiltIn> = listOf(HELSINKI, PRAG)
 
         fun builtIn(name: DesignName): BuiltIn? = BUILT_IN.find { it.name == name.value }
+
+        private fun loadBuiltIn(name: String): BuiltIn = BuiltIn(name, YamlLoader.loadBuiltInManifest(DesignName.of(name)))
     }
 }
 
@@ -53,7 +57,8 @@ value class DesignName private constructor(
         // Nur, was als Ordnername überall gilt und kein Pfad ist: kein `/`, kein `..`.
         private val NAME = Regex("[a-z0-9][a-z0-9_-]*")
 
-        val HELSINKI = DesignName(Design.HELSINKI.name)
+        // Nicht über Design.HELSINKI: Design liest beim Laden seine Manifeste und braucht dafür DesignName.
+        val HELSINKI = DesignName("helsinki")
 
         fun of(name: String): DesignName {
             val normalized = name.trim().lowercase()

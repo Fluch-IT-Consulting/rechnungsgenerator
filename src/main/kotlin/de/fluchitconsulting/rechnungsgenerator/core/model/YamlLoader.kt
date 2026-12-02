@@ -54,22 +54,20 @@ object YamlLoader {
     fun loadInvoice(path: Path): Invoice = read(path, ::parseInvoice)
 
     fun parseDesignManifest(
-        design: Design,
+        design: DesignName,
         source: SourceText,
     ): DesignManifest = parse(source) { decodeDesignManifest(design, it) }
 
-    /** Ein eingebautes Design aus dem Klassenpfad, ein eigenes aus seinem Ordner. */
-    fun loadDesignManifest(design: Design): DesignManifest =
-        when (design) {
-            is Design.BuiltIn -> {
-                val name = "${design.name}/${Design.MANIFEST}"
-                val text = checkNotNull(YamlLoader::class.java.getResource("/designs/$name")) { "$name fehlt im Paket" }.readText()
-                parseDesignManifest(design, SourceText(name, text))
-            }
-            is Design.Own -> {
-                read(design.folder.resolve(Design.MANIFEST)) { decodeDesignManifest(design, it) }
-            }
-        }
+    fun loadBuiltInManifest(design: DesignName): DesignManifest {
+        val name = "$design/${Design.MANIFEST}"
+        val text = checkNotNull(YamlLoader::class.java.getResource("/designs/$name")) { "$name fehlt im Paket" }.readText()
+        return parseDesignManifest(design, SourceText(name, text))
+    }
+
+    fun loadOwnDesign(
+        name: DesignName,
+        folder: Path,
+    ): Design.Own = Design.Own(name.value, folder, read(folder.resolve(Design.MANIFEST)) { decodeDesignManifest(name, it) })
 
     /** Jeder Fehler nennt die Datei: kaml nennt nur den Schlüssel, und `erzeuge` liest zwei Dateien. */
     private fun <T> read(path: Path, parse: (String) -> T): T {
@@ -94,7 +92,7 @@ object YamlLoader {
 
     // Das Netz prüft jede Sprache, die das Design spricht; ohne ihre Wörter erkennte es keine fehlende Angabe.
     private fun decodeDesignManifest(
-        design: Design,
+        design: DesignName,
         text: String,
     ): DesignManifest {
         DesignContractVersions.check(design, decodeLenient(ContractHeader.serializer(), text).contract)

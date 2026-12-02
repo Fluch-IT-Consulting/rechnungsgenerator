@@ -27,7 +27,7 @@ object DesignContractVersions {
      * nicht nur, welcher Schlüssel fehlt. Keine Kompatibilitätsschicht, jede Version darf brechen (#619).
      */
     internal fun check(
-        design: Design,
+        design: DesignName,
         contract: Int,
     ) {
         if (contract == CURRENT) return

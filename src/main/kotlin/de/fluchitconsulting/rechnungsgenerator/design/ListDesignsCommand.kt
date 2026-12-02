@@ -38,16 +38,18 @@ internal class ListDesignsCommand : CoreCliktCommand(name = "liste") {
             } catch (e: InputFileException) {
                 return "${folder.name}: wird nicht geladen, kein gültiger Designname"
             }
-        return when (val design = OwnDesigns.find(sellerConfig, name)) {
+        val found =
+            try {
+                OwnDesigns.find(sellerConfig, name)
+            } catch (e: InputFileException) {
+                return "${folder.name}: fehlerhaft. ${e.message}"
+            }
+        return when (found) {
             is Design.BuiltIn -> {
                 "${folder.name}: wird nicht geladen, das eingebaute Design gleichen Namens geht vor"
             }
             is Design.Own -> {
-                try {
-                    describe(design)
-                } catch (e: InputFileException) {
-                    "${folder.name}: fehlerhaft. ${e.message}"
-                }
+                describe(found)
             }
             // Nur, wo das Dateisystem Groß- und Kleinschreibung unterscheidet: Gesucht wird der Name in Kleinbuchstaben.
             null -> {
