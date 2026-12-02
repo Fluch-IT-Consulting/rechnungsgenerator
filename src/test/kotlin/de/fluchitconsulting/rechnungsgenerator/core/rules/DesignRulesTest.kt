@@ -11,19 +11,11 @@ import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.string.shouldContain
 import java.nio.file.Path
-import kotlin.io.path.createTempDirectory
-import kotlin.io.path.readText
-import kotlin.io.path.writeText
 
 /** #625 */
 class DesignRulesTest : FunSpec({
 
-    val onlyEuro =
-        createTempDirectory("nur-euro").let { folder ->
-            val manifest = Path.of("src/main/resources/designs/prag/design.yaml").readText()
-            folder.resolve(Design.MANIFEST).writeText(manifest.replace(Regex("waehrungen: \\[.*]"), "waehrungen: [EUR]"))
-            Design.Own("nur-euro", folder)
-        }
+    val onlyEuro = Design.Own("nur-euro", Path.of("nur-euro"), Design.PRAG.manifest.copy(currencies = listOf(Currency.EUR)))
 
     fun calculated(
         design: Design,

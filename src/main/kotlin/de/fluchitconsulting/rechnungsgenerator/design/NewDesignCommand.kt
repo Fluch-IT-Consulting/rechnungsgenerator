@@ -36,7 +36,7 @@ internal class NewDesignCommand : CoreCliktCommand(name = "neu") {
 
     override fun run() {
         val sellerConfig = sellerConfigOf(configFile)
-        val newName = newName(sellerConfig)
+        val newName = newName()
         val source = OwnDesigns.designNamed(sellerConfig, template)
         val target = OwnDesigns.folderOf(sellerConfig, newName)
         if (target.exists()) {
@@ -49,16 +49,16 @@ internal class NewDesignCommand : CoreCliktCommand(name = "neu") {
         echo("Hinweis: Mit design: $newName in den Stammdaten setzt erzeuge damit; design pruefen $newName prüft es.")
     }
 
-    private fun newName(sellerConfig: Path): DesignName {
+    private fun newName(): DesignName {
         val newName = OwnDesigns.named(name)
-        when (OwnDesigns.find(sellerConfig, newName)) {
-            // Sonst entstünde ein Ordner, den erzeuge nie lädt (#619).
-            is Design.BuiltIn -> throw InputFileException(
+        // Sonst entstünde ein Ordner, den erzeuge nie lädt (#619).
+        if (Design.builtIn(newName) != null) {
+            throw InputFileException(
                 "Ein eingebautes Design heißt schon $newName; ein eigenes dieses Namens würde nie geladen. " +
                     "Wähle einen anderen Namen.",
             )
-            is Design.Own, null -> return newName
         }
+        return newName
     }
 
     // Ein halb kopiertes Design bleibt nicht liegen: Ein zweiter Versuch fände den Ordner sonst schon vor.

@@ -17,17 +17,36 @@ private fun sellerConfigWith(design: String): Path =
         it.writeText(resource("stammdaten.yaml") + "design: $design\n")
     }
 
+// Ein eigenes Design mit der design.yaml von prag; der Rest des Ordners zählt erst beim Satz.
+private fun ownDesign(
+    sellerConfig: Path,
+    name: String,
+    manifest: String = resource("designs/prag/design.yaml"),
+): Path =
+    sellerConfig.resolveSibling("designs/$name").createDirectories().also { it.resolve(Design.MANIFEST).writeText(manifest) }
+
 /** #625 */
 class OwnDesignsTest : FunSpec({
 
     test("ein eigenes Design liegt unter designs/<name>/ neben den Stammdaten") {
         val file = sellerConfigWith("eigenes")
-        val folder = file.resolveSibling("designs/eigenes").createDirectories()
+        val folder = ownDesign(file, "eigenes")
 
         val design = YamlLoader.loadSellerConfig(file).design
 
         design.name shouldBe "eigenes"
         design.shouldBeInstanceOf<Design.Own>().folder shouldBe folder.toAbsolutePath().normalize()
+        design.manifest shouldBe Design.PRAG.manifest
+    }
+
+    test("ein Mangel seiner design.yaml fällt schon beim Laden der Stammdaten auf (#674)") {
+        val file = sellerConfigWith("eigenes")
+        ownDesign(file, "eigenes", resource("designs/prag/design.yaml").replace(Regex("waehrungen: \\[.*]"), "waehrungen: []"))
+
+        val error = shouldThrow<InputFileException> { YamlLoader.loadSellerConfig(file) }
+
+        error.message!! shouldContain "designs/eigenes/design.yaml konnte nicht gelesen werden"
+        error.message!! shouldContain "waehrungen: Ein Design setzt mindestens eine Währung."
     }
 
     test("fehlt sein Ordner, nennt die Meldung, wo er liegen müsste, und die eingebauten") {

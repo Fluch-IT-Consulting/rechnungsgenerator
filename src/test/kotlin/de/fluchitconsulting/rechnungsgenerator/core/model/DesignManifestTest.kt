@@ -5,7 +5,6 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
-import java.nio.file.Path
 
 private fun manifest(
     languages: String = "[de-DE]",
@@ -28,7 +27,7 @@ private fun manifest(
 
 private fun parse(text: String) =
     YamlLoader.parseDesignManifest(
-        Design.Own("muster", Path.of("muster")),
+        DesignName.of("muster"),
         SourceText("muster/design.yaml", text),
     )
 

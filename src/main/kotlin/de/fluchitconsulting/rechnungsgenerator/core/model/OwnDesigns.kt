@@ -32,13 +32,16 @@ internal object OwnDesigns {
         name: DesignName,
     ): Path = folderBeside(sellerConfig).resolve(name.value)
 
-    /** Das eingebaute geht vor (ADR-0036); sonst das eigene unter `designs/<name>/`, falls es dort liegt. */
+    /**
+     * Das eingebaute geht vor (ADR-0036); sonst das eigene unter `designs/<name>/`, falls es dort liegt. Dessen
+     * `design.yaml` wird dabei gelesen, ein Mangel darin ist eine [InputFileException] (#674).
+     */
     fun find(
         sellerConfig: Path,
         name: DesignName,
     ): Design? =
         Design.builtIn(name)
-            ?: folderOf(sellerConfig, name).takeIf { it.isDirectory() }?.let { Design.Own(name.value, it) }
+            ?: folderOf(sellerConfig, name).takeIf { it.isDirectory() }?.let { YamlLoader.loadOwnDesign(name, it) }
 
     fun resolve(
         sellerConfig: Path,
