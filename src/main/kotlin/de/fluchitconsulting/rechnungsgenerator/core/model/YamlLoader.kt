@@ -53,18 +53,6 @@ object YamlLoader {
 
     fun loadInvoice(path: Path): Invoice = read(path, ::parseInvoice)
 
-    /**
-     * Ein Design gesucht wie das in den Stammdaten unter [sellerConfig] eingetragene, aber nach [name] (#624): ein
-     * eingebautes oder eines unter `designs/<name>/` neben ihnen.
-     */
-    fun loadDesign(
-        sellerConfig: Path,
-        name: String,
-    ): Design {
-        val designName = OwnDesigns.named(name)
-        return OwnDesigns.resolve(sellerConfig, read(sellerConfig, ::decodeSellerConfig).copy(designName = designName)).design
-    }
-
     fun parseDesignManifest(
         design: Design,
         source: SourceText,

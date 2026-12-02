@@ -49,10 +49,20 @@ internal object OwnDesigns {
         return when (val design = find(sellerConfig, name)) {
             is Design.BuiltIn -> config.copy(design = design, shadowedDesign = folder.takeIf { it.isDirectory() })
             is Design.Own -> config.copy(design = design)
-            null -> throw InputFileException(
-                "Die Stammdaten $sellerConfig nennen unter design '$name'. Eingebaut sind: $builtInNames; " +
-                    "ein eigenes Design dieses Namens läge unter $folder, dort ist aber keines.",
-            )
+            null -> throw InputFileException("Die Stammdaten $sellerConfig nennen unter design '$name'. ${missing(folder)}")
         }
     }
+
+    /** Ein Design nach seinem Namen, etwa von der Kommandozeile; von den Stammdaten zählt nur ihr Ort (#673). */
+    fun designNamed(
+        sellerConfig: Path,
+        name: String,
+    ): Design {
+        val designName = named(name)
+        return find(sellerConfig, designName)
+            ?: throw InputFileException("Ein Design '$designName' gibt es nicht. ${missing(folderOf(sellerConfig, designName))}")
+    }
+
+    private fun missing(folder: Path): String =
+        "Eingebaut sind: $builtInNames; ein eigenes Design dieses Namens läge unter $folder, dort ist aber keines."
 }
