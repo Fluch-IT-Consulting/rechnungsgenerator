@@ -11,7 +11,7 @@ waehrungen: [EUR, USD, GBP, PLN, CZK, RON, SEK, NOK, CHF]
 # Was das Pflichtangaben-Netz über das Design wissen muss. prag setzt keine
 # Überschrift über die Bankverbindung und keinen Gruß.
 pruefung:
-  zahlungsfrist-vor-schlusssatz: true
+  zahlungszielsatz-vor-schlusssatz: true
   woerter:
     de-DE:
       faelligkeit: Die Zahlung ist

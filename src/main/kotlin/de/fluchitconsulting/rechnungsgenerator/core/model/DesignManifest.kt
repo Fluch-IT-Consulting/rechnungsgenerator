@@ -26,8 +26,8 @@ fun currencySymbolOf(currency: Currency): String = "zeichen${currency.name}"
 /** Was das Pflichtangaben-Netz über ein Design wissen muss und am PDF nicht ablesen kann. */
 @Serializable
 data class MandatoryDetailsHints(
-    // Die Zahlungsfrist ist der Satz direkt vor dem Schlusssatz, wie in prag; helsinki setzt sie in den Kopf.
-    @SerialName("zahlungsfrist-vor-schlusssatz") val paymentTermBeforeClosingLine: Boolean = false,
+    // Der Satz zum Zahlungsziel steht direkt vor dem Schlusssatz, wie in prag; helsinki setzt das Datum in den Kopf.
+    @SerialName("zahlungszielsatz-vor-schlusssatz") val paymentTermBeforeClosingLine: Boolean = false,
     @SerialName("woerter") val words: Map<Language, DesignWords>,
 )
 

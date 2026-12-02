@@ -154,9 +154,10 @@ Gründe stehen in #107, #304, #310, #312, #431, #432 und ADR-0049.
   Sprachdatei (#625).
 - **Vertrag der Designs** (#622): Ändert sich, was ein Design voraussetzt
   (Makro, Platzhalter, Währung, Sprache, Grundlage), wird `DesignContractTest`
-  rot. Dann `DesignContractVersions.CURRENT` anheben, den neuen Abdruck als
-  `src/main/resources/vertrag/<CURRENT>.txt` ablegen und `vertrag` in jeder
-  `design.yaml` nachziehen; frühere Abdrücke bleiben, wie sie sind.
+  rot. Solange eigene Designs experimentell sind, bleibt
+  `DesignContractVersions.CURRENT` bei 0: den neuen Abdruck als
+  `src/main/resources/vertrag/0.txt` ablegen, `vertrag` in den `design.yaml`
+  bleibt (#670, ADR-0036).
 
 ### E-Rechnung und Werkzeuge
 

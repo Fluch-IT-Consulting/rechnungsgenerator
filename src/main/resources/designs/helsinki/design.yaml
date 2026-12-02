@@ -11,7 +11,7 @@ waehrungen: [EUR, USD, GBP, PLN, CZK, RON, SEK, NOK, CHF]
 # Was das Pflichtangaben-Netz über das Design wissen muss. Geschrieben, wie der
 # Text aus dem PDF zurückkommt: Die Spaltenköpfe setzt helsinki in Versalien.
 pruefung:
-  zahlungsfrist-vor-schlusssatz: false
+  zahlungszielsatz-vor-schlusssatz: false
   woerter:
     de-DE:
       faelligkeit: Zahlbar ohne Abzug bis

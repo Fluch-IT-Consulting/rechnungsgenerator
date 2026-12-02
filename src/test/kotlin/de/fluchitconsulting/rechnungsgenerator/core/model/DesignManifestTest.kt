@@ -84,4 +84,11 @@ class DesignManifestTest : FunSpec({
     test("ein unbekannter Schlüssel wird abgelehnt") {
         shouldThrow<InputFileException> { parse(manifest(extra = "farbe: blau")) }.message!! shouldContain "farbe"
     }
+
+    // Vertrag 0 kennt keine Übergangszeit: Ein Design mit dem Schlüssel von vor #670 scheitert an genau ihm.
+    test("der alte Schlüssel zahlungsfrist-vor-schlusssatz wird abgelehnt und genannt (#670)") {
+        val old = manifest().replace("pruefung:\n", "pruefung:\n  zahlungsfrist-vor-schlusssatz: true\n")
+
+        shouldThrow<InputFileException> { parse(old) }.message!! shouldContain "zahlungsfrist-vor-schlusssatz"
+    }
 })

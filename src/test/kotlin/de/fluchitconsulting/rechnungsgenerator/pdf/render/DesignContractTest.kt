@@ -25,8 +25,7 @@ private fun pragFor(contract: String) = parse(pragManifest.replace("vertrag: ${D
 class DesignContractTest : FunSpec({
 
     test("der Abdruck des Vertrags gleicht dem seiner Version") {
-        // Rot heißt: Der Vertrag hat sich geändert. Dann DesignContractVersions.CURRENT anheben und den neuen Abdruck
-        // als src/main/resources/vertrag/<CURRENT>.txt ablegen; die früheren bleiben, wie sie sind.
+        // Rot heißt: Der Vertrag hat sich geändert. Was dann zu tun ist, steht in CLAUDE.md („Vertrag der Designs“).
         withClue("Abdruck jetzt:\n" + DesignContract.fingerprint().joinToString("\n")) {
             DesignContractVersions.fingerprintOf(DesignContractVersions.CURRENT) shouldBe DesignContract.fingerprint()
         }
