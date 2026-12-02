@@ -4,6 +4,8 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldNotContain
+import io.kotest.matchers.string.shouldStartWith
 import java.nio.file.Path
 import kotlin.io.path.createDirectories
 import kotlin.io.path.createSymbolicLinkPointingTo
@@ -71,6 +73,24 @@ class RootTest : FunSpec({
         failure.message!! shouldContain invoice.parent.toString()
         failure.message!! shouldContain Root.FOLDER
         failure.message!! shouldContain Root.SELLER_CONFIG
+        failure.message!! shouldContain "einrichten"
+        failure.message!! shouldContain "-s"
+    }
+
+    test("ab einem Verzeichnis zählt es selbst und jedes darüber") {
+        val archive = archive()
+
+        Root.ofDirectory(archive).directory shouldBe archive
+        Root.ofDirectory(archive.resolve("2026").createDirectories()).directory shouldBe archive
+    }
+
+    test("ab einem Verzeichnis nennt die Meldung ohne Wurzel das Verzeichnis und keine Datei (#676)") {
+        val withoutRoot = createTempDirectory("wurzel-test")
+
+        val failure = shouldThrow<InputFileException> { Root.ofDirectory(withoutRoot) }
+
+        failure.message!! shouldStartWith "Es gibt keine Stammdaten: Weder im Arbeitsverzeichnis $withoutRoot noch"
+        failure.message!! shouldNotContain Root.SELLER_CONFIG + " gibt es"
         failure.message!! shouldContain "einrichten"
         failure.message!! shouldContain "-s"
     }
