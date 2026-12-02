@@ -18,7 +18,7 @@ class PflichtangabenArtenTest : FunSpec({
         designs.map { it.name } shouldBe
             de.fluchitconsulting.rechnungsgenerator.core.model.Design.BUILT_IN
                 .map { it.name }
-        designs.forEach { design -> withClue(design.name) { design.check.words.keys shouldBe Language.entries.toSet() } }
+        designs.forEach { design -> withClue(design.name) { design.hints.words.keys shouldBe Language.entries.toSet() } }
     }
 
     for (design in designs) {

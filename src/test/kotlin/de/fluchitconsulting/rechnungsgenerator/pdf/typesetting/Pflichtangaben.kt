@@ -2,7 +2,7 @@ package de.fluchitconsulting.rechnungsgenerator.pdf.typesetting
 
 import de.fluchitconsulting.rechnungsgenerator.core.accepted.accepted
 import de.fluchitconsulting.rechnungsgenerator.core.calculation.CalculatedInvoice
-import de.fluchitconsulting.rechnungsgenerator.core.model.DesignCheck
+import de.fluchitconsulting.rechnungsgenerator.core.model.MandatoryDetailsHints
 import de.fluchitconsulting.rechnungsgenerator.core.model.TaxCategory
 import de.fluchitconsulting.rechnungsgenerator.core.model.YamlLoader
 import de.fluchitconsulting.rechnungsgenerator.core.values.Currency
@@ -41,8 +41,8 @@ data class Design(
     val sellerConfig: Path,
     val pages: Map<String, Int>,
 ) {
-    val check: DesignCheck =
-        checkNotNull(BuiltInDesign.BUILT_IN.find { it.name == name }).manifest.check
+    val hints: MandatoryDetailsHints =
+        checkNotNull(BuiltInDesign.BUILT_IN.find { it.name == name }).manifest.mandatoryDetailsHints
 }
 
 /**
@@ -132,7 +132,7 @@ class PflichtangabenRun {
             // #480, #493: Beides meldet das Kommando nur als Hinweis.
             output.filter { "über den Rand" in it } shouldBe emptyList()
             output.filter { "noch einen weiteren" in it } shouldBe emptyList()
-            withClue("Zurückgelesen:\n${sheet.text}") { MandatoryDetails.gapsIn(sheet, calculated, design.check) shouldBe emptyList() }
+            withClue("Zurückgelesen:\n${sheet.text}") { MandatoryDetails.gapsIn(sheet, calculated, design.hints) shouldBe emptyList() }
         }
         return Typeset(calculated, sheet)
     }

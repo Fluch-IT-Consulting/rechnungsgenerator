@@ -33,7 +33,7 @@ class InvoicePdf private constructor(
 
     /** Was das Pflichtangaben-Netz im gesetzten PDF vermisst. */
     fun gapsIn(pdf: TypesetPdf): List<Gap> =
-        MandatoryDetails.gapsIn(Sheet.read(pdf.pdf), accepted.calculated, design.manifest.check)
+        MandatoryDetails.gapsIn(Sheet.read(pdf.pdf), accepted.calculated, design.manifest.mandatoryDetailsHints)
 
     companion object {
         /** Mit [eInvoice] bettet der Satz das XML ein; kann der CiiWriter eine Angabe nicht schreiben, bricht er hier ab. */

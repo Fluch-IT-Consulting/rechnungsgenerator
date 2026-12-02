@@ -28,17 +28,17 @@ class MandatoryDetailsTest : FunSpec({
             YamlLoader.loadInvoice(Path.of("src/test/resources/rechnung.yaml")),
             YamlLoader.loadSellerConfig(Path.of("src/test/resources/stammdaten.yaml")),
         )
-    val check = Design.HELSINKI.manifest.check
+    val hints = Design.HELSINKI.manifest.mandatoryDetailsHints
     val sheet = Sheet.read(Path.of("src/test/resources/rechnung-a1b.pdf"))
 
     test("auf einer vollständigen Rechnung findet das Netz keine Lücke") {
-        withClue(sheet.text) { MandatoryDetails.gapsIn(sheet, calculated, check).shouldBeEmpty() }
+        withClue(sheet.text) { MandatoryDetails.gapsIn(sheet, calculated, hints).shouldBeEmpty() }
     }
 
     test("fehlt eine Angabe, nennt die Lücke sie samt jeder erwarteten Schreibweise") {
         val withoutVatId = sheet.withoutLines { "USt-IdNr." in it }
 
-        val gap = MandatoryDetails.gapsIn(withoutVatId, calculated, check).single()
+        val gap = MandatoryDetails.gapsIn(withoutVatId, calculated, hints).single()
 
         gap.detail to gap.kind shouldBe ("Steuernummer oder USt-IdNr." to Gap.Kind.Missing)
         listOf("DE123456788", "DE 123 456 788", "257/123/45678").forEach { gap.expected shouldContain it }
@@ -47,7 +47,7 @@ class MandatoryDetailsTest : FunSpec({
     test("jede Lücke auf einmal, nicht nur die erste") {
         val withoutBank = sheet.withoutLines { "IBAN" in it || "BIC" in it }
 
-        MandatoryDetails.gapsIn(withoutBank, calculated, check).map { it.detail to it.kind } shouldContainAll
+        MandatoryDetails.gapsIn(withoutBank, calculated, hints).map { it.detail to it.kind } shouldContainAll
             listOf("IBAN" to Gap.Kind.Missing, "BIC" to Gap.Kind.Missing)
     }
 
@@ -55,7 +55,7 @@ class MandatoryDetailsTest : FunSpec({
         val closingLine = calculated.config.closingLine(calculated.invoice.language)
         val twoPagesWithoutClosingLine = Sheet(listOf(sheet.text.replace(closingLine, ""), ""))
 
-        MandatoryDetails.gapsIn(twoPagesWithoutClosingLine, calculated, check).map { it.detail to it.kind } shouldContain
+        MandatoryDetails.gapsIn(twoPagesWithoutClosingLine, calculated, hints).map { it.detail to it.kind } shouldContain
             ("Schlusssatz" to Gap.Kind.Incomplete)
     }
 
@@ -69,7 +69,7 @@ class MandatoryDetailsTest : FunSpec({
             }
 
         test("im Freitext ist es keine Lücke") {
-            MandatoryDetails.gapsIn(sheetWithIntroduction, withIntroduction, check).shouldBeEmpty()
+            MandatoryDetails.gapsIn(sheetWithIntroduction, withIntroduction, hints).shouldBeEmpty()
         }
 
         test("wo das Design es setzt, meldet das Netz es weiter") {
@@ -78,7 +78,7 @@ class MandatoryDetailsTest : FunSpec({
                     lines.map { it.replace("EINZELPREIS BETRAG", "EINZELPREIS RABATT BETRAG") }
                 }
 
-            MandatoryDetails.gapsIn(withDiscountColumn, withIntroduction, check).map { it.detail to it.kind } shouldBe
+            MandatoryDetails.gapsIn(withDiscountColumn, withIntroduction, hints).map { it.detail to it.kind } shouldBe
                 listOf("Kopf der Rabattspalte" to Gap.Kind.Unexpected)
         }
     }

@@ -18,7 +18,7 @@ import kotlin.io.path.readText
  */
 class DesignFolder private constructor(
     val design: Design,
-    private val read: (String) -> TemplateFile,
+    private val load: (String) -> TemplateFile,
     private val files: Map<String, ByteArray> = emptyMap(),
 ) {
     // Das Manifest liest nur YamlLoader, einmal je Design (#675).
@@ -31,7 +31,7 @@ class DesignFolder private constructor(
                     manifest.languages.joinToString() + ".",
             )
         }
-        return Template.of(read(TEMPLATE), read(languageFileOf(language)), files, manifest.currencies)
+        return Template.of(load(TEMPLATE), load(languageFileOf(language)), files, manifest.currencies)
     }
 
     companion object {
@@ -55,13 +55,13 @@ class DesignFolder private constructor(
 
         fun builtIn(design: Design.BuiltIn): DesignFolder = of(design) { resource("/designs/${design.name}/$it") }
 
-        /** [read] liefert den Text einer Datei des Ordners, benannt relativ zu ihm. */
+        /** [load] liefert den Text einer Datei des Ordners, benannt relativ zu ihm. */
         internal fun of(
             design: Design,
             files: Map<String, ByteArray> = emptyMap(),
-            read: (String) -> String,
+            load: (String) -> String,
         ): DesignFolder {
-            val file = { name: String -> TemplateFile(pathOf(design, name), read(name)) }
+            val file = { name: String -> TemplateFile(pathOf(design, name), load(name)) }
             return DesignFolder(design, file, files)
         }
 
