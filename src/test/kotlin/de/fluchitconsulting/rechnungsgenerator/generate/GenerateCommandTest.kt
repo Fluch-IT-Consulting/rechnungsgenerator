@@ -26,6 +26,7 @@ import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainInOrder
+import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.ints.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
@@ -173,10 +174,13 @@ class GenerateCommandTest : FunSpec({
             error.message!! shouldNotContain "kaputt.yaml"
         }
 
-        test("eine Datei unter dateien/ darf keinen Namen tragen, den der Satz selbst belegt") {
-            listOf(Foundation.FILE_NAME, Template.LANGUAGE_FILE_NAME, "logo.tex").forEach { reserved ->
+        test("eine Datei unter dateien/ darf keinen Namen tragen, den der Satz selbst belegt, in keiner Schreibweise") {
+            // Groß geschrieben landeten sie auf macOS in derselben Datei wie klein geschrieben (#668).
+            val reservedNames =
+                listOf(Foundation.FILE_NAME, Template.LANGUAGE_FILE_NAME, "logo.tex", "GRUNDLAGE.sty", "Sprache.tex", "Logo.tex")
+            reservedNames.forEachIndexed { i, reserved ->
                 withClue(reserved) {
-                    val name = "belegt-${reserved.substringBefore('.')}"
+                    val name = "belegt-$i"
                     copyOf(Design.HELSINKI, name)
                     root
                         .resolve("designs/$name/dateien")
@@ -197,6 +201,24 @@ class GenerateCommandTest : FunSpec({
                     error.message!! shouldContain reserved
                 }
             }
+        }
+
+        test("versteckte Dateien unter dateien/ gehen nicht in den Satz und ändern das PDF nicht (#668)") {
+            copyOf(Design.HELSINKI, "mit-ds-store")
+            val files = root.resolve("designs/mit-ds-store/dateien").createDirectories()
+            files.resolve("marke.tex").writeText("\\tikz{}")
+            val without = FakeTypesetter()
+            generate(without, "-o", root.resolve("ohne-ds-store.pdf").toString(), sellerConfigFile = sellerConfigWith("mit-ds-store"))
+
+            files.resolve(".DS_Store").writeText("a")
+            val with = FakeTypesetter()
+            generate(with, "-o", root.resolve("mit-ds-store.pdf").toString(), sellerConfigFile = sellerConfigWith("mit-ds-store"))
+
+            val withSources = checkNotNull(with.sources)
+            val withoutSources = checkNotNull(without.sources)
+            withSources.files.keys shouldNotContain ".DS_Store"
+            withSources.files.keys shouldBe withoutSources.files.keys
+            withSources.tex shouldBe withoutSources.tex
         }
 
         test("ein Verzeichnis unter dateien/ wird abgelehnt") {

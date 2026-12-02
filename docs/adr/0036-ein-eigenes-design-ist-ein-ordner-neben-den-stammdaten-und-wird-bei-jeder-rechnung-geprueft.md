@@ -14,7 +14,8 @@ Ordner hat dieselbe Form wie ein eingebautes Design im Paket (#621):
 - `vorlage.tex` und je Sprache eine Sprachdatei wie `de-de.tex`;
 - optional `dateien/` mit Schriften und TikZ-Fragmenten, die beim Satz neben
   der Vorlage liegen. `grundlage.sty`, `sprache.tex` und `logo.*` belegt der
-  Satz selbst (#625).
+  Satz selbst (#625), in jeder Schreibweise. Versteckte Dateien wie eine
+  `.DS_Store` bleiben draußen (#668).
 
 Geprüft wird ein eigenes Design in drei Stufen:
 
