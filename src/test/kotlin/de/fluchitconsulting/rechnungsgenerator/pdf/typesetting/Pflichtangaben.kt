@@ -5,6 +5,7 @@ import de.fluchitconsulting.rechnungsgenerator.core.calculation.CalculatedInvoic
 import de.fluchitconsulting.rechnungsgenerator.core.model.MandatoryDetailsHints
 import de.fluchitconsulting.rechnungsgenerator.core.model.TaxCategory
 import de.fluchitconsulting.rechnungsgenerator.core.model.YamlLoader
+import de.fluchitconsulting.rechnungsgenerator.core.model.copyOfBuiltIn
 import de.fluchitconsulting.rechnungsgenerator.core.values.Currency
 import de.fluchitconsulting.rechnungsgenerator.core.values.Language
 import de.fluchitconsulting.rechnungsgenerator.core.values.Money
@@ -19,10 +20,7 @@ import io.kotest.assertions.withClue
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
 import java.nio.file.Path
-import kotlin.io.path.copyTo
-import kotlin.io.path.createDirectories
 import kotlin.io.path.createTempDirectory
-import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.name
 import kotlin.io.path.readBytes
 import kotlin.io.path.readLines
@@ -41,8 +39,9 @@ data class Design(
     val sellerConfig: Path,
     val pages: Map<String, Int>,
 ) {
-    val hints: MandatoryDetailsHints =
-        checkNotNull(BuiltInDesign.BUILT_IN.find { it.name == name }).manifest.mandatoryDetailsHints
+    val builtIn: BuiltInDesign.BuiltIn = checkNotNull(BuiltInDesign.BUILT_IN.find { it.name == name })
+
+    val hints: MandatoryDetailsHints get() = builtIn.manifest.mandatoryDetailsHints
 }
 
 /**
@@ -73,12 +72,7 @@ class PflichtangabenRun {
     /** Stammdaten mit einer Kopie von [design] als eigenem Design: Bei ihm prüft schon `erzeuge` mit dem Netz (ADR-0036). */
     fun sellerConfigWithCopyOf(design: Design): Path {
         val name = "eigen-${design.name}"
-        val copy = workDir.resolve("$name/designs/$name").createDirectories()
-        Path
-            .of(
-                "src/main/resources/designs/${design.name}",
-            ).listDirectoryEntries()
-            .forEach { it.copyTo(copy.resolve(it.name), overwrite = true) }
+        copyOfBuiltIn(design.builtIn, workDir.resolve("$name/designs/$name"))
         return workDir.resolve("$name/stammdaten.yaml").also { it.writeText(sellerConfig.readText() + "design: $name\n") }
     }
 

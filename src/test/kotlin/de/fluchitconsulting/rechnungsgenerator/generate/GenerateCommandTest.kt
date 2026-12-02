@@ -7,6 +7,8 @@ import de.fluchitconsulting.rechnungsgenerator.RechnungsgeneratorCommand
 import de.fluchitconsulting.rechnungsgenerator.core.model.Design
 import de.fluchitconsulting.rechnungsgenerator.core.model.InputFileException
 import de.fluchitconsulting.rechnungsgenerator.core.model.Root
+import de.fluchitconsulting.rechnungsgenerator.core.model.copyOfBuiltIn
+import de.fluchitconsulting.rechnungsgenerator.core.model.withCurrencies
 import de.fluchitconsulting.rechnungsgenerator.pdf.render.Foundation
 import de.fluchitconsulting.rechnungsgenerator.pdf.render.Template
 import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.FakeTypesetter
@@ -33,7 +35,6 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 import java.io.IOException
 import java.nio.file.Path
 import java.time.LocalDate
-import kotlin.io.path.copyTo
 import kotlin.io.path.createDirectories
 import kotlin.io.path.createTempDirectory
 import kotlin.io.path.exists
@@ -107,12 +108,9 @@ class GenerateCommandTest : FunSpec({
 
         // Eine Kopie von helsinki, weil der FakeTypesetter eine mit helsinki gesetzte Rechnung liefert (#624).
         fun copyOf(
-            design: Design,
+            design: Design.BuiltIn,
             name: String,
-        ) {
-            val target = root.resolve("designs/$name").createDirectories()
-            Path.of("src/main/resources/designs/${design.name}").listDirectoryEntries().forEach { it.copyTo(target.resolve(it.name)) }
-        }
+        ) = copyOfBuiltIn(design, root.resolve("designs/$name"))
 
         test("eine Kopie von helsinki unter eigenem Namen setzt dasselbe wie helsinki") {
             copyOf(Design.HELSINKI, "kopie")
@@ -163,7 +161,7 @@ class GenerateCommandTest : FunSpec({
         test("ein Mangel der design.yaml fällt beim Laden der Stammdaten auf, vor der Rechnungsdatei (#674)") {
             copyOf(Design.HELSINKI, "ohne-waehrung")
             val manifest = root.resolve("designs/ohne-waehrung/design.yaml")
-            manifest.writeText(manifest.readText().replace(Regex("waehrungen: \\[.*]"), "waehrungen: []"))
+            manifest.writeText(manifest.readText().withCurrencies("[]"))
             val broken = root.resolve("kaputt.yaml").also { it.writeText(resource("rechnung.yaml") + "unbekannt: ja\n") }
 
             val error =
@@ -217,7 +215,7 @@ class GenerateCommandTest : FunSpec({
             copyOf(Design.HELSINKI, "nur-euro")
             val folder = root.resolve("designs/nur-euro")
             val manifest = folder.resolve("design.yaml")
-            manifest.writeText(manifest.readText().replace(Regex("waehrungen: \\[.*]"), "waehrungen: [EUR]"))
+            manifest.writeText(manifest.readText().withCurrencies("[EUR]"))
             folder.listDirectoryEntries("*-*.tex").forEach { file ->
                 file.writeText(
                     file.readLines().filterNot { it.startsWith("\\newcommand{\\zeichen") && "zeichenEUR" !in it }.joinToString("\n"),

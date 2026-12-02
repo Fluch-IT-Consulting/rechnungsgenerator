@@ -2,6 +2,7 @@ package de.fluchitconsulting.rechnungsgenerator.pdf.render
 
 import de.fluchitconsulting.rechnungsgenerator.core.model.Design
 import de.fluchitconsulting.rechnungsgenerator.core.model.InputFileException
+import de.fluchitconsulting.rechnungsgenerator.core.model.builtInDesignSources
 import de.fluchitconsulting.rechnungsgenerator.core.values.Language
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.withClue
@@ -12,13 +13,11 @@ import java.nio.file.Path
 import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.name
 
-private val designs: Path = Path.of("src/main/resources/designs")
-
 /** #621 */
 class DesignFolderTest : FunSpec({
 
     test("jedes eingebaute Design ist ein Ordner, und jeder Ordner ein eingebautes Design") {
-        designs.listDirectoryEntries().map { it.name }.toSet() shouldBe Design.BUILT_IN.map { it.name }.toSet()
+        builtInDesignSources.listDirectoryEntries().map { it.name }.toSet() shouldBe Design.BUILT_IN.map { it.name }.toSet()
     }
 
     test("ein Ordner enthält Manifest, Vorlage und je Sprache eine Sprachdatei, sonst nichts") {
@@ -27,7 +26,7 @@ class DesignFolderTest : FunSpec({
                 setOf(Design.MANIFEST, DesignFolder.TEMPLATE) + design.manifest.languages.map { DesignFolder.languageFileOf(it) }
 
             withClue(design) {
-                designs
+                builtInDesignSources
                     .resolve(design.name)
                     .listDirectoryEntries()
                     .map { it.name }
@@ -56,7 +55,7 @@ class DesignFolderTest : FunSpec({
     }
 
     test("die design.yaml liest der Ordner nicht, das Manifest trägt schon das Design (#675)") {
-        val source = designs.resolve("prag")
+        val source = builtInDesignSources.resolve("prag")
         val folder =
             DesignFolder.of(Design.PRAG) {
                 check(it != Design.MANIFEST) { "design.yaml gelesen" }

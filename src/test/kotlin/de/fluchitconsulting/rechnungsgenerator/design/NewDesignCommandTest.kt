@@ -7,6 +7,7 @@ import de.fluchitconsulting.rechnungsgenerator.RechnungsgeneratorCommand
 import de.fluchitconsulting.rechnungsgenerator.core.model.Design
 import de.fluchitconsulting.rechnungsgenerator.core.model.InputFileException
 import de.fluchitconsulting.rechnungsgenerator.core.model.OwnDesigns
+import de.fluchitconsulting.rechnungsgenerator.core.model.builtInDesignSources
 import de.fluchitconsulting.rechnungsgenerator.core.values.Language
 import de.fluchitconsulting.rechnungsgenerator.pdf.render.DesignFolder
 import io.kotest.assertions.throwables.shouldThrow
@@ -56,7 +57,7 @@ class NewDesignCommandTest : FunSpec({
         folder.listDirectoryEntries().map { it.name } shouldContainExactlyInAnyOrder
             listOf("design.yaml", "vorlage.tex", "de-de.tex", "en-gb.tex", "en-us.tex")
         folder.listDirectoryEntries().forEach { file ->
-            withClue(file.name) { file.readText() shouldBe Path.of("src/main/resources/designs/helsinki/${file.name}").readText() }
+            withClue(file.name) { file.readText() shouldBe builtInDesignSources.resolve("helsinki/${file.name}").readText() }
         }
         val design = OwnDesigns.designNamed(sellerConfig, "mein")
         design.shouldBeInstanceOf<Design.Own>()
@@ -66,7 +67,7 @@ class NewDesignCommandTest : FunSpec({
     test("mit --von ein anderes eingebautes") {
         create("mein", "--von", "prag")
 
-        ownFolder("mein").resolve("vorlage.tex").readText() shouldBe Path.of("src/main/resources/designs/prag/vorlage.tex").readText()
+        ownFolder("mein").resolve("vorlage.tex").readText() shouldBe builtInDesignSources.resolve("prag/vorlage.tex").readText()
     }
 
     test("mit --von ein eigenes, samt seinen Dateien") {
