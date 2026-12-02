@@ -180,7 +180,7 @@ class GenerateCommand(
         if (gaps.isEmpty()) return
         throw ToolchainException(
             "Das Design $design setzt nicht jede Pflichtangabe dieser Rechnung, das PDF wurde nicht nach $target " +
-                "geschrieben:\n" + gaps.joinToString("\n") { "  $it" } + "\n${workFiles.pdfNote(typesetPdf.pdf)}",
+                "geschrieben:\n" + gaps.joinToString("\n") { "  ${it.describe()}" } + "\n${workFiles.pdfNote(typesetPdf.pdf)}",
         )
     }
 

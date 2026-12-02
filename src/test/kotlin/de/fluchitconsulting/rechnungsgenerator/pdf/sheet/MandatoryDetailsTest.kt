@@ -6,8 +6,10 @@ import de.fluchitconsulting.rechnungsgenerator.core.model.YamlLoader
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainAll
-import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import java.nio.file.Path
 
 // Das Blatt ohne die Zeilen, die [line] trifft; eine Seite wie das Original.
@@ -31,16 +33,27 @@ class MandatoryDetailsTest : FunSpec({
         withClue(sheet.text) { MandatoryDetails.gapsIn(sheet, calculated, check).shouldBeEmpty() }
     }
 
-    test("fehlt eine Angabe, nennt die Lücke sie samt der erwarteten Schreibweise") {
+    test("fehlt eine Angabe, nennt die Lücke sie samt jeder erwarteten Schreibweise") {
         val withoutVatId = sheet.without { "USt-IdNr." in it }
 
-        MandatoryDetails.gapsIn(withoutVatId, calculated, check) shouldContainExactly
-            listOf("Steuernummer oder USt-IdNr.: „DE123456788“ oder „DE 123 456 788“ oder „257/123/45678“ steht nicht im PDF")
+        val gap = MandatoryDetails.gapsIn(withoutVatId, calculated, check).single()
+
+        gap.detail to gap.kind shouldBe ("Steuernummer oder USt-IdNr." to Gap.Kind.Missing)
+        listOf("DE123456788", "DE 123 456 788", "257/123/45678").forEach { gap.expected shouldContain it }
     }
 
     test("jede Lücke auf einmal, nicht nur die erste") {
         val withoutBank = sheet.without { "IBAN" in it || "BIC" in it }
 
-        MandatoryDetails.gapsIn(withoutBank, calculated, check).map { it.substringBefore(':') } shouldContainAll listOf("IBAN", "BIC")
+        MandatoryDetails.gapsIn(withoutBank, calculated, check).map { it.detail to it.kind } shouldContainAll
+            listOf("IBAN" to Gap.Kind.Missing, "BIC" to Gap.Kind.Missing)
+    }
+
+    test("steht ein Satz auf keiner Seite vollständig, hat auch diese Lücke Gegenstand und Art") {
+        val closingLine = calculated.config.closingLine(calculated.invoice.language)
+        val twoPagesWithoutClosingLine = Sheet(listOf(sheet.text.replace(closingLine, ""), ""))
+
+        MandatoryDetails.gapsIn(twoPagesWithoutClosingLine, calculated, check).map { it.detail to it.kind } shouldContain
+            ("Schlusssatz" to Gap.Kind.Incomplete)
     }
 })

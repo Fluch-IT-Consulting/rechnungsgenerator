@@ -17,23 +17,23 @@ import java.time.format.DateTimeFormatter
  * über das Design wissen muss und am PDF nicht ablesen kann, steht unter `pruefung` in dessen `design.yaml`.
  */
 object MandatoryDetails {
-    /** Je Lücke eine Zeile; leer, wenn alles dasteht. */
+    /** Leer, wenn alles dasteht. */
     fun gapsIn(
         sheet: Sheet,
         calculated: CalculatedInvoice,
         check: DesignCheck,
-    ): List<String> = Gaps(sheet).apply { verify(Facts(calculated, check)) }.found
+    ): List<Gap> = Gaps(sheet).apply { verify(Facts(calculated, check)) }.found
 }
 
 /** Sammelt, statt beim ersten Fund abzubrechen: Wer ein Design schreibt, soll jede Lücke auf einmal sehen. */
 private class Gaps(
     val sheet: Sheet,
 ) {
-    val found = mutableListOf<String>()
+    val found = mutableListOf<Gap>()
 
     fun expect(
         condition: Boolean,
-        gap: () -> String,
+        gap: () -> Gap,
     ) {
         if (!condition) found += gap()
     }
@@ -41,24 +41,34 @@ private class Gaps(
     fun shows(
         detail: String,
         vararg spellings: String,
-    ) = expect(sheet.contains(*spellings)) { "$detail: ${spellings.quoted()} steht nicht im PDF" }
+    ) = expect(sheet.contains(*spellings)) { Gap(detail, Gap.Kind.Missing, spellings.quoted()) }
 
     fun lacks(
         detail: String,
         vararg spellings: String,
-    ) = expect(!sheet.contains(*spellings)) { "$detail: ${spellings.quoted()} steht im PDF, gehört aber nicht hinein" }
+    ) = expect(!sheet.contains(*spellings)) { Gap(detail, Gap.Kind.Unexpected, spellings.quoted()) }
 
     fun showsOnPage(
         page: Int,
         detail: String,
         vararg spellings: String,
-    ) = expect(page in sheet.pagesWith(*spellings)) { "$detail: ${spellings.quoted()} steht nicht auf Seite $page" }
+    ) = expect(page in sheet.pagesWith(*spellings)) { Gap(detail, Gap.Kind.MissingOnPage(page), spellings.quoted()) }
 
     fun lacksOnPage(
         page: Int,
         detail: String,
         vararg spellings: String,
-    ) = expect(page !in sheet.pagesWith(*spellings)) { "$detail: ${spellings.quoted()} steht auf Seite $page, gehört aber nicht dorthin" }
+    ) = expect(page !in sheet.pagesWith(*spellings)) { Gap(detail, Gap.Kind.UnexpectedOnPage(page), spellings.quoted()) }
+
+    /** Die Seite, auf der eine der [spellings] vollständig steht, sonst eine Lücke und null. */
+    fun wholeOnSomePage(
+        detail: String,
+        vararg spellings: String,
+    ): Int? {
+        val page = spellings.firstNotNullOfOrNull { sheet.pageWith(it) }
+        expect(page != null) { Gap(detail, Gap.Kind.Incomplete, spellings.quoted()) }
+        return page
+    }
 
     private fun Array<out String>.quoted(): String = joinToString(" oder ") { "„$it“" }
 }
@@ -348,9 +358,7 @@ private fun Gaps.verifyColumnHeadings(facts: Facts) {
 private fun Gaps.verifyClosingLine(facts: Facts) {
     with(facts) {
         val closingLine = invoice.note ?: config.closingLine(invoice.language)
-        val page = sheet.pageWith(closingLine)
-        expect(page != null) { "Schlusssatz steht auf keiner Seite vollständig: $closingLine" }
-        if (page == null) return
+        val page = wholeOnSomePage("Schlusssatz", closingLine) ?: return
         words.greeting?.let { greeting ->
             showsOnPage(page, "Grußformel beim Schlusssatz", greeting)
             showsOnPage(page, "Name beim Schlusssatz", config.ownerName)
@@ -367,32 +375,26 @@ private fun Gaps.verifyExemptionReasonsOnPages(facts: Facts) {
     with(facts) {
         calculated.vatGroups.forEach { group ->
             val reason = group.exemptionReason ?: return@forEach
-            val reasonPage = sheet.pageWith(reason)
-            expect(reasonPage != null) { "Befreiungsgrund steht auf keiner Seite vollständig: $reason" }
-            if (reasonPage != null) showsOnPage(reasonPage, "Entgelt beim Befreiungsgrund", spelling.amount(group.base))
+            wholeOnSomePage("Befreiungsgrund", reason)?.let { showsOnPage(it, "Entgelt beim Befreiungsgrund", spelling.amount(group.base)) }
         }
     }
 }
 
 private fun Gaps.verifyPaymentOnPages(facts: Facts) {
     with(facts) {
-        mandatoryNote?.let { spellings ->
-            expect(spellings.any { sheet.pageWith(it) != null }) { "Pflichtsatz steht auf keiner Seite vollständig: ${spellings.first()}" }
-        }
-        if (settled) {
-            expect(sheet.pageWith(settledNote) != null) { "Satz zum ausgeglichenen Restbetrag steht auf keiner Seite vollständig" }
-        }
+        mandatoryNote?.let { wholeOnSomePage("Pflichtsatz", *it.toTypedArray()) }
+        if (settled) wholeOnSomePage("Satz zum ausgeglichenen Restbetrag", settledNote)
         if (skonto.isNotEmpty()) {
             val common =
                 skonto
                     .flatMap { (rate, term) -> listOf(sheet.pagesWith(*rate), sheet.pagesWith(*term)) }
                     .reduce { a, b -> a intersect b }
-            expect(common.isNotEmpty()) { "Skonto steht nicht mit allen Stufen auf einer Seite" }
+            expect(common.isNotEmpty()) {
+                Gap("Skonto", Gap.Kind.Scattered, skonto.joinToString(", ") { (rate, term) -> "„${rate.first()}“ bis „${term.first()}“" })
+            }
         }
         if (dueDate != null) {
-            val dueDatePage = sheet.pageWith(words.dueDateLabel)
-            expect(dueDatePage != null) { "Beschriftung des Zahlungsziels auf keiner Seite" }
-            if (dueDatePage != null) {
+            wholeOnSomePage("Beschriftung des Zahlungsziels", words.dueDateLabel)?.let { dueDatePage ->
                 showsOnPage(
                     dueDatePage,
                     "Zahlungsziel bei seiner Beschriftung",
