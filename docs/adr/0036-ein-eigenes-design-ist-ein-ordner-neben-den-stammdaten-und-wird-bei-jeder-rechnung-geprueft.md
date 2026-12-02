@@ -91,7 +91,14 @@ bräche die abgeleiteten. Die Kopie gehört nach `design neu` ganz dem Nutzer.
 
 **Ein Design ist Code**, wie das Logo-Fragment (ADR-0012). `lualatex` läuft
 deshalb immer mit `-no-shell-escape`: Eine Vorlage kann kein Programm
-aufrufen.
+aufrufen. Aus `\directlua` heraus sperrt das auch Schreiben, Löschen und
+Umbenennen außerhalb des Arbeitsordners (`io.open`, `os.remove`,
+`os.rename`), und `os.execute` liefert nil. `\directlua` selbst läuft weiter,
+wie ADR-0046 es für das Logo hinnimmt. `--safer` geht nicht: luaotfload
+bricht damit schon beim Laden ab, und jedes Design lädt es über `fontspec` in
+`grundlage.sty`. Es entstünde kein PDF, mit vorhandenem wie mit leerem
+Schrift-Cache. Gemessen am 01. und 02.12.2026 mit TeX Live 2026 (LuaHBTeX
+1.24.0) und luaotfload 3.29 (#678).
 
 ## Verworfen
 
@@ -106,6 +113,7 @@ aufrufen.
   Ablage: Dort liegen Stammdaten und Logo schon, und eine Wurzel bleibt
   vollständig, wenn man sie kopiert.
 - **Ein Präfix für eigene Designs.** Siehe oben.
+- **`lualatex` mit `--safer`.** Siehe oben: luaotfload bricht damit ab.
 - **`design pruefen` nur als PDF/A-1b.** Ein PDF/A-3u kann anders brechen, etwa
   an Metadaten, die nur mit eingebettetem XML entstehen.
 - **Jedes Beispiel in jeder Währung.** Eine Fremdwährung mit Umsatzsteuer
