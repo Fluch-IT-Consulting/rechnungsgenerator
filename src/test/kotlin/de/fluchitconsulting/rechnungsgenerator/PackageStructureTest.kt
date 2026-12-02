@@ -58,6 +58,8 @@ class PackageStructureTest : FunSpec({
                     "$core.accepted",
                     "$core.calculation",
                     "$core.model",
+                    // Die Sprachen, in denen design pruefen ein Beispiel setzt (#664).
+                    "$core.values",
                 ),
             // Der Eingang der Strecke (ADR-0049).
             "$pdf" to
@@ -69,6 +71,8 @@ class PackageStructureTest : FunSpec({
                     "$root.toolchain.validation",
                     "$core.accepted",
                     "$core.model",
+                    // Für die Zeichenprobe, CurrencySample (#664).
+                    "$core.values",
                 ),
             // pdf.typesetting für PdfSources (#202).
             "$pdf.render" to
