@@ -18,6 +18,34 @@ class PflichtangabenSonderfaelleTest : FunSpec({
     val net = PflichtangabenRun()
     val designs = net.designs
 
+    // #665: Ein Wort, das das Design nur setzt, wenn die Rechnung es verlangt, steht hier im Freitext.
+    listOf(
+        FreeTextCase(
+            "prag",
+            "rechnung",
+            "Rabatt",
+            "  - bezeichnung: Rabatt laut Rahmenvertrag\n    menge: -1\n    einheit: pauschal\n    einzelpreis: 50.00\n",
+        ),
+        FreeTextCase("prag", "stornorechnung", "Die Zahlung ist", "einleitung: Die Zahlung ist bereits eingegangen, wir erstatten sie.\n"),
+        FreeTextCase(
+            "helsinki",
+            "stornorechnung",
+            "Bankverbindung",
+            "einleitung: Wir erstatten den Betrag auf die Bankverbindung, die Sie uns genannt haben.\n",
+        ),
+    ).forEach { case ->
+        test("„${case.word}“ im Freitext von ${case.example} mit einer Kopie von ${case.design}: gültig") {
+            val design = designs.single { it.name == case.design }
+            val targetName = "freitext-${case.design}-${case.example}"
+            val input = net.workDir.resolve("$targetName.yaml")
+            input.writeText(Path.of("src/test/resources/${case.example}.yaml").readText() + case.yaml)
+
+            val (_, sheet) = net.typesetAndCheck(case.example, design, net.sellerConfigWithCopyOf(design), targetName, input)
+
+            sheet.shows("Freitext", case.word)
+        }
+    }
+
     // #218. Je Satz zwei Positionen, sonst stünde das Entgelt je Satz schon
     // zufällig als Positionsbetrag da.
     for (design in designs) {
@@ -209,3 +237,10 @@ class PflichtangabenSonderfaelleTest : FunSpec({
         }
     }
 })
+
+private data class FreeTextCase(
+    val design: String,
+    val example: String,
+    val word: String,
+    val yaml: String,
+)

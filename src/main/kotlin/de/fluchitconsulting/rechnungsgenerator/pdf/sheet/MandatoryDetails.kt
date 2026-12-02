@@ -3,7 +3,9 @@ package de.fluchitconsulting.rechnungsgenerator.pdf.sheet
 import de.fluchitconsulting.rechnungsgenerator.core.calculation.CalculatedInvoice
 import de.fluchitconsulting.rechnungsgenerator.core.model.DesignCheck
 import de.fluchitconsulting.rechnungsgenerator.core.model.Discount
+import de.fluchitconsulting.rechnungsgenerator.core.model.Invoice
 import de.fluchitconsulting.rechnungsgenerator.core.model.InvoiceVariable
+import de.fluchitconsulting.rechnungsgenerator.core.model.SellerConfig
 import de.fluchitconsulting.rechnungsgenerator.core.text.TextTemplate
 import de.fluchitconsulting.rechnungsgenerator.core.text.TextValue
 import de.fluchitconsulting.rechnungsgenerator.core.text.VariableResolver
@@ -22,12 +24,19 @@ object MandatoryDetails {
         sheet: Sheet,
         calculated: CalculatedInvoice,
         check: DesignCheck,
-    ): List<Gap> = Gaps(sheet).apply { verify(Facts(calculated, check)) }.found
+    ): List<Gap> {
+        val facts = Facts(calculated, check)
+        return Gaps(sheet, sheet.without(facts.freeText)).apply { verify(facts) }.found
+    }
 }
 
-/** Sammelt, statt beim ersten Fund abzubrechen: Wer ein Design schreibt, soll jede Lücke auf einmal sehen. */
+/**
+ * Sammelt, statt beim ersten Fund abzubrechen: Wer ein Design schreibt, soll jede Lücke auf einmal sehen. Was nicht
+ * dastehen darf, sucht es in [withoutFreeText]: Im Freitext der Rechnung setzt nicht das Design das Wort (#665).
+ */
 private class Gaps(
     val sheet: Sheet,
+    val withoutFreeText: Sheet,
 ) {
     val found = mutableListOf<Gap>()
 
@@ -46,7 +55,7 @@ private class Gaps(
     fun lacks(
         detail: String,
         vararg spellings: String,
-    ) = expect(!sheet.contains(*spellings)) { Gap(detail, Gap.Kind.Unexpected, spellings.quoted()) }
+    ) = expect(!withoutFreeText.contains(*spellings)) { Gap(detail, Gap.Kind.Unexpected, spellings.quoted()) }
 
     fun showsOnPage(
         page: Int,
@@ -58,7 +67,7 @@ private class Gaps(
         page: Int,
         detail: String,
         vararg spellings: String,
-    ) = expect(page !in sheet.pagesWith(*spellings)) { Gap(detail, Gap.Kind.UnexpectedOnPage(page), spellings.quoted()) }
+    ) = expect(page !in withoutFreeText.pagesWith(*spellings)) { Gap(detail, Gap.Kind.UnexpectedOnPage(page), spellings.quoted()) }
 
     /** Die Seite, auf der eine der [spellings] vollständig steht, sonst eine Lücke und null. */
     fun wholeOnSomePage(
@@ -124,6 +133,8 @@ private class Facts(
     // offen ist, sähe der Zweig in verifyPaymentTerm als Forderung an.
     val settled = calculated.prepayments.isNotEmpty() && calculated.remainingAmount.isZero()
     val settledNote = settledNote(invoice.language)
+
+    val freeText = freeTextOf(invoice) + freeTextOf(config, invoice.language)
 }
 
 // §14 Abs. 4 Nr. 1 und 2 UStG
@@ -405,6 +416,49 @@ private fun Gaps.verifyPaymentOnPages(facts: Facts) {
         }
     }
 }
+
+// Was der Rechnungssteller selbst schreibt (#665). Fehlt hier ein Feld, lehnt das
+// Netz eine Rechnung ab, in deren Feld ein Wort des Designs steht.
+private fun freeTextOf(invoice: Invoice): List<String> {
+    val customer = invoice.customer
+    val items = invoice.items.flatMap { listOfNotNull(it.name, it.description, it.note, it.taxExemptionReason) }
+    return items + invoice.prepayments.map { it.invoiceNumber } +
+        listOfNotNull(
+            invoice.number,
+            invoice.salesOrderReference,
+            invoice.introduction,
+            invoice.note,
+            invoice.cancelled?.invoiceNumber,
+            customer.name,
+            customer.contactPoint,
+            customer.address.street,
+            customer.address.postalCode,
+            customer.address.city,
+            customer.buyerIdentifier,
+            customer.buyerReference,
+        )
+}
+
+private fun freeTextOf(
+    config: SellerConfig,
+    language: Language,
+): List<String> =
+    listOfNotNull(
+        config.companyName,
+        config.ownerName,
+        config.address.street,
+        config.address.postalCode,
+        config.address.city,
+        config.email,
+        config.phone,
+        config.website,
+        config.bank.accountHolder,
+        config.bank.bankName,
+        config.registerCourt,
+        config.registerNumber,
+        config.managingDirector,
+        config.closingLine(language),
+    )
 
 // Abgeschrieben, nicht aus `DeductionBlocks` gelesen: Wird das Netz hier rot,
 // ist das eine Frage wie bei den Vergleichsdateien.

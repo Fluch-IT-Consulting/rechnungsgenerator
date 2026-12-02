@@ -11,12 +11,12 @@ import java.nio.file.Path
  * Geprüft wird, ob eine Angabe dasteht, nicht wie sie umbricht; deshalb zählt jeder Leerraum als ein Leerzeichen.
  */
 class Sheet(
-    pageTexts: List<String>,
+    private val rawPageTexts: List<String>,
 ) {
     /** Je Seite die Zeilen, wie sie dastehen; für eine Prüfung, die doch auf Zeilen achtet. */
-    val lines: List<List<String>> = pageTexts.map { page -> page.lines().map(::normalize).filter { it.isNotEmpty() } }
+    val lines: List<List<String>> = rawPageTexts.map { page -> page.lines().map(::normalize).filter { it.isNotEmpty() } }
 
-    private val pageTexts = pageTexts.map(::normalize)
+    private val pageTexts = rawPageTexts.map(::normalize)
 
     val text: String = this.pageTexts.joinToString(" ")
 
@@ -32,12 +32,31 @@ class Sheet(
 
     fun pageWith(spelling: String): Int? = pagesWith(spelling).minOrNull()
 
+    /**
+     * Das Blatt ohne [texts], je nur als ganze Wörter; wo einer stand, bricht die Zeile (#665). Der längste zuerst:
+     * Stünde ein kürzerer in einem längeren, etwa der Kunde in der Einleitung, fände den längeren danach keiner mehr.
+     */
+    fun without(texts: Collection<String>): Sheet {
+        val patterns =
+            texts
+                .map(::normalize)
+                .filter { it.isNotEmpty() }
+                .distinct()
+                .sortedByDescending { it.length }
+                .map(::wholeWords)
+        return Sheet(rawPageTexts.map { page -> patterns.fold(page) { text, pattern -> pattern.replace(text, "\n") } })
+    }
+
     companion object {
         // \s kennt weder U+00A0 noch die schmalen Leerzeichen. Das Minuszeichen
         // nicht mit "-" gleichsetzen, sonst ginge ein Bindestrich durch (#320).
         private val WHITESPACE = Regex("[\\s\\u00A0\\u2009\\u202F]+")
 
         fun normalize(s: String): String = s.replace(WHITESPACE, " ").trim()
+
+        // Ganze Wörter: Hieße der Ort des Kunden Rabat, verschwände sonst der Kopf „Rabatt“ mit.
+        private fun wholeWords(text: String): Regex =
+            Regex("(?<![\\p{L}\\p{N}])" + text.split(" ").joinToString(WHITESPACE.pattern) { Regex.escape(it) } + "(?![\\p{L}\\p{N}])")
 
         /** Das PDF hat dieses Programm eben geschrieben; ist es nicht zu lesen, liegt es am Werkzeug, nicht an der Rechnung. */
         fun read(pdf: Path): Sheet =
