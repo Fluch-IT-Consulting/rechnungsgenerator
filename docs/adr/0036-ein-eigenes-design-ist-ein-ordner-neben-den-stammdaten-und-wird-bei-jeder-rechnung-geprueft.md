@@ -70,9 +70,9 @@ für alle anderen Rechnungen brauchbar.
 
 **Kein Präfix, das eingebaute geht vor.** Heißt ein eigenes Design wie ein
 eingebautes, gilt das eingebaute; das eigene wird nicht geladen, und `erzeuge`
-nennt den Ordner auf stderr. `design neu` lehnt den Namen eines eingebauten
-ab. Ein Präfix wie `eigen:` stünde in jeder Stammdatendatei, für einen Fall,
-den das Anlegen schon verhindert.
+und `design pruefen` nennen den Ordner auf stderr (#667). `design neu` lehnt
+den Namen eines eingebauten ab. Ein Präfix wie `eigen:` stünde in jeder
+Stammdatendatei, für einen Fall, den das Anlegen schon verhindert.
 
 **Eine Kopie statt einer Ableitung.** Ein Design, das von `helsinki` erbt,
 machte die Interna von `helsinki` zur API: Jede Änderung an seiner Vorlage

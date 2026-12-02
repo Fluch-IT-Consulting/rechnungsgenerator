@@ -90,6 +90,26 @@ class CheckDesignCommandTest : FunSpec({
         error.message!! shouldContain "Das Design prag besteht die Prüfung nicht"
     }
 
+    test("verdrängt ein eingebautes Design ein eigenes, nennt eine Warnung auf stderr dessen Ordner, mit und ohne Namen") {
+        val stammdaten =
+            createTempDirectory("verdraengt").resolve("stammdaten.yaml").also {
+                it.writeText(Path.of("src/test/resources/stammdaten.yaml").readText() + "design: helsinki\n")
+            }
+        val shadowed = stammdaten.resolveSibling("designs/helsinki").createDirectories()
+
+        listOf(listOf("helsinki"), emptyList()).forEach { args ->
+            withClue(args) {
+                val errors = mutableListOf<String>()
+                val command = DesignCommand({ FakeTypesetter() }, examples = listOf("rechnung"))
+                command.context { echoMessage = { _, message, _, err -> if (err) errors += message.toString() } }
+
+                command.parse(listOf("pruefen") + args + listOf("-s", stammdaten.toString()))
+
+                errors.single() shouldContain "verdrängt das eigene in $shadowed"
+            }
+        }
+    }
+
     test("ein Design, das es nicht gibt, nennt, wo es liegen müsste, und nicht die Stammdaten") {
         val error = shouldThrow<InputFileException> { check({ FakeTypesetter() }, "fehlt") }
 
