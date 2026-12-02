@@ -30,14 +30,14 @@ internal class NewDesignCommand : CoreCliktCommand(name = "neu") {
 
     private val name by argument("name", help = "Der Name des neuen Designs: Kleinbuchstaben, Ziffern, - und _")
 
-    private val template by option("--von", help = "Das Design, das kopiert wird; eingebaut oder eigen").default("helsinki")
+    private val sourceName by option("--von", help = "Das Design, das kopiert wird; eingebaut oder eigen").default("helsinki")
 
     private val configFile by sellerConfigOption()
 
     override fun run() {
         val sellerConfig = sellerConfigOf(configFile)
         val newName = newName()
-        val source = OwnDesigns.designNamed(sellerConfig, template)
+        val source = OwnDesigns.designNamed(sellerConfig, sourceName)
         val target = OwnDesigns.folderOf(sellerConfig, newName)
         if (target.exists()) {
             throw CliktError("$target gibt es schon. design neu ersetzt kein Design; wähle einen anderen Namen.")

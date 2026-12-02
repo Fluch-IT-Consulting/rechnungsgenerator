@@ -109,7 +109,7 @@ object YamlLoader {
         if (manifest.currencies.isEmpty()) {
             throw SerializationException("waehrungen: Ein Design setzt mindestens eine Währung.")
         }
-        val missing = manifest.languages.filterNot { it in manifest.check.words }
+        val missing = manifest.languages.filterNot { it in manifest.mandatoryDetailsHints.words }
         if (missing.isNotEmpty()) {
             throw SerializationException("pruefung.woerter: Es fehlen die Wörter für ${missing.joinToString()}.")
         }

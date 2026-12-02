@@ -17,12 +17,12 @@ data class DesignManifest(
     @SerialName("sprachen") val languages: List<Language>,
     // Eine Rechnung in einer anderen Währung lehnt WAEHRUNG_NICHT_IM_DESIGN ab (#625).
     @SerialName("waehrungen") val currencies: List<Currency>,
-    @SerialName("pruefung") val check: DesignCheck,
+    @SerialName("pruefung") val mandatoryDetailsHints: MandatoryDetailsHints,
 )
 
 /** Was das Pflichtangaben-Netz über ein Design wissen muss und am PDF nicht ablesen kann. */
 @Serializable
-data class DesignCheck(
+data class MandatoryDetailsHints(
     // Die Zahlungsfrist ist der Satz direkt vor dem Schlusssatz, wie in prag; helsinki setzt sie in den Kopf.
     @SerialName("zahlungsfrist-vor-schlusssatz") val paymentTermBeforeClosingLine: Boolean = false,
     @SerialName("woerter") val words: Map<Language, DesignWords>,

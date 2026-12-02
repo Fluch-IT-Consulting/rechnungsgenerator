@@ -35,17 +35,17 @@ private fun parse(text: String) =
 class DesignManifestTest : FunSpec({
 
     test("ein vollständiges Manifest; was fehlen darf, fehlt als null") {
-        val words = parse(manifest()).check.words.getValue(Language.GERMAN)
+        val words = parse(manifest()).mandatoryDetailsHints.words.getValue(Language.GERMAN)
 
         words.dueDateLabel shouldBe "Zahlbar bis"
         words.bankHeading shouldBe null
         words.greeting shouldBe null
-        parse(manifest()).check.paymentTermBeforeClosingLine shouldBe false
+        parse(manifest()).mandatoryDetailsHints.paymentTermBeforeClosingLine shouldBe false
     }
 
     test("die Seitenzahl setzt Seite und Seitenzahl ein") {
         parse(manifest())
-            .check.words
+            .mandatoryDetailsHints.words
             .getValue(Language.GERMAN)
             .pageNumber
             .of(2, 3) shouldBe "Seite 2 von 3"

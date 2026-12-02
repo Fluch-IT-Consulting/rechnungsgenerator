@@ -1,10 +1,10 @@
 package de.fluchitconsulting.rechnungsgenerator.pdf.sheet
 
 import de.fluchitconsulting.rechnungsgenerator.core.calculation.CalculatedInvoice
-import de.fluchitconsulting.rechnungsgenerator.core.model.DesignCheck
 import de.fluchitconsulting.rechnungsgenerator.core.model.Discount
 import de.fluchitconsulting.rechnungsgenerator.core.model.Invoice
 import de.fluchitconsulting.rechnungsgenerator.core.model.InvoiceVariable
+import de.fluchitconsulting.rechnungsgenerator.core.model.MandatoryDetailsHints
 import de.fluchitconsulting.rechnungsgenerator.core.model.SellerConfig
 import de.fluchitconsulting.rechnungsgenerator.core.text.TextTemplate
 import de.fluchitconsulting.rechnungsgenerator.core.text.TextValue
@@ -23,9 +23,9 @@ object MandatoryDetails {
     fun gapsIn(
         sheet: Sheet,
         calculated: CalculatedInvoice,
-        check: DesignCheck,
+        hints: MandatoryDetailsHints,
     ): List<Gap> {
-        val facts = Facts(calculated, check)
+        val facts = Facts(calculated, hints)
         return Gaps(sheet, sheet.without(facts.freeText)).apply { verify(facts) }.found
     }
 }
@@ -102,11 +102,11 @@ private fun Gaps.verify(facts: Facts) {
 /** Was mehrere Abschnitte von [verify] lesen, einmal berechnet: Die Folgeseiten prüfen dieselben Werte wie die erste. */
 private class Facts(
     val calculated: CalculatedInvoice,
-    val check: DesignCheck,
+    val hints: MandatoryDetailsHints,
 ) {
     val invoice = calculated.invoice
     val config = calculated.config
-    val words = check.words.getValue(invoice.language)
+    val words = hints.words.getValue(invoice.language)
     val spelling = Spelling(invoice.language, invoice.currency)
     val dueDate = calculated.dueDate
     val bankHeading = words.bankHeading
@@ -376,7 +376,7 @@ private fun Gaps.verifyClosingLine(facts: Facts) {
         }
         // Ohne Skonto ist die Zahlungsfrist der Satz direkt vor dem Schlusssatz.
         val paymentTermLast = dueDate != null && invoice.skonto.isEmpty()
-        if (check.paymentTermBeforeClosingLine && paymentTermLast) {
+        if (hints.paymentTermBeforeClosingLine && paymentTermLast) {
             showsOnPage(page, "Zahlungsfrist beim Schlusssatz", words.dueDateLabel)
         }
     }
