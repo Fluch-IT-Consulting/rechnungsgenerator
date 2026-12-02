@@ -8,13 +8,10 @@ import de.fluchitconsulting.rechnungsgenerator.core.model.YamlLoader
 import de.fluchitconsulting.rechnungsgenerator.core.model.copyOfBuiltIn
 import de.fluchitconsulting.rechnungsgenerator.core.values.Currency
 import de.fluchitconsulting.rechnungsgenerator.core.values.Language
-import de.fluchitconsulting.rechnungsgenerator.core.values.Money
-import de.fluchitconsulting.rechnungsgenerator.pdf.render.InvoiceRenderer
+import de.fluchitconsulting.rechnungsgenerator.pdf.CurrencySample
 import de.fluchitconsulting.rechnungsgenerator.pdf.sheet.MandatoryDetails
 import de.fluchitconsulting.rechnungsgenerator.pdf.sheet.Sheet
-import de.fluchitconsulting.rechnungsgenerator.pdf.sheet.Spelling
-import de.fluchitconsulting.rechnungsgenerator.toolchain.process.ExternalTool
-import de.fluchitconsulting.rechnungsgenerator.toolchain.process.LuaLatex
+import de.fluchitconsulting.rechnungsgenerator.toolchain.validation.BuiltInPdfAValidator
 import io.kotest.assertions.assertSoftly
 import io.kotest.assertions.withClue
 import io.kotest.matchers.collections.shouldContain
@@ -131,13 +128,7 @@ class PflichtangabenRun {
         return Typeset(calculated, sheet)
     }
 
-    /**
-     * Die Zeichenprobe (#479): je Währung eine Zeile mit einem positiven und
-     * einem negativen Betrag, gesetzt mit Grundlage, Schrift und Sprachdatei
-     * des Designs – ein Lauf je Sprachdatei, gleich wie viele Währungen es
-     * gibt. Die Präambel kommt vom Renderer, abgeschrieben prüfte die Probe
-     * eine andere Vorlage.
-     */
+    /** Die Zeichenprobe aus `pdf` (#479, #664), hier mit jeder Währung, die das Programm kennt. */
     fun typesetCurrencySample(
         design: Design,
         language: Language,
@@ -145,31 +136,13 @@ class PflichtangabenRun {
         val input = workDir.resolve("zeichenprobe-${language.tag}.yaml")
         input.writeText("sprache: ${language.tag}\n" + Path.of("src/test/resources/rechnung.yaml").readText())
         val calculated = CalculatedInvoice(YamlLoader.loadInvoice(input), YamlLoader.loadSellerConfig(design.sellerConfig))
-        val rendered = InvoiceRenderer.render(calculated.accepted()).sources
+        val sample = CurrencySample.of(calculated.accepted(), Currency.entries)
 
-        val amounts = listOf(Money("1000.00"), Money("-200.00"))
-        val body =
-            Currency.entries.joinToString("\n") { currency ->
-                val row = amounts.joinToString("\\quad") { "\\betrag{${it.value.toPlainString()}}" }
-                "\\begingroup\\def\\waehrung{${currency.name}}$row\\endgroup\\par"
-            }
-        val tex =
-            rendered.tex.substringBefore("\\begin{document}") +
-                "\\begin{document}\n\\thispagestyle{empty}\n$body\n\\end{document}\n"
-        val sources = PdfSources(tex, rendered.xmpMetadata, rendered.creationDate, rendered.files)
         // Ein eigenes Verzeichnis je Lauf: Die Sprachdatei heißt in jedem Design gleich.
-        val pdf =
-            LatexCompiler(LuaLatex(ExternalTool))
-                .compile(createTempDirectory(workDir, "zeichenprobe"), "zeichenprobe-${design.name}-${language.tag}", sources)
-                .pdf
-
-        val lines = Sheet.read(pdf).lines.single()
-        lines shouldBe
-            Currency.entries.map { currency ->
-                val spelling = Spelling(language, currency)
-                amounts.joinToString(" ") { spelling.withSymbol(it) }
-            }
-        return lines
+        val typeset = sample.typeset(LuaLatexTypesetter(BuiltInPdfAValidator), createTempDirectory(workDir, "zeichenprobe"))
+        withClue(typeset.validation.describe()) { typeset.validation.valid shouldBe true }
+        sample.deviationsIn(typeset) shouldBe emptyList()
+        return Sheet.read(typeset.pdf).lines.single()
     }
 }
 

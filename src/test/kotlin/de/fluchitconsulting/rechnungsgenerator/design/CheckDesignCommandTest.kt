@@ -39,6 +39,22 @@ class CheckDesignCommandTest : FunSpec({
         name: String,
     ) = copyOfBuiltIn(design, root.resolve("designs/$name"))
 
+    // Die Sprachdateien und Wörter der übrigen Sprachen bleiben liegen; es zählt, was unter sprachen steht.
+    fun copyOf(
+        design: Design.BuiltIn,
+        name: String,
+        languages: String,
+        currencies: String,
+    ) {
+        val manifest = copyOf(design, name).resolve("design.yaml")
+        manifest.writeText(
+            manifest
+                .readText()
+                .replace(Regex("(?m)^sprachen: .*$"), "sprachen: $languages")
+                .replace(Regex("(?m)^waehrungen: .*$"), "waehrungen: $currencies"),
+        )
+    }
+
     fun check(
         typesetter: TypesetterFactory,
         vararg args: String,
@@ -56,7 +72,7 @@ class CheckDesignCommandTest : FunSpec({
         }
     }
 
-    test("jedes Beispiel zweimal, als PDF/A-1b und als E-Rechnung; was scheitert, nennt Beispiel und Lücke") {
+    test("jedes Beispiel zweimal, als PDF/A-1b und als E-Rechnung; was scheitert, nennt Beispiel, Sprache und Lücke") {
         // Der FakeTypesetter liefert für jedes Beispiel das PDF von rechnung.yaml: Nur dieses besteht.
         copyOf(Design.HELSINKI, "kopie")
         val output = mutableListOf<String>()
@@ -68,11 +84,45 @@ class CheckDesignCommandTest : FunSpec({
                 command.parse(arrayOf("design", "pruefen", "kopie", "-s", sellerConfig.toString()))
             }
 
-        output shouldContain "rechnung (PDF/A-1b): in Ordnung"
-        output shouldContain "rechnung (PDF/A-3u): in Ordnung"
+        output shouldContain "rechnung de-DE (PDF/A-1b): in Ordnung"
+        output shouldContain "rechnung de-DE (PDF/A-3u): in Ordnung"
         error.message!! shouldContain "Das Design kopie besteht die Prüfung nicht"
-        error.message!! shouldContain "teilrechnung (PDF/A-1b):\n  "
+        error.message!! shouldContain "teilrechnung de-DE (PDF/A-1b):\n  "
         error.message!! shouldContain "steht nicht im PDF"
+    }
+
+    test("ein Beispiel ohne Sprache in jeder des Designs, eines in fremder Währung nicht, und je Sprache die Zeichenprobe") {
+        copyOf(Design.HELSINKI, "englisch-in-euro", languages = "[en-GB]", currencies = "[EUR]")
+        val output = mutableListOf<String>()
+        val command = DesignCommand({ FakeTypesetter() })
+        command.context { echoMessage = { _, message, _, _ -> output += message.toString() } }
+
+        shouldThrow<ToolchainException> { command.parse(arrayOf("pruefen", "englisch-in-euro", "-s", sellerConfig.toString())) }
+
+        val inEnglish =
+            listOf(
+                "rechnung",
+                "teilrechnung",
+                "abschlagsrechnung",
+                "schlussrechnung",
+                "stornorechnung",
+                "reverse-charge",
+                "skonto",
+                "viele-positionen",
+            )
+        output.map { it.substringBefore(":") } shouldContainExactly
+            inEnglish.flatMap { listOf("$it en-GB (PDF/A-1b)", "$it en-GB (PDF/A-3u)") } + "Zeichenprobe en-GB (PDF/A-1b)"
+    }
+
+    test("passt kein Beispiel in Sprachen und Währungen des Designs, setzt es doch die Zeichenprobe") {
+        copyOf(Design.HELSINKI, "nur-franken", languages = "[de-DE]", currencies = "[CHF]")
+        val output = mutableListOf<String>()
+        val command = DesignCommand({ FakeTypesetter() })
+        command.context { echoMessage = { _, message, _, _ -> output += message.toString() } }
+
+        shouldThrow<ToolchainException> { command.parse(arrayOf("pruefen", "nur-franken", "-s", sellerConfig.toString())) }
+
+        output.map { it.substringBefore(":") } shouldContainExactly listOf("Zeichenprobe de-DE (PDF/A-1b)")
     }
 
     test("ohne Namen das Design aus den Stammdaten") {
@@ -96,7 +146,8 @@ class CheckDesignCommandTest : FunSpec({
                 val command = DesignCommand({ FakeTypesetter() }, examples = listOf("rechnung"))
                 command.context { echoMessage = { _, message, _, err -> if (err) errors += message.toString() } }
 
-                command.parse(listOf("pruefen") + args + listOf("-s", stammdaten.toString()))
+                // Der FakeTypesetter setzt jedes Blatt als deutsche rechnung: Hier zählt nur die Warnung.
+                shouldThrow<ToolchainException> { command.parse(listOf("pruefen") + args + listOf("-s", stammdaten.toString())) }
 
                 errors.single() shouldContain "verdrängt das eigene in $shadowed"
             }
@@ -119,9 +170,10 @@ class CheckDesignCommandTest : FunSpec({
                 val command = DesignCommand({ FakeTypesetter() }, examples = listOf("rechnung"))
                 command.context { echoMessage = { _, message, _, _ -> output += message.toString() } }
 
-                command.parse(arrayOf("pruefen", "helsinki", "-s", unreadable.toString()))
+                // Der FakeTypesetter setzt jedes Blatt als deutsche rechnung: Es zählt, dass geprüft wird.
+                shouldThrow<ToolchainException> { command.parse(arrayOf("pruefen", "helsinki", "-s", unreadable.toString())) }
 
-                output.last() shouldBe "Das Design helsinki besteht die Prüfung."
+                output shouldContain "rechnung de-DE (PDF/A-1b): in Ordnung"
             }
         }
     }
@@ -131,8 +183,8 @@ class CheckDesignCommandTest : FunSpec({
     }
 
     // Mit LuaLaTeX, an einem Beispiel: Jedes Beispiel in prag setzt schon das Netz im Build.
-    test("eine Kopie eines eingebauten Designs besteht die Prüfung").config(tags = setOf(Toolchain)) {
-        copyOf(Design.PRAG, "eigenes-prag")
+    test("eine Kopie eines eingebauten Designs, nur englisch und in Euro, besteht die Prüfung").config(tags = setOf(Toolchain)) {
+        copyOf(Design.PRAG, "eigenes-prag", languages = "[en-GB]", currencies = "[EUR]")
         val output = mutableListOf<String>()
         val command = DesignCommand(::LuaLatexTypesetter, examples = listOf("rechnung"))
         command.context { echoMessage = { _, message, _, _ -> output += message.toString() } }
@@ -141,8 +193,9 @@ class CheckDesignCommandTest : FunSpec({
 
         output shouldContainExactly
             listOf(
-                "rechnung (PDF/A-1b): in Ordnung",
-                "rechnung (PDF/A-3u): in Ordnung",
+                "rechnung en-GB (PDF/A-1b): in Ordnung",
+                "rechnung en-GB (PDF/A-3u): in Ordnung",
+                "Zeichenprobe en-GB (PDF/A-1b): in Ordnung",
                 "Das Design eigenes-prag besteht die Prüfung.",
             )
     }

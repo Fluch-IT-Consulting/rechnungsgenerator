@@ -133,7 +133,8 @@ Ablage liest.
 - **Jede Währung mit einer Zeichenprobe** statt einer Beispielrechnung (#479):
   Je Design und Sprache setzt ein Lauf jede Währung mit einem positiven und
   einem negativen Betrag, gleich wie viele Währungen es gibt. `Spelling` nimmt
-  das erwartete Zeichen aus Sprache und Währung.
+  das erwartete Zeichen aus Sprache und Währung. `design pruefen` setzt
+  dieselbe Probe (`CurrencySample`) mit den Währungen des Designs (#664).
 - **Ein eingebautes Design setzt jede Währung** (`DesignRulesTest`).
 
 ## Konsequenzen

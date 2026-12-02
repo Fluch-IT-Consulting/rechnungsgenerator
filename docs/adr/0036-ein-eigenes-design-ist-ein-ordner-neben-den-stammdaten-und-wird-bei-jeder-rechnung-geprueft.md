@@ -25,8 +25,10 @@ Geprüft wird ein eigenes Design in drei Stufen:
    Pflichtangaben dieser Rechnung geprüft. Fehlt eine, kommt das PDF nicht ans
    Ziel, wie bei ungültigem PDF/A (#624).
 3. **Vollständig** mit `design pruefen <name>`: elf mitgelieferte
-   Beispielrechnungen in jeder Sprache und Währung des Designs, je als
-   PDF/A-1b und als E-Rechnung (#624).
+   Beispielrechnungen, je als PDF/A-1b und als E-Rechnung (#624). Ein
+   Beispiel ohne `sprache` setzt es in jeder Sprache des Designs, eines in
+   einer Währung, die das Design nicht nennt, gar nicht. Dazu kommt je
+   Sprache die Zeichenprobe aller Währungen des Designs (#664).
 
 Angelegt wird ein eigenes Design mit `design neu <name> --von <design>`, als
 Kopie eines eingebauten oder eigenen; `design liste` zeigt alle (#626).
@@ -106,6 +108,10 @@ aufrufen.
 - **Ein Präfix für eigene Designs.** Siehe oben.
 - **`design pruefen` nur als PDF/A-1b.** Ein PDF/A-3u kann anders brechen, etwa
   an Metadaten, die nur mit eingebettetem XML entstehen.
+- **Jedes Beispiel in jeder Währung.** Eine Fremdwährung mit Umsatzsteuer
+  braucht einen Kurs (ADR-0027), Abschlags- und Schlussrechnung gehen in ihr
+  gar nicht (ADR-0038). Die Zeichenprobe stellt jede Währung auf ein Blatt
+  (#664).
 
 ## Konsequenzen
 
@@ -118,6 +124,8 @@ aufrufen.
   Textextraktion je Rechnung; die eingebauten sparen sie sich.
 - **Die Beispielrechnungen liegen zweimal**, unter `src/test/resources/` und
   im Paket unter `beispiele/`. Ein Test hält beide zeichengleich.
+- **`design pruefen` wächst mit den Sprachen.** Für ein Design mit drei
+  Sprachen und allen Währungen sind es 58 Sätze und drei Zeichenproben (#664).
 - **Die Seitenzahl je Beispiel steht weiter im Test** (`PflichtangabenRun`),
   nicht im Manifest; ein eigenes Design darf anders umbrechen.
 - **Das Paket `pdf` ist die Strecke zum geprüften PDF**, die `erzeuge` und
