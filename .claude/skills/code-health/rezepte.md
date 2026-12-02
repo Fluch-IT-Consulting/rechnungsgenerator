@@ -173,6 +173,24 @@ Neue Einträge kommen mit dem Pull Request des Umbaus, der sie gefunden hat
     `check_cancellation_currency` mit ihrem `reported_cancellations` wurden
     Methode und Feld. Keine Funktion nimmt mehr als drei Argumente.
 
+### Werttyp statt String
+
+- **Befund:** String Heavy Function Arguments, Primitive Obsession
+- **Bedingungen:** Ein `String`-Argument trägt einen Wert, für den es im
+  Bereich schon einen Werttyp gibt, etwa einen Namen, den eine `value class`
+  prüft und normalisiert.
+- **Grenzen:** Nur ein Typ, den es schon gibt und der für den Wert gilt;
+  einen eigens zu erfinden, um unter die Schwelle zu kommen, ist Kosmetik.
+  Liest das Companion des Typs ein Objekt, das beim Laden den Typ braucht,
+  läuft die Initialisierung im Kreis.
+- **Mechanismus:** Die Parameter nehmen den Werttyp; wer nur einen `String`
+  hat, wandelt am Rand (`DesignName.of(…)`).
+- **Beleg:** #674, `core/model/YamlLoader.kt`: `parseDesignManifest`,
+  `loadBuiltInManifest` und `decodeDesignManifest` nahmen den Designnamen
+  als `String`, 10.0 → 9.68 (43 %); mit `DesignName` 10.0.
+  `DesignName.HELSINKI` las `Design.HELSINKI.name` und nennt den Namen jetzt
+  selbst.
+
 ### Prüfungen zählen
 
 - **Befund:** jeder; das Rezept sichert den Umbau, nicht den Wert
