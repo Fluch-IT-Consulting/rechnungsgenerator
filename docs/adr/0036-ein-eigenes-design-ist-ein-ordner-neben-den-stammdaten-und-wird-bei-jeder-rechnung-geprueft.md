@@ -54,10 +54,13 @@ Vertrag hat sich binnen zwei Monaten sechsmal bewegt (#211, #217, #353, #374,
 jede dieser Änderungen dauerhaft mitführen. Stattdessen nennt `vertrag` die
 Version, für die das Design geschrieben ist, und `DesignContract` druckt den
 Vertrag als Text ab: je Schlüssel der `design.yaml`, Makro, Platzhalter,
-Währung, Sprachdatei, Makro und Paket der Grundlage eine Zeile. Der Abdruck
-jeder Version liegt unter `vertrag/<n>.txt`. Ein Design mit älterer Version
-lehnt das Programm ab und listet, was sich seither geändert hat; geprüft wird
-`vertrag` vor allen anderen Schlüsseln.
+Makro und Paket der Grundlage eine Zeile. Für Währungszeichen und Sprachdatei
+steht nur die Regel für den Namen da, `\zeichen<Code>` und `<sprache>.tex`:
+Welche Währungen und Sprachen es setzt, nennt das Design selbst, und eine neue
+im Programm lässt jedes eigene Design gültig (#663). Der Abdruck jeder Version
+liegt unter `vertrag/<n>.txt`. Ein Design mit älterer Version lehnt das
+Programm ab und listet, was sich seither geändert hat; geprüft wird `vertrag`
+vor allen anderen Schlüsseln.
 
 **Vertrag 0 ist experimentell.** Jede neue Fassung darf eigene Designs
 brechen, und eine Migrationsnotiz gibt es noch nicht. Solange eigene Designs

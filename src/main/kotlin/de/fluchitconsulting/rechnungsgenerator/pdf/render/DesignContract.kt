@@ -21,10 +21,19 @@ object DesignContract {
             TemplateMacro.entries.map { "makro \\${it.macroName} ${it.arity}" } +
             TemplateValue.entries.map { "platzhalter ${it.placeholder}" + if (it.required) " pflicht" else "" } +
             ("zahlungsangabe " + TemplateValue.ZAHLUNGSANGABE.joinToString(" ") { it.placeholder }) +
-            Currency.entries.map { "waehrung $it mit \\${currencySymbolOf(it)}" } +
-            Language.entries.map { "sprachdatei ${DesignFolder.languageFileOf(it)}" } +
+            namingRule(Currency.entries, Currency::name, "<Code>") { "waehrung <Code> mit \\${currencySymbolOf(it)}" } +
+            namingRule(Language.entries, { it.tag.lowercase() }, "<sprache>") { "sprachdatei ${DesignFolder.languageFileOf(it)}" } +
             Foundation.BUILT_IN.macroNames.map { "grundlage \\$it" } +
             Foundation.BUILT_IN.packages.map { "grundlage paket $it" }
+
+    // Die Regel für den Namen statt jedes Namens: Eine neue Währung oder Sprache ändert den Vertrag nicht (#663).
+    // Weicht die Regel für einen Eintrag ab, steht er einzeln da, und DesignContractTest wird rot.
+    private fun <T> namingRule(
+        entries: List<T>,
+        key: (T) -> String,
+        placeholder: String,
+        line: (T) -> String,
+    ): List<String> = entries.map { line(it).replace(key(it), placeholder) }.distinct()
 
     // Die Schlüssel der design.yaml samt Pflicht; ein Wert unter einer Map steht für jeden Eintrag (`*`).
     private fun manifestKeys(
