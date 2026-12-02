@@ -6,6 +6,7 @@ import de.fluchitconsulting.rechnungsgenerator.core.model.DesignName
 import de.fluchitconsulting.rechnungsgenerator.core.model.InputFileException
 import de.fluchitconsulting.rechnungsgenerator.core.model.SourceText
 import de.fluchitconsulting.rechnungsgenerator.core.model.YamlLoader
+import de.fluchitconsulting.rechnungsgenerator.core.model.manifestTextOf
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FunSpec
@@ -13,10 +14,8 @@ import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
-import java.nio.file.Path
-import kotlin.io.path.readText
 
-private val pragManifest = Path.of("src/main/resources/designs/prag/design.yaml").readText()
+private val pragManifest = manifestTextOf(Design.PRAG)
 
 private fun parse(manifest: String) = YamlLoader.parseDesignManifest(DesignName.of("prag"), SourceText("prag/design.yaml", manifest))
 

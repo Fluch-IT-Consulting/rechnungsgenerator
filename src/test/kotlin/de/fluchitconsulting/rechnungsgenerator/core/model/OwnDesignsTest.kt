@@ -21,7 +21,7 @@ private fun sellerConfigWith(design: String): Path =
 private fun ownDesign(
     sellerConfig: Path,
     name: String,
-    manifest: String = resource("designs/prag/design.yaml"),
+    manifest: String = manifestTextOf(Design.PRAG),
 ): Path =
     sellerConfig.resolveSibling("designs/$name").createDirectories().also { it.resolve(Design.MANIFEST).writeText(manifest) }
 
@@ -50,7 +50,7 @@ class OwnDesignsTest : FunSpec({
 
     test("ein Mangel seiner design.yaml fällt schon beim Laden der Stammdaten auf (#674)") {
         val file = sellerConfigWith("eigenes")
-        ownDesign(file, "eigenes", resource("designs/prag/design.yaml").replace(Regex("waehrungen: \\[.*]"), "waehrungen: []"))
+        ownDesign(file, "eigenes", manifestTextOf(Design.PRAG).withCurrencies("[]"))
 
         val error = shouldThrow<InputFileException> { YamlLoader.loadSellerConfig(file) }
 

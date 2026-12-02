@@ -5,6 +5,7 @@ import com.github.ajalt.clikt.core.parse
 import de.fluchitconsulting.rechnungsgenerator.RechnungsgeneratorCommand
 import de.fluchitconsulting.rechnungsgenerator.core.model.Design
 import de.fluchitconsulting.rechnungsgenerator.core.model.InputFileException
+import de.fluchitconsulting.rechnungsgenerator.core.model.copyOfBuiltIn
 import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.FakeTypesetter
 import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.LuaLatexTypesetter
 import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.Toolchain
@@ -19,7 +20,6 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import java.nio.file.Path
-import kotlin.io.path.copyTo
 import kotlin.io.path.createDirectories
 import kotlin.io.path.createTempDirectory
 import kotlin.io.path.listDirectoryEntries
@@ -35,16 +35,9 @@ class CheckDesignCommandTest : FunSpec({
         root.resolve("stammdaten.yaml").also { it.writeText(Path.of("src/test/resources/stammdaten.yaml").readText()) }
 
     fun copyOf(
-        design: Design,
+        design: Design.BuiltIn,
         name: String,
-    ) {
-        val target = root.resolve("designs/$name").createDirectories()
-        Path
-            .of(
-                "src/main/resources/designs/$design",
-            ).listDirectoryEntries()
-            .forEach { it.copyTo(target.resolve(it.name), overwrite = true) }
-    }
+    ) = copyOfBuiltIn(design, root.resolve("designs/$name"))
 
     fun check(
         typesetter: TypesetterFactory,
