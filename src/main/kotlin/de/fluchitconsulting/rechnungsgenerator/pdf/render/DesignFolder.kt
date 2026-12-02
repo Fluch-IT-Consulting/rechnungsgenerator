@@ -1,11 +1,7 @@
 package de.fluchitconsulting.rechnungsgenerator.pdf.render
 
 import de.fluchitconsulting.rechnungsgenerator.core.model.Design
-import de.fluchitconsulting.rechnungsgenerator.core.model.DesignManifest
-import de.fluchitconsulting.rechnungsgenerator.core.model.DesignName
 import de.fluchitconsulting.rechnungsgenerator.core.model.InputFileException
-import de.fluchitconsulting.rechnungsgenerator.core.model.SourceText
-import de.fluchitconsulting.rechnungsgenerator.core.model.YamlLoader
 import de.fluchitconsulting.rechnungsgenerator.core.values.Language
 import java.io.IOException
 import java.nio.file.NoSuchFileException
@@ -18,15 +14,16 @@ import kotlin.io.path.readBytes
 import kotlin.io.path.readText
 
 /**
- * Ein Design als Ordner: `design.yaml`, `vorlage.tex` und je Sprache eine Sprachdatei wie `de-de.tex` (#621).
- * Die eingebauten liegen in derselben Form im Klassenpfad wie ein eigenes in der Ablage (#625).
+ * Ein Design als Ordner: `design.yaml`, `vorlage.tex` und je Sprache eine Sprachdatei wie `de-de.tex` (#621). * Die eingebauten liegen in derselben Form im Klassenpfad wie ein eigenes in der Ablage (#625).
  */
 class DesignFolder private constructor(
     val design: Design,
-    val manifest: DesignManifest,
     private val read: (String) -> TemplateFile,
     private val files: Map<String, ByteArray> = emptyMap(),
 ) {
+    // Das Manifest liest nur YamlLoader, einmal je Design (#675).
+    private val manifest get() = design.manifest
+
     fun template(language: Language): Template {
         if (language !in manifest.languages) {
             throw InputFileException(
@@ -65,9 +62,7 @@ class DesignFolder private constructor(
             read: (String) -> String,
         ): DesignFolder {
             val file = { name: String -> TemplateFile(pathOf(design, name), read(name)) }
-            val source = file(MANIFEST)
-            val manifest = YamlLoader.parseDesignManifest(DesignName.of(design.name), SourceText(source.name, source.text))
-            return DesignFolder(design, manifest, file, files)
+            return DesignFolder(design, file, files)
         }
 
         private fun pathOf(

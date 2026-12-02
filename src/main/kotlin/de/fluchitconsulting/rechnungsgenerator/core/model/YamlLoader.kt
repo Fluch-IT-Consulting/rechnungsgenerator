@@ -9,6 +9,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import java.io.IOException
 import java.nio.file.Path
+import kotlin.io.path.notExists
 import kotlin.io.path.readBytes
 import kotlin.io.path.readText
 
@@ -64,10 +65,15 @@ object YamlLoader {
         return parseDesignManifest(design, SourceText(name, text))
     }
 
+    /** Fehlt die `design.yaml`, sagt die Meldung es wie bei den anderen Dateien des Designs (#675). */
     fun loadOwnDesign(
         name: DesignName,
         folder: Path,
-    ): Design.Own = Design.Own(name.value, folder, read(folder.resolve(Design.MANIFEST)) { decodeDesignManifest(name, it) })
+    ): Design.Own {
+        val file = folder.resolve(Design.MANIFEST)
+        if (file.notExists()) throw InputFileException("Dem Design $name fehlt $file.")
+        return Design.Own(name.value, folder, read(file) { decodeDesignManifest(name, it) })
+    }
 
     /** Jeder Fehler nennt die Datei: kaml nennt nur den Schlüssel, und `erzeuge` liest zwei Dateien. */
     private fun <T> read(path: Path, parse: (String) -> T): T {
