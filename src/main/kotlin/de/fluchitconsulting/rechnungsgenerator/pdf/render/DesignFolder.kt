@@ -97,7 +97,7 @@ class DesignFolder private constructor(
         ): String =
             when (design) {
                 is Design.BuiltIn -> "${design.name}/$name"
-                is Design.Own -> design.folder.resolve(name).toString()
+                is Design.Own -> design.describe(design.folder.resolve(name))
             }
 
         private fun fromFolder(design: Design.Own): DesignFolder =
@@ -106,31 +106,36 @@ class DesignFolder private constructor(
                 try {
                     file.readText()
                 } catch (e: NoSuchFileException) {
-                    throw InputFileException("Dem Design $design fehlt $file.")
+                    throw InputFileException("Dem Design $design fehlt ${design.describe(file)}.")
                 } catch (e: IOException) {
-                    throw InputFileException("Die Datei $file des Designs $design konnte nicht gelesen werden: ${e.message}")
+                    throw InputFileException(
+                        "Die Datei ${design.describe(file)} des Designs $design konnte nicht gelesen werden: ${e.message}",
+                    )
                 }
             }
 
         private fun filesIn(
-            design: Design,
+            design: Design.Own,
             folder: Path,
         ): Map<String, ByteArray> {
             if (!folder.isDirectory()) return emptyMap()
+            val described = design.describe(folder)
             // Eine .DS_Store legt Finder von sich aus an; mit im Satz änderte sie die Bytes des PDF (#668).
             val entries = folder.listDirectoryEntries().filterNot { it.name.startsWith(".") }.sortedBy { it.name }
             entries.firstOrNull { !it.isRegularFile() }?.let {
-                throw InputFileException("Das Design $design hat unter $folder ein Verzeichnis $it; dort liegen nur Dateien.")
+                throw InputFileException(
+                    "Das Design $design hat unter $described ein Verzeichnis ${design.describe(it)}; dort liegen nur Dateien.",
+                )
             }
             entries.firstOrNull { isReserved(it.name) }?.let {
                 throw InputFileException(
-                    "Das Design $design bringt $it mit. Den Namen belegt der Satz selbst " +
+                    "Das Design $design bringt ${design.describe(it)} mit. Den Namen belegt der Satz selbst " +
                         "(${RESERVED.joinToString()}, logo.*); die Datei braucht einen anderen.",
                 )
             }
             sameButForCase(entries.map { it.name })?.let { (first, second) ->
                 throw InputFileException(
-                    "Das Design $design bringt unter $folder $first und $second mit. Sie unterscheiden sich nur in Groß- " +
+                    "Das Design $design bringt unter $described $first und $second mit. Sie unterscheiden sich nur in Groß- " +
                         "und Kleinschreibung und wären beim Satz auf macOS dieselbe Datei.",
                 )
             }

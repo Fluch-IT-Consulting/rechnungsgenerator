@@ -30,7 +30,18 @@ sealed class Design {
         val folder: Path,
         override val manifest: DesignManifest,
         val zip: Path? = null,
-    ) : Design()
+    ) : Design() {
+        /** [file] aus [folder], wie eine Meldung sie nennt: im ZIP als `…/havana.zip: vorlage.tex` (#698). */
+        fun describe(file: Path): String = describe(folder, zip, file)
+
+        companion object {
+            fun describe(
+                folder: Path,
+                zip: Path?,
+                file: Path,
+            ): String = if (zip == null) file.toString() else "$zip: ${folder.relativize(file)}"
+        }
+    }
 
     companion object {
         const val MANIFEST = "design.yaml"

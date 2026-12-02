@@ -47,12 +47,12 @@ object YamlLoader {
     fun parseInvoice(text: String): Invoice = decode(Invoice.serializer(), text)
 
     fun loadSellerConfig(path: Path): SellerConfig {
-        val config = OwnDesigns.resolve(path, read(path, ::decodeSellerConfig))
+        val config = OwnDesigns.resolve(path, read(path, parse = ::decodeSellerConfig))
         val logoFile = config.logoFile ?: return config
         return config.copy(logo = readLogo(path, logoFile))
     }
 
-    fun loadInvoice(path: Path): Invoice = read(path, ::parseInvoice)
+    fun loadInvoice(path: Path): Invoice = read(path, parse = ::parseInvoice)
 
     fun parseDesignManifest(
         design: DesignName,
@@ -72,19 +72,24 @@ object YamlLoader {
         zip: Path? = null,
     ): Design.Own {
         val file = folder.resolve(Design.MANIFEST)
-        if (file.notExists()) throw InputFileException("Dem Design $name fehlt $file.")
-        return Design.Own(name.value, folder, read(file) { decodeDesignManifest(name, it) }, zip)
+        val described = Design.Own.describe(folder, zip, file)
+        if (file.notExists()) throw InputFileException("Dem Design $name fehlt $described.")
+        return Design.Own(name.value, folder, read(file, described) { decodeDesignManifest(name, it) }, zip)
     }
 
     /** Jeder Fehler nennt die Datei: kaml nennt nur den Schlüssel, und `erzeuge` liest zwei Dateien. */
-    private fun <T> read(path: Path, parse: (String) -> T): T {
+    private fun <T> read(
+        path: Path,
+        name: String = path.toString(),
+        parse: (String) -> T,
+    ): T {
         val text =
             try {
                 path.readText()
             } catch (e: IOException) {
-                throw InputFileException("Die Datei $path konnte nicht gelesen werden: ${reasonFor(e)}.")
+                throw InputFileException("Die Datei $name konnte nicht gelesen werden: ${reasonFor(e)}.")
             }
-        return parse(SourceText(path.toString(), text), parse)
+        return parse(SourceText(name, text), parse)
     }
 
     private fun <T> parse(
