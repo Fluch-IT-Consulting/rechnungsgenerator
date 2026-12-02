@@ -4,6 +4,7 @@ import com.github.ajalt.clikt.core.CliktError
 import com.github.ajalt.clikt.core.context
 import com.github.ajalt.clikt.core.parse
 import de.fluchitconsulting.rechnungsgenerator.RechnungsgeneratorCommand
+import de.fluchitconsulting.rechnungsgenerator.core.model.Design
 import de.fluchitconsulting.rechnungsgenerator.core.model.InputFileException
 import de.fluchitconsulting.rechnungsgenerator.core.model.YamlLoader
 import de.fluchitconsulting.rechnungsgenerator.core.values.Language
@@ -14,6 +15,7 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.types.shouldBeInstanceOf
 import java.nio.file.Path
 import kotlin.io.path.createDirectories
 import kotlin.io.path.createTempDirectory
@@ -56,7 +58,7 @@ class NewDesignCommandTest : FunSpec({
             withClue(file.name) { file.readText() shouldBe Path.of("src/main/resources/designs/helsinki/${file.name}").readText() }
         }
         val design = YamlLoader.loadDesign(sellerConfig, "mein")
-        design.isBuiltIn shouldBe false
+        design.shouldBeInstanceOf<Design.Own>()
         DesignFolder.of(design).template(Language.GERMAN)
     }
 

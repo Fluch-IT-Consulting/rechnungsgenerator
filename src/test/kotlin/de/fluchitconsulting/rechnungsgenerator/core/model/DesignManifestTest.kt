@@ -5,6 +5,7 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+import java.nio.file.Path
 
 private fun manifest(
     languages: String = "[de-DE]",
@@ -25,7 +26,11 @@ private fun manifest(
     $extra
     """.trimIndent()
 
-private fun parse(text: String) = YamlLoader.parseDesignManifest(Design.named("muster"), SourceText("muster/design.yaml", text))
+private fun parse(text: String) =
+    YamlLoader.parseDesignManifest(
+        Design.Own("muster", Path.of("muster")),
+        SourceText("muster/design.yaml", text),
+    )
 
 /** #621 */
 class DesignManifestTest : FunSpec({

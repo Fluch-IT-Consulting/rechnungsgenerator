@@ -17,28 +17,42 @@ internal class ListDesignsCommand : CoreCliktCommand(name = "liste") {
     private val configFile by sellerConfigOption()
 
     override fun run() {
-        val folder = OwnDesigns.folderBeside(sellerConfigOf(configFile))
+        val sellerConfig = sellerConfigOf(configFile)
+        val folder = OwnDesigns.folderBeside(sellerConfig)
         echo("Eingebaut:")
         Design.BUILT_IN.forEach { echo("  ${describe(it)}") }
         val own = if (folder.isDirectory()) folder.listDirectoryEntries().filter { it.isDirectory() }.sortedBy { it.name } else emptyList()
         echo("Eigene unter $folder:")
         if (own.isEmpty()) echo("  keine; design neu <name> legt eines an.")
-        own.forEach { echo("  ${describeOwn(it)}") }
+        own.forEach { echo("  ${describeOwn(sellerConfig, it)}") }
     }
 
     // Ein fehlerhaftes eigenes Design bricht die Liste nicht ab: Wer sie aufruft, sucht oft gerade danach.
-    private fun describeOwn(folder: Path): String {
-        val design =
+    private fun describeOwn(
+        sellerConfig: Path,
+        folder: Path,
+    ): String {
+        val name =
             try {
                 OwnDesigns.named(folder.name)
             } catch (e: InputFileException) {
                 return "${folder.name}: wird nicht geladen, kein gültiger Designname"
             }
-        if (design.isBuiltIn) return "${folder.name}: wird nicht geladen, das eingebaute Design gleichen Namens geht vor"
-        return try {
-            describe(Design.own(design.name, folder))
-        } catch (e: InputFileException) {
-            "${folder.name}: fehlerhaft. ${e.message}"
+        return when (val design = OwnDesigns.find(sellerConfig, name)) {
+            is Design.BuiltIn -> {
+                "${folder.name}: wird nicht geladen, das eingebaute Design gleichen Namens geht vor"
+            }
+            is Design.Own -> {
+                try {
+                    describe(design)
+                } catch (e: InputFileException) {
+                    "${folder.name}: fehlerhaft. ${e.message}"
+                }
+            }
+            // Nur, wo das Dateisystem Groß- und Kleinschreibung unterscheidet: Gesucht wird der Name in Kleinbuchstaben.
+            null -> {
+                "${folder.name}: wird nicht geladen, design: $name sucht unter ${OwnDesigns.folderOf(sellerConfig, name)}"
+            }
         }
     }
 

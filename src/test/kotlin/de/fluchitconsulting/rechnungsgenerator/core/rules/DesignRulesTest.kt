@@ -22,7 +22,7 @@ class DesignRulesTest : FunSpec({
         createTempDirectory("nur-euro").let { folder ->
             val manifest = Path.of("src/main/resources/designs/prag/design.yaml").readText()
             folder.resolve(Design.MANIFEST).writeText(manifest.replace(Regex("waehrungen: \\[.*]"), "waehrungen: [EUR]"))
-            Design.own("nur-euro", folder)
+            Design.Own("nur-euro", folder)
         }
 
     fun calculated(

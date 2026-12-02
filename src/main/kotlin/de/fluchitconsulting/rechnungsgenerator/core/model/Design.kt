@@ -8,59 +8,68 @@ import java.nio.file.Path
 
 /**
  * Gewählt in den Stammdaten (ADR-0041). Ein Design ist ein Ordner mit `design.yaml`, Vorlage und Sprachdateien;
- * [name] ist der Name des Ordners (#621). Ein eingebautes liegt im Klassenpfad, ein eigenes unter [folder] (#625).
- * Ein eigenes ohne [folder] ist erst genannt: Wo es liegt, weiß nur `YamlLoader.loadSellerConfig`.
+ * [name] ist der Name des Ordners (#621). Ein eingebautes liegt im Klassenpfad, ein eigenes unter [Own.folder] (#625).
  */
-@Serializable(with = DesignSerializer::class)
-class Design private constructor(
-    val name: String,
-    val folder: Path?,
-) {
-    val isBuiltIn: Boolean get() = folder == null && BUILT_IN.any { it.name == name }
+sealed class Design {
+    abstract val name: String
 
     /** Gelesen beim ersten Zugriff; ein Mangel darin ist ein Eingabefehler wie einer der Stammdaten. */
     val manifest: DesignManifest by lazy { YamlLoader.loadDesignManifest(this) }
 
-    override fun equals(other: Any?): Boolean = other is Design && name == other.name && folder == other.folder
+    final override fun toString(): String = name
 
-    override fun hashCode(): Int = name.hashCode()
+    class BuiltIn internal constructor(
+        override val name: String,
+    ) : Design()
 
-    override fun toString(): String = name
+    data class Own(
+        override val name: String,
+        val folder: Path,
+    ) : Design()
 
     companion object {
         const val MANIFEST = "design.yaml"
 
-        val HELSINKI = Design("helsinki", null)
+        val HELSINKI = BuiltIn("helsinki")
 
-        val PRAG = Design("prag", null)
+        val PRAG = BuiltIn("prag")
 
         /** Die Designs im Paket, je ein Ordner unter `/designs/` im Klassenpfad. */
-        val BUILT_IN: List<Design> = listOf(HELSINKI, PRAG)
+        val BUILT_IN: List<BuiltIn> = listOf(HELSINKI, PRAG)
 
+        fun builtIn(name: DesignName): BuiltIn? = BUILT_IN.find { it.name == name.value }
+    }
+}
+
+/** Ein Design, wie Stammdaten oder Kommandozeile es nennen; welches es ist, entscheidet [OwnDesigns.find]. */
+@Serializable(with = DesignNameSerializer::class)
+@JvmInline
+value class DesignName private constructor(
+    val value: String,
+) {
+    override fun toString(): String = value
+
+    companion object {
         // Nur, was als Ordnername überall gilt und kein Pfad ist: kein `/`, kein `..`.
         private val NAME = Regex("[a-z0-9][a-z0-9_-]*")
 
-        /** Ein eingebautes Design sticht ein eigenes gleichen Namens (#619). */
-        fun named(name: String): Design {
+        val HELSINKI = DesignName(Design.HELSINKI.name)
+
+        fun of(name: String): DesignName {
             val normalized = name.trim().lowercase()
             if (!NAME.matches(normalized)) {
                 throw InvalidValueException(
                     "Ungültiger Designname '$name'. Ein Design heißt wie sein Ordner: Kleinbuchstaben, Ziffern, - und _.",
                 )
             }
-            return BUILT_IN.find { it.name == normalized } ?: Design(normalized, null)
+            return DesignName(normalized)
         }
-
-        fun own(
-            name: String,
-            folder: Path,
-        ): Design = Design(name, folder)
     }
 }
 
-object DesignSerializer :
-    KSerializer<Design> by stringSerializer(
-        name = "Design",
-        encode = Design::name,
-        decode = Design::named,
+object DesignNameSerializer :
+    KSerializer<DesignName> by stringSerializer(
+        name = "DesignName",
+        encode = DesignName::value,
+        decode = DesignName::of,
     )
