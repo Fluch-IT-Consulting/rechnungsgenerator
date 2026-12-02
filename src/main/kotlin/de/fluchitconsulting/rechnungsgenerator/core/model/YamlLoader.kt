@@ -69,10 +69,11 @@ object YamlLoader {
     fun loadOwnDesign(
         name: DesignName,
         folder: Path,
+        zip: Path? = null,
     ): Design.Own {
         val file = folder.resolve(Design.MANIFEST)
         if (file.notExists()) throw InputFileException("Dem Design $name fehlt $file.")
-        return Design.Own(name.value, folder, read(file) { decodeDesignManifest(name, it) })
+        return Design.Own(name.value, folder, read(file) { decodeDesignManifest(name, it) }, zip)
     }
 
     /** Jeder Fehler nennt die Datei: kaml nennt nur den Schlüssel, und `erzeuge` liest zwei Dateien. */

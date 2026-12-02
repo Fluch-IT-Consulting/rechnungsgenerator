@@ -3,8 +3,12 @@ package de.fluchitconsulting.rechnungsgenerator.core.model
 import de.fluchitconsulting.rechnungsgenerator.core.serialization.InvalidValueException
 import java.nio.file.Path
 import kotlin.io.path.isDirectory
+import kotlin.io.path.isRegularFile
 
-/** Eigene Designs liegen unter `designs/<name>/` neben den Stammdaten, relativ zu ihnen wie das Logo (ADR-0046, #625). */
+/**
+ * Eigene Designs liegen unter `designs/<name>/` oder als `designs/<name>.zip` neben den Stammdaten, relativ zu ihnen wie
+ * das Logo (ADR-0046, #625, #698).
+ */
 internal object OwnDesigns {
     const val FOLDER = "designs"
 
@@ -32,16 +36,40 @@ internal object OwnDesigns {
         name: DesignName,
     ): Path = folderBeside(sellerConfig).resolve(name.value)
 
+    /** Wo ein eigenes Design dieses Namens als ZIP läge. */
+    fun zipOf(
+        sellerConfig: Path,
+        name: DesignName,
+    ): Path = folderBeside(sellerConfig).resolve(name.value + DesignZip.EXTENSION)
+
     /**
-     * Das eingebaute geht vor (ADR-0036); sonst das eigene unter `designs/<name>/`, falls es dort liegt. Dessen
-     * `design.yaml` wird dabei gelesen, ein Mangel darin ist eine [InputFileException] (#674).
+     * Das eingebaute geht vor (ADR-0036); sonst das eigene unter `designs/<name>/` oder `designs/<name>.zip`, falls es
+     * dort liegt. Dessen `design.yaml` wird dabei gelesen, ein Mangel darin ist eine [InputFileException] (#674).
      */
     fun find(
         sellerConfig: Path,
         name: DesignName,
-    ): Design? =
-        Design.builtIn(name)
-            ?: folderOf(sellerConfig, name).takeIf { it.isDirectory() }?.let { YamlLoader.loadOwnDesign(name, it) }
+    ): Design? = Design.builtIn(name) ?: findOwn(sellerConfig, name)
+
+    // Ordner und ZIP gleichen Namens: Anders als beim eingebauten verhindert nichts den Konflikt (#698).
+    private fun findOwn(
+        sellerConfig: Path,
+        name: DesignName,
+    ): Design.Own? {
+        val folder = folderOf(sellerConfig, name).takeIf { it.isDirectory() }
+        val zip = zipOf(sellerConfig, name).takeIf { it.isRegularFile() }
+        if (folder != null && zip != null) {
+            throw InputFileException(
+                "Das Design $name liegt zweimal neben den Stammdaten, als $folder und als $zip. Welches gilt, ist " +
+                    "nicht ausgemacht; eines von beiden muss weg.",
+            )
+        }
+        return when {
+            folder != null -> YamlLoader.loadOwnDesign(name, folder)
+            zip != null -> YamlLoader.loadOwnDesign(name, DesignZip.open(name, zip), zip)
+            else -> null
+        }
+    }
 
     fun resolve(
         sellerConfig: Path,
@@ -51,7 +79,7 @@ internal object OwnDesigns {
         val design =
             find(sellerConfig, name)
                 ?: throw InputFileException(
-                    "Die Stammdaten $sellerConfig nennen unter design '$name'. ${missing(folderOf(sellerConfig, name))}",
+                    "Die Stammdaten $sellerConfig nennen unter design '$name'. ${missing(sellerConfig, name)}",
                 )
         return config.copy(design = design)
     }
@@ -63,8 +91,15 @@ internal object OwnDesigns {
     ): String? =
         when (design) {
             is Design.BuiltIn -> {
-                folderBeside(sellerConfig).resolve(design.name).takeIf { it.isDirectory() }?.let {
-                    "Warnung: Das eingebaute Design $design verdrängt das eigene in $it; das eigene wird nicht geladen."
+                val name = DesignName.of(design.name)
+                val shadowed =
+                    listOfNotNull(
+                        folderOf(sellerConfig, name).takeIf { it.isDirectory() },
+                        zipOf(sellerConfig, name).takeIf { it.isRegularFile() },
+                    )
+                shadowed.takeIf { it.isNotEmpty() }?.let {
+                    "Warnung: Das eingebaute Design $design verdrängt das eigene in ${it.joinToString(" und ")}; " +
+                        "das eigene wird nicht geladen."
                 }
             }
             is Design.Own -> {
@@ -79,9 +114,13 @@ internal object OwnDesigns {
     ): Design {
         val designName = named(name)
         return find(sellerConfig, designName)
-            ?: throw InputFileException("Ein Design '$designName' gibt es nicht. ${missing(folderOf(sellerConfig, designName))}")
+            ?: throw InputFileException("Ein Design '$designName' gibt es nicht. ${missing(sellerConfig, designName)}")
     }
 
-    private fun missing(folder: Path): String =
-        "Eingebaut sind: $builtInNames; ein eigenes Design dieses Namens läge unter $folder, dort ist aber keines."
+    private fun missing(
+        sellerConfig: Path,
+        name: DesignName,
+    ): String =
+        "Eingebaut sind: $builtInNames; ein eigenes Design dieses Namens läge unter ${folderOf(sellerConfig, name)} " +
+            "oder als ${zipOf(sellerConfig, name)}, dort ist aber keines."
 }
