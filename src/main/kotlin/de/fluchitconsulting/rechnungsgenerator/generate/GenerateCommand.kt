@@ -10,6 +10,7 @@ import com.github.ajalt.clikt.parameters.types.path
 import de.fluchitconsulting.rechnungsgenerator.core.accepted.AcceptedInvoice
 import de.fluchitconsulting.rechnungsgenerator.core.accepted.Verdict
 import de.fluchitconsulting.rechnungsgenerator.core.calculation.CalculatedInvoice
+import de.fluchitconsulting.rechnungsgenerator.core.model.Design
 import de.fluchitconsulting.rechnungsgenerator.core.model.Root
 import de.fluchitconsulting.rechnungsgenerator.core.model.YamlLoader
 import de.fluchitconsulting.rechnungsgenerator.core.rules.RejectedException
@@ -174,8 +175,11 @@ class GenerateCommand(
         target: Path,
         workFiles: WorkFiles,
     ) {
-        val design = invoicePdf.design
-        if (design.isBuiltIn) return
+        val design =
+            when (val design = invoicePdf.design) {
+                is Design.BuiltIn -> return
+                is Design.Own -> design
+            }
         val gaps = invoicePdf.gapsIn(typesetPdf)
         if (gaps.isEmpty()) return
         throw ToolchainException(

@@ -11,9 +11,9 @@ internal object OwnDesigns {
     val builtInNames: String get() = Design.BUILT_IN.joinToString { it.name }
 
     /** Ein ungültiger Name ist ein Eingabefehler, gleich ob er in den Stammdaten oder auf der Kommandozeile steht. */
-    fun named(name: String): Design =
+    fun named(name: String): DesignName =
         try {
-            Design.named(name)
+            DesignName.of(name)
         } catch (e: InvalidValueException) {
             throw InputFileException(e.message!!)
         }
@@ -26,21 +26,33 @@ internal object OwnDesigns {
             .resolve(FOLDER)
             .normalize()
 
+    /** Wo ein eigenes Design dieses Namens läge, ob es dort liegt oder nicht. */
+    fun folderOf(
+        sellerConfig: Path,
+        name: DesignName,
+    ): Path = folderBeside(sellerConfig).resolve(name.value)
+
+    /** Das eingebaute geht vor (ADR-0036); sonst das eigene unter `designs/<name>/`, falls es dort liegt. */
+    fun find(
+        sellerConfig: Path,
+        name: DesignName,
+    ): Design? =
+        Design.builtIn(name)
+            ?: folderOf(sellerConfig, name).takeIf { it.isDirectory() }?.let { Design.Own(name.value, it) }
+
     fun resolve(
         sellerConfig: Path,
         config: SellerConfig,
     ): SellerConfig {
-        val design = config.design
-        val folder = folderBeside(sellerConfig).resolve(design.name)
-        if (design.isBuiltIn) {
-            return if (folder.isDirectory()) config.copy(shadowedDesign = folder) else config
-        }
-        if (!folder.isDirectory()) {
-            throw InputFileException(
-                "Die Stammdaten $sellerConfig nennen unter design '${design.name}'. Eingebaut sind: $builtInNames; " +
+        val name = config.designName
+        val folder = folderOf(sellerConfig, name)
+        return when (val design = find(sellerConfig, name)) {
+            is Design.BuiltIn -> config.copy(design = design, shadowedDesign = folder.takeIf { it.isDirectory() })
+            is Design.Own -> config.copy(design = design)
+            null -> throw InputFileException(
+                "Die Stammdaten $sellerConfig nennen unter design '$name'. Eingebaut sind: $builtInNames; " +
                     "ein eigenes Design dieses Namens läge unter $folder, dort ist aber keines.",
             )
         }
-        return config.copy(design = Design.own(design.name, folder))
     }
 }

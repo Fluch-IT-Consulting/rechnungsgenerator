@@ -34,13 +34,13 @@ object YamlLoader {
         if (config.logoFile != null) {
             throw SerializationException("logo: Ein Logo lässt sich nur mit loadSellerConfig lesen, das den Ort der Stammdaten kennt.")
         }
-        if (!config.design.isBuiltIn) {
-            throw SerializationException(
-                "design: Unbekanntes Design '${config.design.name}'. Eingebaut sind: ${OwnDesigns.builtInNames}. " +
-                    "Ein eigenes Design lässt sich nur mit loadSellerConfig lesen, das den Ort der Stammdaten kennt.",
-            )
-        }
-        return config
+        val design =
+            Design.builtIn(config.designName)
+                ?: throw SerializationException(
+                    "design: Unbekanntes Design '${config.designName}'. Eingebaut sind: ${OwnDesigns.builtInNames}. " +
+                        "Ein eigenes Design lässt sich nur mit loadSellerConfig lesen, das den Ort der Stammdaten kennt.",
+                )
+        return config.copy(design = design)
     }
 
     fun parseInvoice(text: String): Invoice = decode(Invoice.serializer(), text)
@@ -61,8 +61,8 @@ object YamlLoader {
         sellerConfig: Path,
         name: String,
     ): Design {
-        val design = OwnDesigns.named(name)
-        return OwnDesigns.resolve(sellerConfig, read(sellerConfig, ::decodeSellerConfig).copy(design = design)).design
+        val designName = OwnDesigns.named(name)
+        return OwnDesigns.resolve(sellerConfig, read(sellerConfig, ::decodeSellerConfig).copy(designName = designName)).design
     }
 
     fun parseDesignManifest(
@@ -71,13 +71,17 @@ object YamlLoader {
     ): DesignManifest = parse(source) { decodeDesignManifest(design, it) }
 
     /** Ein eingebautes Design aus dem Klassenpfad, ein eigenes aus seinem Ordner. */
-    fun loadDesignManifest(design: Design): DesignManifest {
-        design.folder?.let { folder -> return read(folder.resolve(Design.MANIFEST)) { decodeDesignManifest(design, it) } }
-        check(design.isBuiltIn) { "Das Design $design ist weder eingebaut noch gefunden." }
-        val name = "${design.name}/${Design.MANIFEST}"
-        val text = checkNotNull(YamlLoader::class.java.getResource("/designs/$name")) { "$name fehlt im Paket" }.readText()
-        return parseDesignManifest(design, SourceText(name, text))
-    }
+    fun loadDesignManifest(design: Design): DesignManifest =
+        when (design) {
+            is Design.BuiltIn -> {
+                val name = "${design.name}/${Design.MANIFEST}"
+                val text = checkNotNull(YamlLoader::class.java.getResource("/designs/$name")) { "$name fehlt im Paket" }.readText()
+                parseDesignManifest(design, SourceText(name, text))
+            }
+            is Design.Own -> {
+                read(design.folder.resolve(Design.MANIFEST)) { decodeDesignManifest(design, it) }
+            }
+        }
 
     /** Jeder Fehler nennt die Datei: kaml nennt nur den Schlüssel, und `erzeuge` liest zwei Dateien. */
     private fun <T> read(path: Path, parse: (String) -> T): T {

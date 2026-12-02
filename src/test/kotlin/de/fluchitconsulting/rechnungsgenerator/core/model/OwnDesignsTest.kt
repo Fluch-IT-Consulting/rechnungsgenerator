@@ -4,6 +4,7 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.types.shouldBeInstanceOf
 import java.nio.file.Path
 import kotlin.io.path.createDirectories
 import kotlin.io.path.createTempDirectory
@@ -26,8 +27,7 @@ class OwnDesignsTest : FunSpec({
         val design = YamlLoader.loadSellerConfig(file).design
 
         design.name shouldBe "eigenes"
-        design.folder shouldBe folder.toAbsolutePath().normalize()
-        design.isBuiltIn shouldBe false
+        design.shouldBeInstanceOf<Design.Own>().folder shouldBe folder.toAbsolutePath().normalize()
     }
 
     test("fehlt sein Ordner, nennt die Meldung, wo er liegen müsste, und die eingebauten") {

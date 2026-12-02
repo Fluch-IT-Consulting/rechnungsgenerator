@@ -7,6 +7,7 @@ import com.github.ajalt.clikt.parameters.arguments.argument
 import com.github.ajalt.clikt.parameters.options.default
 import com.github.ajalt.clikt.parameters.options.option
 import de.fluchitconsulting.rechnungsgenerator.core.model.Design
+import de.fluchitconsulting.rechnungsgenerator.core.model.DesignName
 import de.fluchitconsulting.rechnungsgenerator.core.model.InputFileException
 import de.fluchitconsulting.rechnungsgenerator.core.model.OwnDesigns
 import de.fluchitconsulting.rechnungsgenerator.core.model.YamlLoader
@@ -36,9 +37,9 @@ internal class NewDesignCommand : CoreCliktCommand(name = "neu") {
 
     override fun run() {
         val sellerConfig = sellerConfigOf(configFile)
-        val design = newDesign()
+        val newName = newName(sellerConfig)
         val source = YamlLoader.loadDesign(sellerConfig, template)
-        val target = OwnDesigns.folderBeside(sellerConfig).resolve(design.name)
+        val target = OwnDesigns.folderOf(sellerConfig, newName)
         if (target.exists()) {
             throw CliktError("$target gibt es schon. design neu ersetzt kein Design; wähle einen anderen Namen.")
         }
@@ -46,19 +47,19 @@ internal class NewDesignCommand : CoreCliktCommand(name = "neu") {
         copy(source, target)
 
         echo("$target")
-        echo("Hinweis: Mit design: ${design.name} in den Stammdaten setzt erzeuge damit; design pruefen ${design.name} prüft es.")
+        echo("Hinweis: Mit design: $newName in den Stammdaten setzt erzeuge damit; design pruefen $newName prüft es.")
     }
 
-    private fun newDesign(): Design {
-        val design = OwnDesigns.named(name)
-        // Sonst entstünde ein Ordner, den erzeuge nie lädt (#619).
-        if (design.isBuiltIn) {
-            throw InputFileException(
-                "Ein eingebautes Design heißt schon ${design.name}; ein eigenes dieses Namens würde nie geladen. " +
+    private fun newName(sellerConfig: Path): DesignName {
+        val newName = OwnDesigns.named(name)
+        when (OwnDesigns.find(sellerConfig, newName)) {
+            // Sonst entstünde ein Ordner, den erzeuge nie lädt (#619).
+            is Design.BuiltIn -> throw InputFileException(
+                "Ein eingebautes Design heißt schon $newName; ein eigenes dieses Namens würde nie geladen. " +
                     "Wähle einen anderen Namen.",
             )
+            is Design.Own, null -> return newName
         }
-        return design
     }
 
     // Ein halb kopiertes Design bleibt nicht liegen: Ein zweiter Versuch fände den Ordner sonst schon vor.
@@ -69,8 +70,10 @@ internal class NewDesignCommand : CoreCliktCommand(name = "neu") {
     ) {
         try {
             target.createDirectories()
-            val folder = source.folder
-            if (folder == null) copyBuiltIn(source, target) else folder.copyToRecursively(target, followLinks = false, overwrite = true)
+            when (source) {
+                is Design.BuiltIn -> copyBuiltIn(source, target)
+                is Design.Own -> source.folder.copyToRecursively(target, followLinks = false, overwrite = true)
+            }
         } catch (e: IOException) {
             target.toFile().deleteRecursively()
             val reason = if (e is FileSystemException) e.reason ?: e.message else e.message
@@ -79,7 +82,7 @@ internal class NewDesignCommand : CoreCliktCommand(name = "neu") {
     }
 
     private fun copyBuiltIn(
-        design: Design,
+        design: Design.BuiltIn,
         target: Path,
     ) {
         val names =

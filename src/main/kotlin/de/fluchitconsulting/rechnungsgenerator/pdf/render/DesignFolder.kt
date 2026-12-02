@@ -49,12 +49,13 @@ class DesignFolder private constructor(
 
         fun languageFileOf(language: Language): String = "${language.tag.lowercase()}.tex"
 
-        fun of(design: Design): DesignFolder = design.folder?.let { fromFolder(design, it) } ?: builtIn(design)
+        fun of(design: Design): DesignFolder =
+            when (design) {
+                is Design.BuiltIn -> builtIn(design)
+                is Design.Own -> fromFolder(design)
+            }
 
-        fun builtIn(design: Design): DesignFolder {
-            check(design.isBuiltIn) { "$design ist kein eingebautes Design." }
-            return of(design) { resource("/designs/${design.name}/$it") }
-        }
+        fun builtIn(design: Design.BuiltIn): DesignFolder = of(design) { resource("/designs/${design.name}/$it") }
 
         /** [read] liefert den Text einer Datei des Ordners, benannt relativ zu ihm. */
         internal fun of(
@@ -62,18 +63,24 @@ class DesignFolder private constructor(
             files: Map<String, ByteArray> = emptyMap(),
             read: (String) -> String,
         ): DesignFolder {
-            val file = { name: String -> TemplateFile(design.folder?.resolve(name)?.toString() ?: "${design.name}/$name", read(name)) }
+            val file = { name: String -> TemplateFile(pathOf(design, name), read(name)) }
             val source = file(MANIFEST)
             val manifest = YamlLoader.parseDesignManifest(design, SourceText(source.name, source.text))
             return DesignFolder(design, manifest, file, files)
         }
 
-        private fun fromFolder(
+        private fun pathOf(
             design: Design,
-            folder: Path,
-        ): DesignFolder =
-            of(design, filesIn(design, folder.resolve(FILES))) { name ->
-                val file = folder.resolve(name)
+            name: String,
+        ): String =
+            when (design) {
+                is Design.BuiltIn -> "${design.name}/$name"
+                is Design.Own -> design.folder.resolve(name).toString()
+            }
+
+        private fun fromFolder(design: Design.Own): DesignFolder =
+            of(design, filesIn(design, design.folder.resolve(FILES))) { name ->
+                val file = design.folder.resolve(name)
                 try {
                     file.readText()
                 } catch (e: NoSuchFileException) {
