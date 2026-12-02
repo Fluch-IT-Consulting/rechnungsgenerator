@@ -20,7 +20,11 @@ import io.kotest.assertions.withClue
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
 import java.nio.file.Path
+import kotlin.io.path.copyTo
+import kotlin.io.path.createDirectories
 import kotlin.io.path.createTempDirectory
+import kotlin.io.path.listDirectoryEntries
+import kotlin.io.path.name
 import kotlin.io.path.readBytes
 import kotlin.io.path.readLines
 import kotlin.io.path.readText
@@ -65,6 +69,18 @@ class PflichtangabenRun {
         return workDir.resolve("$name.yaml").also {
             it.writeText(lines.joinToString("\n", postfix = "\n") + "design: $design\n" + logoEntry)
         }
+    }
+
+    /** Stammdaten mit einer Kopie von [design] als eigenem Design: Bei ihm prüft schon `erzeuge` mit dem Netz (ADR-0036). */
+    fun sellerConfigWithCopyOf(design: Design): Path {
+        val name = "eigen-${design.name}"
+        val copy = workDir.resolve("$name/designs/$name").createDirectories()
+        Path
+            .of(
+                "src/main/resources/designs/${design.name}",
+            ).listDirectoryEntries()
+            .forEach { it.copyTo(copy.resolve(it.name), overwrite = true) }
+        return workDir.resolve("$name/stammdaten.yaml").also { it.writeText(sellerConfig.readText() + "design: $name\n") }
     }
 
     val designs =

@@ -35,6 +35,25 @@ class SheetTest : FunSpec({
         Sheet.normalize(" 8.337,50\u00A0€ und\u202F1\u2009000 ") shouldBe "8.337,50 € und 1 000"
     }
 
+    test("ohne einen Text fehlt nur er, und auch über einen Zeilenumbruch hinweg") {
+        val withoutClosingLine = sheet.without(listOf("Ich bedanke mich für das Vertrauen und die angenehme Zusammenarbeit."))
+
+        withoutClosingLine.contains("Vertrauen") shouldBe false
+        withoutClosingLine.contains("Mit freundlichen Grüßen") shouldBe true
+        Sheet(listOf("Bitte zahlen Sie auf die\nBankverbindung unten.")).without(listOf("auf die Bankverbindung")).text shouldBe
+            "Bitte zahlen Sie unten."
+    }
+
+    test("ohne einen Text, der in einem Wort des Blatts steckt, fehlt das Wort nicht") {
+        Sheet(listOf("RABATT Rabatt Rabat")).without(listOf("Rabat")).text shouldBe "RABATT Rabatt"
+    }
+
+    test("steht ein Text in einem längeren, fehlt auch der längere ganz") {
+        val sheet = Sheet(listOf("Für Kunde A erstatten wir den Betrag. Kunde A"))
+
+        sheet.without(listOf("Kunde A", "Für Kunde A erstatten wir den Betrag.")).text shouldBe ""
+    }
+
     test("was kein PDF ist, ist ein Fehler des Werkzeugs") {
         shouldThrow<ToolchainException> { Sheet.read(Path.of("src/test/resources/kein-pdf.pdf")) }.message!! shouldContain "kein-pdf.pdf"
     }

@@ -12,8 +12,10 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import java.nio.file.Path
 
-// Das Blatt ohne die Zeilen, die [line] trifft; eine Seite wie das Original.
-private fun Sheet.without(line: (String) -> Boolean) = Sheet(listOf(lines.single().filterNot(line).joinToString("\n")))
+// Das Blatt mit geänderten Zeilen; eine Seite wie das Original.
+private fun Sheet.editLines(edit: (List<String>) -> List<String>) = Sheet(listOf(edit(lines.single()).joinToString("\n")))
+
+private fun Sheet.withoutLines(line: (String) -> Boolean) = editLines { it.filterNot(line) }
 
 /**
  * #623, ohne LuaLaTeX: an `rechnung-a1b.pdf`, gesetzt aus `rechnung.yaml` mit helsinki. Das volle Netz über jede
@@ -34,7 +36,7 @@ class MandatoryDetailsTest : FunSpec({
     }
 
     test("fehlt eine Angabe, nennt die Lücke sie samt jeder erwarteten Schreibweise") {
-        val withoutVatId = sheet.without { "USt-IdNr." in it }
+        val withoutVatId = sheet.withoutLines { "USt-IdNr." in it }
 
         val gap = MandatoryDetails.gapsIn(withoutVatId, calculated, check).single()
 
@@ -43,7 +45,7 @@ class MandatoryDetailsTest : FunSpec({
     }
 
     test("jede Lücke auf einmal, nicht nur die erste") {
-        val withoutBank = sheet.without { "IBAN" in it || "BIC" in it }
+        val withoutBank = sheet.withoutLines { "IBAN" in it || "BIC" in it }
 
         MandatoryDetails.gapsIn(withoutBank, calculated, check).map { it.detail to it.kind } shouldContainAll
             listOf("IBAN" to Gap.Kind.Missing, "BIC" to Gap.Kind.Missing)
@@ -55,5 +57,29 @@ class MandatoryDetailsTest : FunSpec({
 
         MandatoryDetails.gapsIn(twoPagesWithoutClosingLine, calculated, check).map { it.detail to it.kind } shouldContain
             ("Schlusssatz" to Gap.Kind.Incomplete)
+    }
+
+    // #665: Der Kopf der Rabattspalte steht nur, wenn eine Position Rabatt hat.
+    context("ein Wort des Designs auch im Freitext der Rechnung") {
+        val introduction = "Der RABATT aus dem Angebot ist eingerechnet."
+        val withIntroduction = CalculatedInvoice(calculated.invoice.copy(introduction = introduction), calculated.config)
+        val sheetWithIntroduction =
+            sheet.editLines { lines ->
+                lines.flatMap { if (it.startsWith("Rechnung ")) listOf(it, introduction) else listOf(it) }
+            }
+
+        test("im Freitext ist es keine Lücke") {
+            MandatoryDetails.gapsIn(sheetWithIntroduction, withIntroduction, check).shouldBeEmpty()
+        }
+
+        test("wo das Design es setzt, meldet das Netz es weiter") {
+            val withDiscountColumn =
+                sheetWithIntroduction.editLines { lines ->
+                    lines.map { it.replace("EINZELPREIS BETRAG", "EINZELPREIS RABATT BETRAG") }
+                }
+
+            MandatoryDetails.gapsIn(withDiscountColumn, withIntroduction, check).map { it.detail to it.kind } shouldBe
+                listOf("Kopf der Rabattspalte" to Gap.Kind.Unexpected)
+        }
     }
 })
