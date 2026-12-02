@@ -1,8 +1,11 @@
 package de.fluchitconsulting.rechnungsgenerator.pdf.render
 
 import de.fluchitconsulting.rechnungsgenerator.core.model.Design
+import de.fluchitconsulting.rechnungsgenerator.core.model.DesignName
 import de.fluchitconsulting.rechnungsgenerator.core.model.InputFileException
+import de.fluchitconsulting.rechnungsgenerator.core.model.OwnDesigns
 import de.fluchitconsulting.rechnungsgenerator.core.model.builtInDesignSources
+import de.fluchitconsulting.rechnungsgenerator.core.model.ownDesignZip
 import de.fluchitconsulting.rechnungsgenerator.core.values.Language
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.withClue
@@ -10,8 +13,10 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import java.nio.file.Path
+import kotlin.io.path.createTempDirectory
 import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.name
+import kotlin.io.path.readText
 
 /** #621 */
 class DesignFolderTest : FunSpec({
@@ -68,5 +73,17 @@ class DesignFolderTest : FunSpec({
             }
 
         folder.template(Language.GERMAN)
+    }
+
+    test("ein Design im ZIP liest Vorlage, Sprachdatei und dateien/ aus dem ZIP (#698)") {
+        val sellerConfig = createTempDirectory("design-zip").resolve("stammdaten.yaml")
+        ownDesignZip(sellerConfig, "havana", prefix = "havana/", extra = mapOf("havana/dateien/schrift.otf" to byteArrayOf(1, 2)))
+        val design = checkNotNull(OwnDesigns.find(sellerConfig, DesignName.of("havana")))
+
+        val template = DesignFolder.of(design).template(Language.GERMAN)
+
+        template.files.getValue("schrift.otf").toList() shouldBe listOf<Byte>(1, 2)
+        template.files.getValue(Template.LANGUAGE_FILE_NAME).decodeToString() shouldBe
+            builtInDesignSources.resolve("prag/de-de.tex").readText()
     }
 })

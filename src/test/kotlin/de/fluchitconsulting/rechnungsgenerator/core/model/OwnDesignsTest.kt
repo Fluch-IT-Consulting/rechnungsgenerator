@@ -4,10 +4,12 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldStartWith
 import io.kotest.matchers.types.shouldBeInstanceOf
 import java.nio.file.Path
 import kotlin.io.path.createDirectories
 import kotlin.io.path.createTempDirectory
+import kotlin.io.path.exists
 import kotlin.io.path.writeText
 
 private fun resource(name: String): String = checkNotNull(OwnDesignsTest::class.java.getResource("/$name")).readText()
@@ -95,5 +97,101 @@ class OwnDesignsTest : FunSpec({
 
     test("Groß- und Kleinschreibung zählen nicht, wie bisher") {
         YamlLoader.loadSellerConfig(sellerConfigWith("PRAG")).design shouldBe Design.PRAG
+    }
+
+    context("ein eigenes Design als ZIP (#698)") {
+        val megabyte = ByteArray(1024 * 1024)
+
+        test("liegt es unter designs/<name>.zip, wird es gewählt wie ein Ordner") {
+            val file = sellerConfigWith("havana")
+            val zip = ownDesignZip(file, "havana")
+
+            val design = YamlLoader.loadSellerConfig(file).design.shouldBeInstanceOf<Design.Own>()
+
+            design.name shouldBe "havana"
+            design.zip shouldBe zip.toAbsolutePath().normalize()
+            design.manifest shouldBe Design.PRAG.manifest
+        }
+
+        test("seine Dateien dürfen in einem Ordner liegen, der heißt wie das ZIP, so wie der Finder packt") {
+            val file = sellerConfigWith("havana")
+            ownDesignZip(file, "havana", prefix = "havana/", extra = mapOf("__MACOSX/havana/._design.yaml" to byteArrayOf(0)))
+
+            val design = YamlLoader.loadSellerConfig(file).design.shouldBeInstanceOf<Design.Own>()
+
+            design.folder.resolve(Design.MANIFEST).exists() shouldBe true
+        }
+
+        test("neben den Dateien in der Wurzel bleiben __MACOSX/ und versteckte Einträge draußen") {
+            val file = sellerConfigWith("havana")
+            ownDesignZip(file, "havana", extra = mapOf("__MACOSX/._design.yaml" to byteArrayOf(0), ".DS_Store" to byteArrayOf(0)))
+
+            YamlLoader
+                .loadSellerConfig(file)
+                .design
+                .shouldBeInstanceOf<Design.Own>()
+                .manifest shouldBe Design.PRAG.manifest
+        }
+
+        test("ein Ordner anderen Namens auf oberster Ebene ist ein Eingabefehler") {
+            val file = sellerConfigWith("havana")
+            val zip = ownDesignZip(file, "havana", prefix = "Havana Design/")
+
+            val error = shouldThrow<InputFileException> { YamlLoader.loadSellerConfig(file) }
+
+            error.message!! shouldStartWith "${zip.toAbsolutePath().normalize()}: Das Design liegt im Ordner Havana Design/."
+        }
+
+        test("Ordner und ZIP gleichen Namens sind ein Eingabefehler, der beide nennt") {
+            val file = sellerConfigWith("havana")
+            val folder = ownDesign(file, "havana")
+            val zip = ownDesignZip(file, "havana")
+
+            val error = shouldThrow<InputFileException> { YamlLoader.loadSellerConfig(file) }
+
+            error.message!! shouldContain folder.toAbsolutePath().normalize().toString()
+            error.message!! shouldContain zip.toAbsolutePath().normalize().toString()
+        }
+
+        test("ein ZIP mit dem Namen eines eingebauten Designs wird nicht geladen, und die Warnung nennt es") {
+            val file = sellerConfigWith("prag")
+            val zip =
+                file
+                    .resolveSibling("designs")
+                    .createDirectories()
+                    .resolve("prag.zip")
+                    .also { it.writeText("kein ZIP") }
+
+            val config = YamlLoader.loadSellerConfig(file)
+
+            config.design shouldBe Design.PRAG
+            OwnDesigns.shadowWarning(file, config.design)!! shouldContain zip.toAbsolutePath().normalize().toString()
+        }
+
+        test("fehlt das Design, nennt die Meldung beide Orte") {
+            val file = sellerConfigWith("havana")
+
+            val error = shouldThrow<InputFileException> { YamlLoader.loadSellerConfig(file) }
+
+            error.message!! shouldContain OwnDesigns.zipOf(file, DesignName.of("havana")).toString()
+        }
+
+        test("mehr als 50 MB ausgepackt sind ein Eingabefehler") {
+            val file = sellerConfigWith("havana")
+            val zip = ownDesignZip(file, "havana", extra = (1..51).associate { "dateien/teil-$it.bin" to megabyte })
+
+            val error = shouldThrow<InputFileException> { YamlLoader.loadSellerConfig(file) }
+
+            error.message shouldBe "${zip.toAbsolutePath().normalize()} ist ausgepackt größer als 50 MB. " +
+                "So groß ist kein Design, auch nicht mit Schriften."
+        }
+
+        test("gezählt wird, was beim Lesen herauskommt, nicht die Größe im Zentralverzeichnis") {
+            val file = sellerConfigWith("havana")
+            val zip = ownDesignZip(file, "havana", extra = mapOf("dateien/gross.bin" to ByteArray(51 * 1024 * 1024)))
+            zip.claimUnpackedSize("dateien/gross.bin", 1)
+
+            shouldThrow<InputFileException> { YamlLoader.loadSellerConfig(file) }.message!! shouldContain "größer als 50 MB"
+        }
     }
 })

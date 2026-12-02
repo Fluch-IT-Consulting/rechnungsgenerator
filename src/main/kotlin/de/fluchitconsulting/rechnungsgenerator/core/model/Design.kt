@@ -8,7 +8,8 @@ import java.nio.file.Path
 
 /**
  * Gewählt in den Stammdaten (ADR-0041). Ein Design ist ein Ordner mit `design.yaml`, Vorlage und Sprachdateien;
- * [name] ist der Name des Ordners (#621). Ein eingebautes liegt im Klassenpfad, ein eigenes unter [Own.folder] (#625).
+ * [name] ist der Name des Ordners (#621). Ein eingebautes liegt im Klassenpfad, ein eigenes unter [Own.folder] (#625),
+ * auch in einem ZIP (#698).
  */
 sealed class Design {
     abstract val name: String
@@ -23,10 +24,12 @@ sealed class Design {
         override val manifest: DesignManifest,
     ) : Design()
 
+    /** [folder] liegt im ZIP-Dateisystem von [zip], wenn das Design als ZIP kam (#698). */
     data class Own(
         override val name: String,
         val folder: Path,
         override val manifest: DesignManifest,
+        val zip: Path? = null,
     ) : Design()
 
     companion object {
