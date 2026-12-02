@@ -117,17 +117,35 @@ class DesignFolder private constructor(
             folder: Path,
         ): Map<String, ByteArray> {
             if (!folder.isDirectory()) return emptyMap()
-            val entries = folder.listDirectoryEntries().sortedBy { it.name }
+            // Eine .DS_Store legt Finder von sich aus an; mit im Satz änderte sie die Bytes des PDF (#668).
+            val entries = folder.listDirectoryEntries().filterNot { it.name.startsWith(".") }.sortedBy { it.name }
             entries.firstOrNull { !it.isRegularFile() }?.let {
                 throw InputFileException("Das Design $design hat unter $folder ein Verzeichnis $it; dort liegen nur Dateien.")
             }
-            entries.firstOrNull { it.name in RESERVED || it.name.startsWith("logo.") }?.let {
+            entries.firstOrNull { isReserved(it.name) }?.let {
                 throw InputFileException(
                     "Das Design $design bringt $it mit. Den Namen belegt der Satz selbst " +
                         "(${RESERVED.joinToString()}, logo.*); die Datei braucht einen anderen.",
                 )
             }
+            sameButForCase(entries.map { it.name })?.let { (first, second) ->
+                throw InputFileException(
+                    "Das Design $design bringt unter $folder $first und $second mit. Sie unterscheiden sich nur in Groß- " +
+                        "und Kleinschreibung und wären beim Satz auf macOS dieselbe Datei.",
+                )
+            }
             return entries.associate { it.name to it.readBytes() }
         }
+
+        // Ohne Groß- und Kleinschreibung: Auf macOS ist Sprache.tex im Arbeitsordner dieselbe Datei wie sprache.tex.
+        private fun isReserved(name: String): Boolean = name.lowercase().let { it in RESERVED || it.startsWith("logo.") }
+
+        /** Das erste Paar Namen, die sich nur in Groß- und Kleinschreibung unterscheiden, oder `null`. */
+        internal fun sameButForCase(names: List<String>): Pair<String, String>? =
+            names
+                .groupBy { it.lowercase() }
+                .values
+                .firstOrNull { it.size > 1 }
+                ?.let { it[0] to it[1] }
     }
 }

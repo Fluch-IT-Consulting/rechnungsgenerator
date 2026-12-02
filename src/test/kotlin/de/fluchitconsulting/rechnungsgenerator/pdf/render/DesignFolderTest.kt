@@ -45,6 +45,11 @@ class DesignFolderTest : FunSpec({
         error.message!! shouldContain "de-DE"
     }
 
+    test("zwei Namen, die sich nur in Groß- und Kleinschreibung unterscheiden, werden erkannt (#668)") {
+        DesignFolder.sameButForCase(listOf("a.tex", "B.otf", "A.tex")) shouldBe ("a.tex" to "A.tex")
+        DesignFolder.sameButForCase(listOf("a.tex", "b.tex")) shouldBe null
+    }
+
     test("ein Mangel der Vorlage nennt die Datei samt Ordner") {
         val folder = DesignFolder.of(Design.PRAG) { "" }
 
