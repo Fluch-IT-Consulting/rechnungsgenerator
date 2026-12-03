@@ -146,6 +146,28 @@ class GenerateCommandTest : FunSpec({
             errors.single() shouldContain "nicht geladen"
         }
 
+        test("die Rechnungsdatei wählt ein anderes Design als die Stammdaten, und es wird gesetzt wie aus ihnen (#701)") {
+            val choosing = root.resolve("waehlt-prag.yaml").also { it.writeText("design: prag\n" + resource("rechnung.yaml")) }
+            val chosenByInvoice = FakeTypesetter()
+            val chosenBySellerConfig = FakeTypesetter()
+
+            generate(
+                chosenByInvoice,
+                "-o",
+                root.resolve("rechnung-waehlt.pdf").toString(),
+                sellerConfigFile = sellerConfigWith("helsinki"),
+                invoiceFile = choosing,
+            )
+            generate(
+                chosenBySellerConfig,
+                "-o",
+                root.resolve("stammdaten-waehlen.pdf").toString(),
+                sellerConfigFile = sellerConfigWith("prag"),
+            )
+
+            checkNotNull(chosenByInvoice.sources).tex shouldBe checkNotNull(chosenBySellerConfig.sources).tex
+        }
+
         test("was unter dateien/ liegt, geht mit in den Satz") {
             copyOf(Design.HELSINKI, "mit-dateien")
             root

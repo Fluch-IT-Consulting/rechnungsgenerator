@@ -6,6 +6,7 @@ import de.fluchitconsulting.rechnungsgenerator.RechnungsgeneratorCommand
 import de.fluchitconsulting.rechnungsgenerator.core.model.Design
 import de.fluchitconsulting.rechnungsgenerator.core.model.InputFileException
 import de.fluchitconsulting.rechnungsgenerator.core.model.copyOfBuiltIn
+import de.fluchitconsulting.rechnungsgenerator.pdf.render.Template
 import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.DroppedContentException
 import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.FakeTypesetter
 import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.LatexFailedException
@@ -20,10 +21,12 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.collections.shouldNotBeEmpty
 import io.kotest.matchers.ints.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
+import io.kotest.matchers.string.shouldStartWith
 import java.nio.file.Path
 import kotlin.io.path.createDirectories
 import kotlin.io.path.createTempDirectory
@@ -94,6 +97,21 @@ class CheckDesignCommandTest : FunSpec({
         error.message!! shouldContain "Das Design kopie besteht die Prüfung nicht"
         error.message!! shouldContain "teilrechnung de-DE (PDF/A-1b):\n  "
         error.message!! shouldContain "steht nicht im PDF"
+    }
+
+    test("jedes Blatt steht im geprüften Design, nicht in dem der Stammdaten (#701)") {
+        // Die Stammdaten nennen kein Design, es gilt helsinki.
+        val sources = mutableListOf<PdfSources>()
+        val typesetter =
+            FakeTypesetter(typesettingFailure = {
+                sources += it
+                null
+            })
+
+        shouldThrow<ToolchainException> { check({ typesetter }, "prag") }
+
+        sources.shouldNotBeEmpty()
+        sources.forEach { String(it.files.getValue(Template.LANGUAGE_FILE_NAME)) shouldStartWith "%% Die Sprachdatei von prag" }
     }
 
     test("ein Beispiel ohne Sprache in jeder des Designs, eines in fremder Währung nicht, und je Sprache die Zeichenprobe") {
