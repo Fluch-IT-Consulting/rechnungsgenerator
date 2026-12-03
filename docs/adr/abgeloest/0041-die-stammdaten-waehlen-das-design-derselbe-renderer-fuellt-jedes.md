@@ -1,6 +1,6 @@
 # Die Stammdaten wählen das Design, derselbe Renderer füllt jedes
 
-Löst ADR-0011 ab. Eigene Designs neben den Stammdaten regelt ADR-0036.
+Abgelöst durch ADR-0050.
 
 Die Stammdaten wählen das Design der Rechnung: `design: prag`, ohne Eintrag
 `helsinki`. Eingebaut sind `helsinki` und `prag`; daneben kann eine Wurzel

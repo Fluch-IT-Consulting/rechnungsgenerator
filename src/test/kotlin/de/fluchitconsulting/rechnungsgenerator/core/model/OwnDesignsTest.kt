@@ -63,7 +63,7 @@ class OwnDesignsTest : FunSpec({
     }
 
     test("balken und raster sind unbekannte Designs wie jeder andere Wert") {
-        // Nachtrag zu ADR-0041
+        // ADR-0050
         listOf("balken", "raster").forEach { old ->
             val file = sellerConfigWith(old)
 
