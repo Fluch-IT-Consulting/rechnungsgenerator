@@ -151,3 +151,55 @@ Schrift-Cache. Gemessen am 01. und 02.12.2026 mit TeX Live 2026 (LuaHBTeX
 
 Durchdacht in der Notiz aus #617, umgesetzt in #618, #629 bis #632, #636 bis
 #640 (Issues #619 bis #626).
+
+## Nachtrag vom 03.12.2026: ein Design als ZIP
+
+Ein eigenes Design kann auch als `designs/<name>.zip` neben den Stammdaten
+liegen, gewählt wie ein Ordner mit `design: <name>` (#698). Ausgepackt ist es
+dasselbe Design: Seine Dateien liegen in der Wurzel des ZIP oder in genau
+einem Ordner `<name>/`, so wie „Komprimieren“ im Finder packt; `__MACOSX/` und
+versteckte Einträge bleiben draußen. Gelesen wird es bei jedem `erzeuge`
+direkt als ZIP-Dateisystem des JDK und geht denselben Weg beim Laden, Prüfen
+und Setzen. Eine Meldung nennt eine Datei darin als
+`…/designs/havana.zip: vorlage.tex`. `design neu --von` macht aus einem ZIP
+einen Ordner; ein ZIP als Ziel gibt es nicht.
+
+**Direkt gelesen statt eingespielt.** Ein Design soll sich als eine Datei
+weitergeben lassen und so benutzbar sein. Ausgepackt gäbe es zwei Stände, die
+auseinanderlaufen, und das ZIP wäre nicht mehr die Quelle.
+
+**Ordner und ZIP gleichen Namens sind ein Eingabefehler**, der beide nennt.
+Gegen ein eingebautes Design gleichen Namens verhindert `design neu` den
+Konflikt, und das eingebaute geht vor (#667). Zwischen Ordner und ZIP
+verhindert ihn nichts, und eine Rechnung im falschen Design fiele niemandem
+auf. Ein ZIP mit dem Namen eines eingebauten Designs wird wie ein Ordner nicht
+geladen, und eine Warnung auf stderr nennt es.
+
+**Ein ZIP kommt von jemand anderem.** Abgelehnt werden, als Eingabefehler:
+
+- ein Eintrag mit `..`, absolutem Pfad oder Laufwerksbuchstaben, auch mit `\`
+  als Trenner;
+- ein symbolischer Link. Das ZIP-Dateisystem des JDK zeigt ihn als Datei mit
+  dem Zielpfad als Inhalt und folgt ihm nie (gemessen mit JDK 26); statt einer
+  verlinkten Schrift stünde eine Textdatei im Design, und `lualatex` scheiterte
+  mit einer Meldung, die niemand versteht. Erkannt wird er am Dateityp
+  `S_IFLNK` in den externen Attributen des Zentralverzeichnisses, gelesen von
+  `ZipDirectory` ohne neue Abhängigkeit;
+- ein verschlüsselter Eintrag;
+- mehr als 50 MB ausgepackt, gezählt an den gelesenen Bytes: Die Größe im
+  Zentralverzeichnis kann lügen.
+
+Das ZIP-Dateisystem bleibt offen, solange das Programm läuft; jeder Satz liest
+aus ihm. Am Vertrag ändert das ZIP nichts, eigene Designs bleiben
+experimentell.
+
+Verworfen:
+
+- **Einspielen**: `design einspielen havana.zip` packte nach
+  `designs/havana/` aus. Siehe oben.
+- **Ein Pfad zum ZIP in den Stammdaten.** Wer vom ZIP zum Ordner wechselt,
+  müsste dann die Stammdaten ändern; so bleibt es bei `design: <name>`.
+- **Ordner vor ZIP, mit Warnung.** Siehe oben: Eine Warnung neben einem
+  fertigen PDF überliest man.
+
+Entschieden in der Triage von #698 am 02.12.2026, umgesetzt in #698.
