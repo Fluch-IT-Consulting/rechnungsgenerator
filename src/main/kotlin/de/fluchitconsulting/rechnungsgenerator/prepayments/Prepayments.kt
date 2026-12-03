@@ -1,7 +1,7 @@
 package de.fluchitconsulting.rechnungsgenerator.prepayments
 
 import de.fluchitconsulting.rechnungsgenerator.core.accepted.AcceptedInvoice
-import de.fluchitconsulting.rechnungsgenerator.core.accepted.Verdict
+import de.fluchitconsulting.rechnungsgenerator.core.accepted.ContentVerdict
 import de.fluchitconsulting.rechnungsgenerator.core.calculation.CalculatedInvoice
 import de.fluchitconsulting.rechnungsgenerator.core.model.Invoice
 import de.fluchitconsulting.rechnungsgenerator.core.model.InvoiceType
@@ -68,11 +68,11 @@ fun prepaymentsOf(prepaymentInvoices: List<NamedInvoice>, config: SellerConfig):
             // Keine Regel der Schlussrechnung kennt die Art der Quelle; eine gewöhnliche Rechnung ginge dort durch.
             when (prepaymentInvoice.type) {
                 InvoiceType.PREPAYMENT -> {
-                    when (val verdict = AcceptedInvoice.check(CalculatedInvoice(prepaymentInvoice, config))) {
-                        is Verdict.Accepted -> {
-                            CollectedPrepayment(name, prepaymentOf(verdict.invoice))
+                    when (val verdict = AcceptedInvoice.checkContent(CalculatedInvoice(prepaymentInvoice, config))) {
+                        is ContentVerdict.Accepted -> {
+                            CollectedPrepayment(name, prepaymentOf(verdict))
                         }
-                        is Verdict.Rejected -> {
+                        is ContentVerdict.Rejected -> {
                             findings +=
                                 verdict.aborts.map { it.copy(subject = Subject.FromInvoice(prepaymentInvoice.number, it.subject)) }
                             null
@@ -120,7 +120,7 @@ private fun <K> differing(
  * Die Steueranteile sind die Steueraufschlüsselung der Abschlagsrechnung, dieselben Zahlen wie auf ihrem PDF. Der
  * `else`-Zweig ist gewollt: Hier ist genau eine Art richtig, und das `when` des Aufrufers hält das fest (#281).
  */
-private fun prepaymentOf(prepaymentInvoice: AcceptedInvoice): Prepayment {
+private fun prepaymentOf(prepaymentInvoice: ContentVerdict.Accepted): Prepayment {
     val calculatedInvoice = prepaymentInvoice.calculated
     val invoice = calculatedInvoice.invoice
     val receivedOn =

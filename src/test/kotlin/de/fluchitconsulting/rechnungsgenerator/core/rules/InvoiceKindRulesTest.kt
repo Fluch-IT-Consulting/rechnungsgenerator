@@ -5,6 +5,7 @@ import de.fluchitconsulting.rechnungsgenerator.core.accepted.Verdict
 import de.fluchitconsulting.rechnungsgenerator.core.accepted.accepted
 import de.fluchitconsulting.rechnungsgenerator.core.calculation.CalculatedInvoice
 import de.fluchitconsulting.rechnungsgenerator.core.model.CancelledInvoice
+import de.fluchitconsulting.rechnungsgenerator.core.model.Design
 import de.fluchitconsulting.rechnungsgenerator.core.model.Invoice
 import de.fluchitconsulting.rechnungsgenerator.core.model.InvoiceType
 import de.fluchitconsulting.rechnungsgenerator.core.model.LineItem
@@ -158,7 +159,7 @@ class InvoiceKindRulesTest : FunSpec({
 
         test("ohne gebaute Rechnungsart wird nicht angenommen") {
             // ADR-0008
-            val verdict = AcceptedInvoice.check(CalculatedInvoice(cancellation(cancelled = null), config))
+            val verdict = AcceptedInvoice.check(CalculatedInvoice(cancellation(cancelled = null), config), Design.HELSINKI)
 
             verdict.shouldBeInstanceOf<Verdict.Rejected>().aborts.rules() shouldContain Rule.STORNO_OHNE_BEZUG
         }
@@ -187,7 +188,7 @@ class InvoiceKindRulesTest : FunSpec({
                 val calculated = CalculatedInvoice(invoice, config)
                 val notBuilt = InvoiceKindRules.check(calculated).shouldBeInstanceOf<InvoiceKindRules.Result.NotBuilt>()
 
-                val rejected = AcceptedInvoice.check(calculated).shouldBeInstanceOf<Verdict.Rejected>()
+                val rejected = AcceptedInvoice.check(calculated, Design.HELSINKI).shouldBeInstanceOf<Verdict.Rejected>()
 
                 rejected.aborts shouldContainAll notBuilt.findings
             }

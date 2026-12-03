@@ -1,6 +1,7 @@
 package de.fluchitconsulting.rechnungsgenerator.core.accepted
 
 import de.fluchitconsulting.rechnungsgenerator.core.calculation.CalculatedInvoice
+import de.fluchitconsulting.rechnungsgenerator.core.model.Design
 import de.fluchitconsulting.rechnungsgenerator.core.model.testInvoice
 import de.fluchitconsulting.rechnungsgenerator.core.model.testItem
 import de.fluchitconsulting.rechnungsgenerator.core.model.testSellerConfig
@@ -20,7 +21,7 @@ class AcceptedInvoiceTest : FunSpec({
     test("eine Rechnung ohne Abbruch wird angenommen und trägt ihre Hinweise") {
         val calculated = CalculatedInvoice(testInvoice(items = listOf(testItem(quantity = "0"))), config)
 
-        val accepted = AcceptedInvoice.check(calculated).shouldBeInstanceOf<Verdict.Accepted>().invoice
+        val accepted = AcceptedInvoice.check(calculated, Design.HELSINKI).shouldBeInstanceOf<Verdict.Accepted>().invoice
 
         accepted.calculated shouldBe calculated
         accepted.hints.rules() shouldBe listOf(Rule.MENGE_NULL, Rule.GESAMTBETRAG_NULL)
@@ -34,7 +35,7 @@ class AcceptedInvoiceTest : FunSpec({
 
             calculated.fileBaseName shouldBe null
             AcceptedInvoice
-                .check(calculated)
+                .check(calculated, Design.HELSINKI)
                 .shouldBeInstanceOf<Verdict.Rejected>()
                 .aborts
                 .shouldNotBeEmpty()
@@ -48,7 +49,7 @@ class AcceptedInvoiceTest : FunSpec({
                 paymentTermDaysOverride = -5,
             )
 
-        val rejected = AcceptedInvoice.check(CalculatedInvoice(invoice, config)).shouldBeInstanceOf<Verdict.Rejected>()
+        val rejected = AcceptedInvoice.check(CalculatedInvoice(invoice, config), Design.HELSINKI).shouldBeInstanceOf<Verdict.Rejected>()
 
         rejected.aborts.rules() shouldBe listOf(Rule.EINZELPREIS_NEGATIV, Rule.ZAHLUNGSZIEL_NEGATIV)
         // #105

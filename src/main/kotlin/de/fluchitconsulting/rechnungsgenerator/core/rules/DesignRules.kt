@@ -1,6 +1,7 @@
 package de.fluchitconsulting.rechnungsgenerator.core.rules
 
 import de.fluchitconsulting.rechnungsgenerator.core.calculation.CalculatedInvoice
+import de.fluchitconsulting.rechnungsgenerator.core.model.Design
 import de.fluchitconsulting.rechnungsgenerator.core.model.currencySymbolOf
 
 /**
@@ -8,9 +9,11 @@ import de.fluchitconsulting.rechnungsgenerator.core.model.currencySymbolOf
  * setzte ihr Zeichen still nicht (#409).
  */
 internal object DesignRules {
-    fun check(calculated: CalculatedInvoice): List<Finding> {
+    fun check(
+        calculated: CalculatedInvoice,
+        design: Design,
+    ): List<Finding> {
         val currency = calculated.invoice.currency
-        val design = calculated.config.design
         val currencies = design.manifest.currencies
         return listOfNotNull(
             Finding(

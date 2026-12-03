@@ -24,7 +24,7 @@ class InvoicePdf private constructor(
 ) {
     val profile: PdfAProfile get() = sources.pdfaProfile
 
-    val design: Design get() = accepted.calculated.config.design
+    val design: Design get() = accepted.design
 
     fun typeset(
         typesetter: Typesetter,

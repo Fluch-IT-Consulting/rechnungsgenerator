@@ -144,7 +144,7 @@ internal class CheckDesignCommand(
         calculated: CalculatedInvoice,
         proofs: (AcceptedInvoice) -> List<Planned>,
     ): List<Planned> =
-        when (val verdict = AcceptedInvoice.check(calculated)) {
+        when (val verdict = AcceptedInvoice.check(calculated, calculated.config.design)) {
             is Verdict.Accepted -> {
                 proofs(verdict.invoice)
             }

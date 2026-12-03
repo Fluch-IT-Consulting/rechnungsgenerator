@@ -6,9 +6,13 @@ import de.fluchitconsulting.rechnungsgenerator.core.calculation.CalculatedInvoic
 internal object InvoiceRules {
     /**
      * Die Befunde der Rechnungsart kommen aus dem Bau, den der Aufrufer schon hat (#93) – als Parameter und nicht als
-     * Listeneintrag, der unbemerkt fehlen könnte (#105).
+     * Listeneintrag, der unbemerkt fehlen könnte (#105). Ebenso die des Designs: Nur wer setzt, hat eines (#701).
      */
-    fun check(calculated: CalculatedInvoice, kindCheck: InvoiceKindRules.Result): List<Finding> =
+    fun check(
+        calculated: CalculatedInvoice,
+        kindCheck: InvoiceKindRules.Result,
+        designFindings: List<Finding>,
+    ): List<Finding> =
         listOf(
             InvoiceNumberRules.check(calculated),
             SellerConfigRules.check(calculated),
@@ -19,7 +23,7 @@ internal object InvoiceRules {
             ItemRules.check(calculated),
             TaxCategoryRules.check(calculated),
             CurrencyRules.check(calculated),
-            DesignRules.check(calculated),
+            designFindings,
             ServicePeriodRules.check(calculated),
             PrepaymentRules.check(calculated),
             FinalInvoiceRules.check(calculated),
