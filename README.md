@@ -1,10 +1,11 @@
 # Rechnungsgenerator
 
-Erzeugt aus einer YAML-Beschreibung eine deutsche Rechnung als valides
-PDF/A-1b-Dokument – gesetzt mit LuaLaTeX, geprüft mit veraPDF. Auf Wunsch
-entsteht eine E-Rechnung nach ZUGFeRD: ein PDF/A-3u, das die Rechnung
-zusätzlich als XML trägt. Aus einer E-Rechnung, auch einer fremden, liest das
-Programm das XML wieder aus, sobald sie ihre Prüfung besteht.
+Ein Kommandozeilenprogramm, das aus maschinenlesbaren Daten eine deutsche
+Rechnung macht: als PDF/A-1b, auf Wunsch als E-Rechnung nach ZUGFeRD – ein
+PDF/A-3u, das die Rechnung zusätzlich als XML trägt. Die Rechnung steht in einer
+YAML-Datei, der Rechnungssteller in seinen Stammdaten; alles Weitere rechnet,
+prüft und setzt das Programm. Aus einer E-Rechnung, auch einer fremden, liest es
+das XML wieder aus, sobald sie ihre Prüfung besteht.
 
 Abgerechnet wird als Rechnung, Teilrechnung, Abschlags- und Schlussrechnung oder
 Storno, in sieben Steuerkategorien samt Reverse Charge, mit Rabatt und Skonto,
@@ -14,6 +15,43 @@ ist noch experimentell, und ein Update kann es brechen.
 
 Geschrieben in Kotlin, gebaut mit Gradle. Die ausführliche Anleitung steht im
 **[Wiki](https://github.com/Fluch-IT-Consulting/rechnungsgenerator/wiki)**.
+
+## Die Idee
+
+Die Rechnungsdatei darf gern eine KI schreiben, etwa Claude Code mit dem
+mitgelieferten Skill `rechnung`. Ab der Datei ist keine KI mehr im Spiel, und
+alles läuft deterministisch: Summen, Umsatzsteuer, Skonto und Fälligkeit rechnet
+das Programm in Dezimalzahlen, nicht in Gleitkomma. Vor dem Satz prüft es die
+Rechnung gegen seine Regeln und meldet jeden Widerspruch auf einmal; dann
+entsteht keine Rechnung. Das fertige PDF prüft es auf PDF/A, das XML einer
+E-Rechnung gegen Schema und Schematron. Ein wiederholter Lauf ergibt dasselbe
+PDF, Byte für Byte.
+
+Was eine KI falsch machen kann, steht damit in der YAML-Datei, lesbar in zwanzig
+Zeilen, und nirgends sonst. Ob 86,5 Stunden stimmen, weiß nur, wer sie geleistet
+hat; dass Betrag, Steuer und Pflichtangaben daraus richtig auf der Rechnung
+stehen, ist Sache des Programms.
+
+Es fügt sich in einen bestehenden Ablauf: Rechnungen sind Textdateien in einem
+gewöhnlichen Verzeichnis, gut in Git aufgehoben. stdout trägt nur das Ergebnis,
+Meldungen stehen auf stderr, der Exitcode sagt, ob es geklappt hat – das genügt
+für ein Skript, ein Makefile oder einen Agenten. Die nächste Rechnungsnummer
+nennt ein Skript in der Ablage, nicht die KI. Es kennt die eigenen Nummernkreise
+und vergibt keine schon belegte Nummer, und ein Muster in den Stammdaten weist
+jede Nummer ab, die nicht passt. Das Design wählen die Stammdaten, eine einzelne
+Rechnung kann abweichen.
+
+## Für wen
+
+Für Selbstständige, die ihre Rechnungen selbst schreiben und sich im Terminal zu
+Hause fühlen; wer Homebrew und YAML kennt, kommt am schnellsten an.
+
+Eine Buchhaltung ist es nicht: Das Programm schreibt Rechnungen, mehr nicht.
+Zahlungseingänge, Mahnungen, Buchungen und die Umsatzsteuer-Voranmeldung bleiben
+Sache der Buchhaltung, die das PDF oder die E-Rechnung bekommt.
+
+Installiert und erprobt ist das Programm auf dem Mac. Die Arbeit mit einer KI
+ist für Claude Code gebaut und nur mit ihm erprobt.
 
 ## Installation
 
