@@ -5,8 +5,8 @@ import java.nio.file.FileSystem
 import java.nio.file.FileSystems
 import java.nio.file.Path
 import kotlin.io.path.ExperimentalPathApi
+import kotlin.io.path.exists
 import kotlin.io.path.inputStream
-import kotlin.io.path.isDirectory
 import kotlin.io.path.isRegularFile
 import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.name
@@ -132,7 +132,8 @@ internal object DesignZip {
         root: Path,
     ): Path {
         val entries = root.listDirectoryEntries().filterNot(::isIgnored)
-        val folder = entries.singleOrNull()?.takeIf { it.isDirectory() } ?: return root
+        // Ohne Manifest ist der Ordner nicht das Design, etwa dateien/ allein; dann meldet das Laden, was fehlt.
+        val folder = entries.singleOrNull()?.takeIf { it.resolve(Design.MANIFEST).exists() } ?: return root
         if (folder.entryName != name.value) {
             throw InputFileException(
                 "$zip: Das Design liegt im Ordner ${folder.entryName}/. Im ZIP liegen seine Dateien in der Wurzel " +

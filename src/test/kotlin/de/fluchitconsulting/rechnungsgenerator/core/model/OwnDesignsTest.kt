@@ -122,15 +122,17 @@ class OwnDesignsTest : FunSpec({
             design.folder.resolve(Design.MANIFEST).exists() shouldBe true
         }
 
-        test("neben den Dateien in der Wurzel bleiben __MACOSX/ und versteckte Einträge draußen") {
+        test("liegt in der Wurzel nur dateien/, fehlt dem Design sein Manifest, nicht sein Ordner") {
             val file = sellerConfigWith("havana")
-            ownDesignZip(file, "havana", extra = mapOf("__MACOSX/._design.yaml" to byteArrayOf(0), ".DS_Store" to byteArrayOf(0)))
+            val zip =
+                zipWith(
+                    file.resolveSibling("designs").createDirectories().resolve("havana.zip"),
+                    mapOf("dateien/schrift.otf" to byteArrayOf(1), "__MACOSX/dateien/._schrift.otf" to byteArrayOf(0)),
+                )
 
-            YamlLoader
-                .loadSellerConfig(file)
-                .design
-                .shouldBeInstanceOf<Design.Own>()
-                .manifest shouldBe Design.PRAG.manifest
+            val error = shouldThrow<InputFileException> { YamlLoader.loadSellerConfig(file) }
+
+            error.message!! shouldContain "Dem Design havana fehlt ${zip.toAbsolutePath().normalize()}: design.yaml."
         }
 
         test("ein Ordner anderen Namens auf oberster Ebene ist ein Eingabefehler") {

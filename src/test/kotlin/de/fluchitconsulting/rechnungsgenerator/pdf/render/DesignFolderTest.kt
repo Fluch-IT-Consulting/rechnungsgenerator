@@ -91,6 +91,24 @@ class DesignFolderTest : FunSpec({
             builtInDesignSources.resolve("prag/de-de.tex").readText()
     }
 
+    test("aus einem ZIP mit den Dateien in der Wurzel kommen __MACOSX/ und versteckte Einträge nicht in den Satz (#698)") {
+        val sellerConfig = createTempDirectory("design-zip").resolve("stammdaten.yaml")
+        val junk = byteArrayOf(0)
+        ownDesignZip(
+            sellerConfig,
+            "havana",
+            extra = mapOf("__MACOSX/._vorlage.tex" to junk, ".DS_Store" to junk, "dateien/.hidden" to junk),
+        )
+        val design = checkNotNull(OwnDesigns.find(sellerConfig, DesignName.of("havana")))
+        val target = createTempDirectory("satz")
+
+        DesignFolder.copy(design, target)
+
+        target.listDirectoryEntries().map { it.name }.toSet() shouldBe
+            setOf(Design.MANIFEST, DesignFolder.TEMPLATE, "de-de.tex", "en-gb.tex", "en-us.tex", "dateien")
+        target.resolve("dateien").listDirectoryEntries() shouldBe emptyList()
+    }
+
     context("eine Meldung nennt eine Datei im ZIP als …/havana.zip: <datei> (#698)") {
         fun zipDesign(extra: Map<String, ByteArray>): Pair<Path, Design> {
             val sellerConfig = createTempDirectory("design-zip").resolve("stammdaten.yaml")
