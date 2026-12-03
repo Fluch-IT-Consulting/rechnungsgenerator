@@ -120,11 +120,11 @@ private fun <K> differing(
  * Die Steueranteile sind die Steueraufschlüsselung der Abschlagsrechnung, dieselben Zahlen wie auf ihrem PDF. Der
  * `else`-Zweig ist gewollt: Hier ist genau eine Art richtig, und das `when` des Aufrufers hält das fest (#281).
  */
-private fun prepaymentOf(prepaymentInvoice: ContentVerdict.Accepted): Prepayment {
-    val calculatedInvoice = prepaymentInvoice.calculated
+private fun prepaymentOf(accepted: ContentVerdict.Accepted): Prepayment {
+    val calculatedInvoice = accepted.calculated
     val invoice = calculatedInvoice.invoice
     val receivedOn =
-        when (val kind = prepaymentInvoice.kind) {
+        when (val kind = accepted.kind) {
             is InvoiceKind.PrepaymentInvoice -> kind.receivedOn
             else -> error("${invoice.number} ist keine Abschlagsrechnung – das prüft prepaymentsOf, bevor es hierher kommt.")
         }

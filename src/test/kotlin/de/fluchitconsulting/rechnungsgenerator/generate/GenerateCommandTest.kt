@@ -146,6 +146,35 @@ class GenerateCommandTest : FunSpec({
             errors.single() shouldContain "nicht geladen"
         }
 
+        test("wählt die Rechnungsdatei ein eingebautes Design, nennt die Warnung das verdrängte eigene (#701)") {
+            val ownRoot = createTempDirectory("verdraengt-von-der-rechnung")
+            copyOfBuiltIn(Design.PRAG, ownRoot.resolve("designs/helsinki"))
+            val pragSellerConfig = ownRoot.resolve("stammdaten.yaml").also { it.writeText(resource("stammdaten.yaml") + "design: prag\n") }
+            val choosing = ownRoot.resolve("waehlt-helsinki.yaml").also { it.writeText("design: helsinki\n" + resource("rechnung.yaml")) }
+            val errors = mutableListOf<String>()
+            val command = RechnungsgeneratorCommand({ FakeTypesetter() }, FakePdfViewer())
+            command.context { echoMessage = { _, message, _, err -> if (err) errors += message.toString() } }
+
+            command.parse(
+                arrayOf(
+                    "erzeuge",
+                    choosing.toString(),
+                    "-s",
+                    pragSellerConfig.toString(),
+                    "-o",
+                    ownRoot.resolve("verdraengt.pdf").toString(),
+                ),
+            )
+
+            errors.single() shouldContain
+                ownRoot
+                    .resolve("designs/helsinki")
+                    .toAbsolutePath()
+                    .normalize()
+                    .toString()
+            errors.single() shouldContain "nicht geladen"
+        }
+
         test("die Rechnungsdatei wählt ein anderes Design als die Stammdaten, und es wird gesetzt wie aus ihnen (#701)") {
             val choosing = root.resolve("waehlt-prag.yaml").also { it.writeText("design: prag\n" + resource("rechnung.yaml")) }
             val chosenByInvoice = FakeTypesetter()
@@ -182,7 +211,7 @@ class GenerateCommandTest : FunSpec({
             String(checkNotNull(typesetter.sources).files.getValue("marke.tex")) shouldBe "\\tikz{}"
         }
 
-        // Seit #701 nach der Rechnungsdatei, die das Design wählen kann; vor der Prüfung bleibt es (#674).
+        // Nicht vor der Rechnungsdatei: Sie kann das Design wählen (#701). Aber vor der Prüfung (#674).
         test("ein Mangel der design.yaml fällt beim Auflösen des Designs auf, vor den Abbrüchen der Rechnung (#674)") {
             copyOf(Design.HELSINKI, "ohne-waehrung")
             val manifest = root.resolve("designs/ohne-waehrung/design.yaml")
