@@ -4,6 +4,8 @@ import de.fluchitconsulting.rechnungsgenerator.core.accepted.accepted
 import de.fluchitconsulting.rechnungsgenerator.core.calculation.CalculatedInvoice
 import de.fluchitconsulting.rechnungsgenerator.core.model.Design
 import de.fluchitconsulting.rechnungsgenerator.core.model.YamlLoader
+import de.fluchitconsulting.rechnungsgenerator.core.model.builtInDesignSources
+import de.fluchitconsulting.rechnungsgenerator.core.model.ownDesignZip
 import de.fluchitconsulting.rechnungsgenerator.pdf.einvoice.CiiWriter
 import de.fluchitconsulting.rechnungsgenerator.pdf.render.InvoiceRenderer
 import de.fluchitconsulting.rechnungsgenerator.toolchain.ToolchainException
@@ -376,6 +378,29 @@ class ToolchainIntegrationTest : FunSpec({
 
             withClue(design) { run.textOf(pdf) shouldContain "Zweiter Absatz" }
         }
+    }
+
+    // #698: Ein ZIP geht denselben Weg wie ein Ordner; dateien/ liegt beim Satz neben der Vorlage.
+    test("ein Design als ZIP samt dateien/ setzt ein gültiges PDF/A") {
+        val root = createTempDirectory(workDir, "zip-design")
+        val sellerConfig =
+            root.resolve("stammdaten.yaml").also {
+                it.writeText(Path.of("src/test/resources/stammdaten.yaml").readText() + "design: havana\n")
+            }
+        val original = builtInDesignSources.resolve("prag/vorlage.tex").readText()
+        val template = original.replace("\\begin{document}\n", "\\begin{document}\n\\input{marke}\n")
+        check(template != original) { "Die Vorlage von prag hat kein \\begin{document} mehr auf eigener Zeile." }
+        val extra =
+            mapOf(
+                "havana/vorlage.tex" to template.toByteArray(),
+                "havana/dateien/marke.tex" to "{\\tiny Havana-Marke}\\par\n".toByteArray(),
+                "__MACOSX/havana/._vorlage.tex" to byteArrayOf(0),
+            )
+        ownDesignZip(sellerConfig, "havana", prefix = "havana/", extra = extra)
+
+        val (pdf, _) = run.generate("rechnung", targetName = "zip-design", sellerConfig = sellerConfig)
+
+        run.textOf(pdf) shouldContain "Havana-Marke"
     }
 
     // #487: Hält die Annahme von `LatexCompilerTest` fest, das Protokoll nenne jedes fehlende Zeichen.
