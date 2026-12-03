@@ -3,6 +3,7 @@ package de.fluchitconsulting.rechnungsgenerator.core.rules
 import de.fluchitconsulting.rechnungsgenerator.core.accepted.AcceptedInvoice
 import de.fluchitconsulting.rechnungsgenerator.core.accepted.Verdict
 import de.fluchitconsulting.rechnungsgenerator.core.calculation.CalculatedInvoice
+import de.fluchitconsulting.rechnungsgenerator.core.model.Design
 
 // Nach der Kennung der eigenen Regel, nicht dem Wortlaut: Sonst müsste jede
 // Testrechnung alle übrigen Regeln bestehen (#49, #105).
@@ -11,8 +12,8 @@ private fun CalculatedInvoice.findings(): List<Finding> = verdict().findings
 // Jeder Regeltest und `accepted()` gehen hier durch, deshalb steht hier das Netz
 // über die Schreibweise der Meldungen: Werte in der Form ihres toString() (#4, #282),
 // und kein fehlender Wert (#490).
-fun CalculatedInvoice.verdict(): Verdict =
-    AcceptedInvoice.check(this, config.design).also { verdict ->
+fun CalculatedInvoice.verdict(design: Design = Design.HELSINKI): Verdict =
+    AcceptedInvoice.check(this, design).also { verdict ->
         verdict.findings.forEach { finding ->
             check(!REPORT_FORM.containsMatchIn(finding.message)) {
                 "Die Meldung zu ${finding.rule} schreibt eine Zahl wie auf dem Blatt statt wie toString(): " +

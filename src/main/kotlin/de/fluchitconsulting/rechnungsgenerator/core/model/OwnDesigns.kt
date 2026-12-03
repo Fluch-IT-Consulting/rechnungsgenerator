@@ -71,18 +71,35 @@ internal object OwnDesigns {
         }
     }
 
-    fun resolve(
+    /**
+     * Das Design, in dem [invoice] gesetzt wird: ihr eigenes, sonst das der Stammdaten (#701). Aufgelöst wird nur
+     * dieses; ein unbrauchbares in den Stammdaten stört eine Rechnung nicht, die ein anderes wählt.
+     */
+    fun chosen(
         sellerConfig: Path,
         config: SellerConfig,
-    ): SellerConfig {
+        invoiceFile: Path,
+        invoice: Invoice,
+    ): Design =
+        when (val name = invoice.design) {
+            null -> ofSellerConfig(sellerConfig, config)
+            else -> resolve(sellerConfig, name) { "Die Rechnungsdatei $invoiceFile nennt unter design '$name'." }
+        }
+
+    /** Das Design der Stammdaten, etwa für `design pruefen` ohne Namen. */
+    fun ofSellerConfig(
+        sellerConfig: Path,
+        config: SellerConfig,
+    ): Design {
         val name = config.designName
-        val design =
-            find(sellerConfig, name)
-                ?: throw InputFileException(
-                    "Die Stammdaten $sellerConfig nennen unter design '$name'. ${missing(sellerConfig, name)}",
-                )
-        return config.copy(design = design)
+        return resolve(sellerConfig, name) { "Die Stammdaten $sellerConfig nennen unter design '$name'." }
     }
+
+    private fun resolve(
+        sellerConfig: Path,
+        name: DesignName,
+        source: () -> String,
+    ): Design = find(sellerConfig, name) ?: throw InputFileException("${source()} ${missing(sellerConfig, name)}")
 
     /** Die Warnung, wenn [design] ein eigenes gleichen Namens neben den Stammdaten verdrängt (ADR-0036). */
     fun shadowWarning(

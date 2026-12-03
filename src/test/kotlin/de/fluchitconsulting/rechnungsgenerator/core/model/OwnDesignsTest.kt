@@ -19,6 +19,8 @@ private fun sellerConfigWith(design: String): Path =
         it.writeText(resource("stammdaten.yaml") + "design: $design\n")
     }
 
+private fun designOf(sellerConfig: Path): Design = OwnDesigns.ofSellerConfig(sellerConfig, YamlLoader.loadSellerConfig(sellerConfig))
+
 // Ein eigenes Design mit der design.yaml von prag; der Rest des Ordners zählt erst beim Satz.
 private fun ownDesign(
     sellerConfig: Path,
@@ -34,7 +36,7 @@ class OwnDesignsTest : FunSpec({
         val file = sellerConfigWith("eigenes")
         val folder = ownDesign(file, "eigenes")
 
-        val design = YamlLoader.loadSellerConfig(file).design
+        val design = designOf(file)
 
         design.name shouldBe "eigenes"
         design.shouldBeInstanceOf<Design.Own>().folder shouldBe folder.toAbsolutePath().normalize()
@@ -45,7 +47,7 @@ class OwnDesignsTest : FunSpec({
         val file = sellerConfigWith("eigenes")
         val folder = file.resolveSibling("designs/eigenes").createDirectories()
 
-        val error = shouldThrow<InputFileException> { YamlLoader.loadSellerConfig(file) }
+        val error = shouldThrow<InputFileException> { designOf(file) }
 
         error.message shouldBe "Dem Design eigenes fehlt ${folder.toAbsolutePath().normalize().resolve("design.yaml")}."
     }
@@ -54,16 +56,28 @@ class OwnDesignsTest : FunSpec({
         val file = sellerConfigWith("eigenes")
         ownDesign(file, "eigenes", manifestTextOf(Design.PRAG).withCurrencies("[]"))
 
-        val error = shouldThrow<InputFileException> { YamlLoader.loadSellerConfig(file) }
+        val error = shouldThrow<InputFileException> { designOf(file) }
 
         error.message!! shouldContain "designs/eigenes/design.yaml konnte nicht gelesen werden"
         error.message!! shouldContain "waehrungen: Ein Design setzt mindestens eine Währung."
     }
 
+    test("balken und raster sind unbekannte Designs wie jeder andere Wert") {
+        // Nachtrag zu ADR-0041
+        listOf("balken", "raster").forEach { old ->
+            val file = sellerConfigWith(old)
+
+            val error = shouldThrow<InputFileException> { designOf(file) }
+
+            error.message!! shouldStartWith "Die Stammdaten $file nennen unter design '$old'."
+            error.message!! shouldContain "helsinki, prag"
+        }
+    }
+
     test("fehlt sein Ordner, nennt die Meldung, wo er liegen müsste, und die eingebauten") {
         val file = sellerConfigWith("eigenes")
 
-        val error = shouldThrow<InputFileException> { YamlLoader.loadSellerConfig(file) }
+        val error = shouldThrow<InputFileException> { designOf(file) }
 
         error.message!! shouldContain
             file
@@ -78,10 +92,10 @@ class OwnDesignsTest : FunSpec({
         val file = sellerConfigWith("prag")
         val folder = file.resolveSibling("designs/prag").createDirectories()
 
-        val config = YamlLoader.loadSellerConfig(file)
+        val design = designOf(file)
 
-        config.design shouldBe Design.PRAG
-        OwnDesigns.shadowWarning(file, config.design)!! shouldContain folder.toAbsolutePath().normalize().toString()
+        design shouldBe Design.PRAG
+        OwnDesigns.shadowWarning(file, design)!! shouldContain folder.toAbsolutePath().normalize().toString()
     }
 
     test("ohne einen solchen Ordner verdrängt das eingebaute nichts") {
@@ -96,7 +110,7 @@ class OwnDesignsTest : FunSpec({
     }
 
     test("Groß- und Kleinschreibung zählen nicht, wie bisher") {
-        YamlLoader.loadSellerConfig(sellerConfigWith("PRAG")).design shouldBe Design.PRAG
+        designOf(sellerConfigWith("PRAG")) shouldBe Design.PRAG
     }
 
     context("ein eigenes Design als ZIP (#698)") {
@@ -106,7 +120,7 @@ class OwnDesignsTest : FunSpec({
             val file = sellerConfigWith("havana")
             val zip = ownDesignZip(file, "havana")
 
-            val design = YamlLoader.loadSellerConfig(file).design.shouldBeInstanceOf<Design.Own>()
+            val design = designOf(file).shouldBeInstanceOf<Design.Own>()
 
             design.name shouldBe "havana"
             design.zip shouldBe zip.toAbsolutePath().normalize()
@@ -117,7 +131,7 @@ class OwnDesignsTest : FunSpec({
             val file = sellerConfigWith("havana")
             ownDesignZip(file, "havana", prefix = "havana/", extra = mapOf("__MACOSX/havana/._design.yaml" to byteArrayOf(0)))
 
-            val design = YamlLoader.loadSellerConfig(file).design.shouldBeInstanceOf<Design.Own>()
+            val design = designOf(file).shouldBeInstanceOf<Design.Own>()
 
             design.folder.resolve(Design.MANIFEST).exists() shouldBe true
         }
@@ -130,7 +144,7 @@ class OwnDesignsTest : FunSpec({
                     mapOf("dateien/schrift.otf" to byteArrayOf(1), "__MACOSX/dateien/._schrift.otf" to byteArrayOf(0)),
                 )
 
-            val error = shouldThrow<InputFileException> { YamlLoader.loadSellerConfig(file) }
+            val error = shouldThrow<InputFileException> { designOf(file) }
 
             error.message!! shouldContain "Dem Design havana fehlt ${zip.toAbsolutePath().normalize()}: design.yaml."
         }
@@ -139,7 +153,7 @@ class OwnDesignsTest : FunSpec({
             val file = sellerConfigWith("havana")
             val zip = ownDesignZip(file, "havana", prefix = "Havana Design/")
 
-            val error = shouldThrow<InputFileException> { YamlLoader.loadSellerConfig(file) }
+            val error = shouldThrow<InputFileException> { designOf(file) }
 
             error.message!! shouldStartWith "${zip.toAbsolutePath().normalize()}: Das Design liegt im Ordner Havana Design/."
         }
@@ -149,7 +163,7 @@ class OwnDesignsTest : FunSpec({
             val folder = ownDesign(file, "havana")
             val zip = ownDesignZip(file, "havana")
 
-            val error = shouldThrow<InputFileException> { YamlLoader.loadSellerConfig(file) }
+            val error = shouldThrow<InputFileException> { designOf(file) }
 
             error.message!! shouldContain folder.toAbsolutePath().normalize().toString()
             error.message!! shouldContain zip.toAbsolutePath().normalize().toString()
@@ -164,16 +178,16 @@ class OwnDesignsTest : FunSpec({
                     .resolve("prag.zip")
                     .also { it.writeText("kein ZIP") }
 
-            val config = YamlLoader.loadSellerConfig(file)
+            val design = designOf(file)
 
-            config.design shouldBe Design.PRAG
-            OwnDesigns.shadowWarning(file, config.design)!! shouldContain zip.toAbsolutePath().normalize().toString()
+            design shouldBe Design.PRAG
+            OwnDesigns.shadowWarning(file, design)!! shouldContain zip.toAbsolutePath().normalize().toString()
         }
 
         test("fehlt das Design, nennt die Meldung beide Orte") {
             val file = sellerConfigWith("havana")
 
-            val error = shouldThrow<InputFileException> { YamlLoader.loadSellerConfig(file) }
+            val error = shouldThrow<InputFileException> { designOf(file) }
 
             error.message!! shouldContain OwnDesigns.zipOf(file, DesignName.of("havana")).toString()
         }
@@ -183,7 +197,7 @@ class OwnDesignsTest : FunSpec({
             val zip =
                 zipWith(file.resolveSibling("designs").createDirectories().resolve("havana.zip"), mapOf("vorlage.tex" to byteArrayOf()))
 
-            val error = shouldThrow<InputFileException> { YamlLoader.loadSellerConfig(file) }
+            val error = shouldThrow<InputFileException> { designOf(file) }
 
             error.message shouldBe "Dem Design havana fehlt ${zip.toAbsolutePath().normalize()}: design.yaml."
         }
@@ -193,7 +207,7 @@ class OwnDesignsTest : FunSpec({
             val manifest = manifestTextOf(Design.PRAG).withCurrencies("[]").toByteArray()
             val zip = ownDesignZip(file, "havana", prefix = "havana/", extra = mapOf("havana/design.yaml" to manifest))
 
-            val error = shouldThrow<InputFileException> { YamlLoader.loadSellerConfig(file) }
+            val error = shouldThrow<InputFileException> { designOf(file) }
 
             error.message!! shouldStartWith "Die Datei ${zip.toAbsolutePath().normalize()}: design.yaml konnte nicht gelesen werden"
         }
@@ -202,7 +216,7 @@ class OwnDesignsTest : FunSpec({
             val file = sellerConfigWith("havana")
             val zip = ownDesignZip(file, "havana", extra = (1..51).associate { "dateien/teil-$it.bin" to megabyte })
 
-            val error = shouldThrow<InputFileException> { YamlLoader.loadSellerConfig(file) }
+            val error = shouldThrow<InputFileException> { designOf(file) }
 
             error.message shouldBe "${zip.toAbsolutePath().normalize()} ist ausgepackt größer als 50 MB. " +
                 "So groß ist kein Design, auch nicht mit Schriften."
@@ -213,7 +227,7 @@ class OwnDesignsTest : FunSpec({
             val zip = ownDesignZip(file, "havana", extra = mapOf("dateien/gross.bin" to ByteArray(51 * 1024 * 1024)))
             zip.claimUnpackedSize("dateien/gross.bin", 1)
 
-            shouldThrow<InputFileException> { YamlLoader.loadSellerConfig(file) }.message!! shouldContain "größer als 50 MB"
+            shouldThrow<InputFileException> { designOf(file) }.message!! shouldContain "größer als 50 MB"
         }
     }
 })

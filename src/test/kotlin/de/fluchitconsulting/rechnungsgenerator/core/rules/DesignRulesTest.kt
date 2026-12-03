@@ -17,31 +17,31 @@ class DesignRulesTest : FunSpec({
 
     val onlyEuro = Design.Own("nur-euro", Path.of("nur-euro"), Design.PRAG.manifest.copy(currencies = listOf(Currency.EUR)))
 
-    fun calculated(
+    fun findings(
         design: Design,
         currency: Currency,
-    ) = CalculatedInvoice(testInvoice(currency = currency), testSellerConfig().copy(design = design))
+    ) = CalculatedInvoice(testInvoice(currency = currency), testSellerConfig()).verdict(design).findings
 
     context("WAEHRUNG_NICHT_IM_DESIGN") {
         test("ein eingebautes Design setzt jede Währung") {
             Design.BUILT_IN.forEach { design ->
                 Currency.entries.forEach { currency ->
                     withClue("$design $currency") {
-                        calculated(design, currency).rules() shouldNotContain Rule.WAEHRUNG_NICHT_IM_DESIGN
+                        findings(design, currency).rules() shouldNotContain Rule.WAEHRUNG_NICHT_IM_DESIGN
                     }
                 }
             }
         }
 
         test("eine Währung, die die design.yaml nicht nennt, bricht ab und nennt, was das Design setzt") {
-            val invoice = calculated(onlyEuro, Currency.USD)
+            val findings = findings(onlyEuro, Currency.USD)
 
-            invoice.aborts().rules() shouldContain Rule.WAEHRUNG_NICHT_IM_DESIGN
-            invoice.messageOf(Rule.WAEHRUNG_NICHT_IM_DESIGN) shouldContain "nur EUR"
+            findings.filter { it.severity == Severity.ABORT }.rules() shouldContain Rule.WAEHRUNG_NICHT_IM_DESIGN
+            findings.messageOf(Rule.WAEHRUNG_NICHT_IM_DESIGN) shouldContain "nur EUR"
         }
 
         test("eine Währung, die sie nennt, besteht") {
-            calculated(onlyEuro, Currency.EUR).rules() shouldNotContain Rule.WAEHRUNG_NICHT_IM_DESIGN
+            findings(onlyEuro, Currency.EUR).rules() shouldNotContain Rule.WAEHRUNG_NICHT_IM_DESIGN
         }
     }
 })

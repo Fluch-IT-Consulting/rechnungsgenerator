@@ -88,12 +88,13 @@ class GenerateCommand(
 
         val sellerConfig = configFile ?: Root.of(invoiceFile).sellerConfig
         val config = YamlLoader.loadSellerConfig(sellerConfig)
-        OwnDesigns.shadowWarning(sellerConfig, config.design)?.let { echo(it, err = true) }
         val invoice = YamlLoader.loadInvoice(invoiceFile)
+        val design = OwnDesigns.chosen(sellerConfig, config, invoiceFile, invoice)
+        OwnDesigns.shadowWarning(sellerConfig, design)?.let { echo(it, err = true) }
 
         // Alle Abbrüche auf einmal: Wer fünf Fehler hat, soll nicht fünfmal starten (#49).
         val acceptedInvoice =
-            when (val verdict = AcceptedInvoice.check(CalculatedInvoice(invoice, config), config.design)) {
+            when (val verdict = AcceptedInvoice.check(CalculatedInvoice(invoice, config), design)) {
                 is Verdict.Accepted -> verdict.invoice
                 is Verdict.Rejected -> throw RejectedException(verdict.aborts)
             }

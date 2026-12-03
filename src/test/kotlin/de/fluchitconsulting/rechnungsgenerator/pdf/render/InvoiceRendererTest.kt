@@ -164,10 +164,10 @@ class InvoiceRendererTest : FunSpec({
     test("eine Rechnung im Design prag wird gesetzt wie festgehalten") {
         // Mit Logo (#198), sonst stünde in der Vergleichsdatei nur ein leeres \ifblank.
         val seller =
-            YamlLoader.parseSellerConfig(resource("stammdaten.yaml")).copy(design = Design.PRAG, logo = exampleLogo)
+            YamlLoader.parseSellerConfig(resource("stammdaten.yaml")).copy(logo = exampleLogo)
         val invoice = YamlLoader.parseInvoice(resource("rechnung.yaml"))
 
-        InvoiceRenderer.render(CalculatedInvoice(invoice, seller).accepted()).sources.tex shouldBe
+        InvoiceRenderer.render(CalculatedInvoice(invoice, seller).accepted(Design.PRAG)).sources.tex shouldBe
             resource("prag-rechnung-erwartet.tex")
     }
 
@@ -178,12 +178,12 @@ class InvoiceRendererTest : FunSpec({
         listOf("englische-rechnung", "amerikanische-rechnung").forEach { name ->
             val invoice = YamlLoader.parseInvoice(resource("$name.yaml"))
 
-            mapOf(
-                seller to "$name-erwartet.tex",
-                seller.copy(design = Design.PRAG, logo = exampleLogo) to "prag-$name-erwartet.tex",
-            ).forEach { (sellerConfig, expected) ->
+            listOf(
+                Triple(seller, Design.HELSINKI, "$name-erwartet.tex"),
+                Triple(seller.copy(logo = exampleLogo), Design.PRAG, "prag-$name-erwartet.tex"),
+            ).forEach { (sellerConfig, design, expected) ->
                 withClue(expected) {
-                    InvoiceRenderer.render(CalculatedInvoice(invoice, sellerConfig).accepted()).sources.tex shouldBe
+                    InvoiceRenderer.render(CalculatedInvoice(invoice, sellerConfig).accepted(design)).sources.tex shouldBe
                         resource(expected)
                 }
             }
@@ -192,7 +192,7 @@ class InvoiceRendererTest : FunSpec({
 
     context("logo (#198)") {
         fun typeset(design: Design, logo: Logo?) =
-            InvoiceRenderer.render(CalculatedInvoice(testInvoice(), config.copy(design = design, logo = logo)).accepted())
+            InvoiceRenderer.render(CalculatedInvoice(testInvoice(), config.copy(logo = logo)).accepted(design))
 
         test("der Platzhalter ist ein Schalter: der Name der Datei oder leer") {
             valueOf(TemplateValue.LOGO, sellerConfig = config.copy(logo = exampleLogo)) shouldBe "logo"
@@ -237,7 +237,7 @@ class InvoiceRendererTest : FunSpec({
     context("akzentfarbe (#371)") {
         fun typeset(design: Design, accentColor: RgbColor?) =
             InvoiceRenderer
-                .render(CalculatedInvoice(testInvoice(), config.copy(design = design, accentColor = accentColor)).accepted())
+                .render(CalculatedInvoice(testInvoice(), config.copy(accentColor = accentColor)).accepted(design))
                 .sources.tex
 
         test("der Platzhalter ist die Farbe oder leer") {
@@ -594,7 +594,7 @@ class InvoiceRendererTest : FunSpec({
                     val invoice = inDollar(skonto = listOf(SkontoTier(rate = Percent("2"), days = 7)))
                     val tex =
                         InvoiceRenderer
-                            .render(CalculatedInvoice(invoice, config.copy(design = design)).accepted())
+                            .render(CalculatedInvoice(invoice, config).accepted(design))
                             .sources.tex
 
                     tex.indexOf("Umgerechnet in Euro") shouldBeGreaterThan tex.indexOf("\\gesamtzeile{")
