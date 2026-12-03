@@ -29,25 +29,19 @@ object YamlLoader {
     // Nur für den Kopf eines Manifests, dessen übrige Schlüssel ein anderer Vertrag sein dürfen.
     private val lenientYaml = Yaml(configuration = YamlConfiguration(strictMode = false))
 
-    /** Ohne Logo und eigenes Design: Ohne Datei gibt es kein Verzeichnis, gegen das ihr Ort gälte. */
+    /** Ohne Logo: Ohne Datei gibt es kein Verzeichnis, gegen das sein Ort gälte. */
     fun parseSellerConfig(text: String): SellerConfig {
         val config = decodeSellerConfig(text)
         if (config.logoFile != null) {
             throw SerializationException("logo: Ein Logo lässt sich nur mit loadSellerConfig lesen, das den Ort der Stammdaten kennt.")
         }
-        val design =
-            Design.builtIn(config.designName)
-                ?: throw SerializationException(
-                    "design: Unbekanntes Design '${config.designName}'. Eingebaut sind: ${OwnDesigns.builtInNames}. " +
-                        "Ein eigenes Design lässt sich nur mit loadSellerConfig lesen, das den Ort der Stammdaten kennt.",
-                )
-        return config.copy(design = design)
+        return config
     }
 
     fun parseInvoice(text: String): Invoice = decode(Invoice.serializer(), text)
 
     fun loadSellerConfig(path: Path): SellerConfig {
-        val config = OwnDesigns.resolve(path, read(path, parse = ::decodeSellerConfig))
+        val config = read(path, parse = ::decodeSellerConfig)
         val logoFile = config.logoFile ?: return config
         return config.copy(logo = readLogo(path, logoFile))
     }

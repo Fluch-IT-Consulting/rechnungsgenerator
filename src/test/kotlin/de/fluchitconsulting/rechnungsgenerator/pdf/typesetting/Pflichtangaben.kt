@@ -136,7 +136,7 @@ class PflichtangabenRun {
         val input = workDir.resolve("zeichenprobe-${language.tag}.yaml")
         input.writeText("sprache: ${language.tag}\n" + Path.of("src/test/resources/rechnung.yaml").readText())
         val calculated = CalculatedInvoice(YamlLoader.loadInvoice(input), YamlLoader.loadSellerConfig(design.sellerConfig))
-        val sample = CurrencySample.of(calculated.accepted(), Currency.entries)
+        val sample = CurrencySample.of(calculated.accepted(design.builtIn), Currency.entries)
 
         // Ein eigenes Verzeichnis je Lauf: Die Sprachdatei heißt in jedem Design gleich.
         val typeset = sample.typeset(LuaLatexTypesetter(BuiltInPdfAValidator), createTempDirectory(workDir, "zeichenprobe"))

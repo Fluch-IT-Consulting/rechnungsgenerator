@@ -52,13 +52,15 @@ internal class CheckDesignCommand(
         typesetter.checkAvailable()
 
         val sellerConfig = sellerConfigOf(configFile)
-        val design = name?.let { OwnDesigns.designNamed(sellerConfig, it) } ?: YamlLoader.loadSellerConfig(sellerConfig).design
+        val design =
+            name?.let { OwnDesigns.designNamed(sellerConfig, it) }
+                ?: OwnDesigns.ofSellerConfig(sellerConfig, YamlLoader.loadSellerConfig(sellerConfig))
         OwnDesigns.shadowWarning(sellerConfig, design)?.let { echo(it, err = true) }
-        val config = YamlLoader.parseSellerConfig(resource(SELLER_CONFIG)).copy(design = design)
+        val config = YamlLoader.parseSellerConfig(resource(SELLER_CONFIG))
 
         // Jede Sprache hat ihre Zeichenprobe, und YamlLoader lehnt leere sprachen und waehrungen ab: So setzt jedes
         // Design mindestens ein Blatt, auch wenn kein Beispiel in seine Sprachen und Währungen passt (#664).
-        val sheets = examplesIn(config) + currencySamplesIn(config)
+        val sheets = examplesIn(config, design) + currencySamplesIn(config, design)
         val vorlauf = vorlaufOf(sheets, design, typesetter)
         val failures =
             sheets.mapNotNull { sheet ->
@@ -98,12 +100,16 @@ internal class CheckDesignCommand(
             }
     }
 
-    private fun examplesIn(config: SellerConfig): List<Planned> =
+    // Jedes Beispiel im geprüften Design, auch wenn es selbst `design` nennt (#701).
+    private fun examplesIn(
+        config: SellerConfig,
+        design: Design,
+    ): List<Planned> =
         examples.flatMap { example ->
             val invoice = YamlLoader.parseInvoice(resource("$example.yaml"))
-            languagesOf(invoice, config.design).flatMap { language ->
+            languagesOf(invoice, design).flatMap { language ->
                 val label = "$example ${language.tag}"
-                accept(label, CalculatedInvoice(invoice.copy(language = language), config)) { accepted ->
+                accept(label, CalculatedInvoice(invoice.copy(language = language), config), design) { accepted ->
                     listOf(false, true).map { zugferd ->
                         val invoicePdf = InvoicePdf.of(accepted, eInvoice = zugferd)
                         Planned.Proof(label, language, invoicePdf.profile, invoicePdf::typeset) { typesetPdf ->
@@ -126,13 +132,16 @@ internal class CheckDesignCommand(
     }
 
     // Die Grundlage ohne Umsatzsteuer, so braucht sie in keiner Währung einen Kurs (ADR-0027); vom Blatt bleibt nur die Präambel.
-    private fun currencySamplesIn(config: SellerConfig): List<Planned> {
-        val currencies = config.design.manifest.currencies
+    private fun currencySamplesIn(
+        config: SellerConfig,
+        design: Design,
+    ): List<Planned> {
+        val currencies = design.manifest.currencies
         val base = YamlLoader.parseInvoice(resource("$SAMPLE_BASE.yaml"))
-        return config.design.manifest.languages.flatMap { language ->
+        return design.manifest.languages.flatMap { language ->
             val label = "Zeichenprobe ${language.tag}"
             val invoice = base.copy(language = language, currency = currencies.first())
-            accept(label, CalculatedInvoice(invoice, config)) { accepted ->
+            accept(label, CalculatedInvoice(invoice, config), design) { accepted ->
                 val sample = CurrencySample.of(accepted, currencies)
                 listOf(Planned.Proof(label, language, sample.profile, sample::typeset, sample::deviationsIn))
             }
@@ -142,9 +151,10 @@ internal class CheckDesignCommand(
     private fun accept(
         label: String,
         calculated: CalculatedInvoice,
+        design: Design,
         proofs: (AcceptedInvoice) -> List<Planned>,
     ): List<Planned> =
-        when (val verdict = AcceptedInvoice.check(calculated, calculated.config.design)) {
+        when (val verdict = AcceptedInvoice.check(calculated, design)) {
             is Verdict.Accepted -> {
                 proofs(verdict.invoice)
             }

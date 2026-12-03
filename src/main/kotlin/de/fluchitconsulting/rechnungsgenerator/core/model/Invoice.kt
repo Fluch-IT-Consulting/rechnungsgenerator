@@ -23,6 +23,8 @@ data class Invoice(
     @SerialName("sprache") val language: Language = Language.GERMAN,
     // BT-5 (ADR-0038)
     @SerialName("waehrung") val currency: Currency = Currency.EUR,
+    // Ohne Eintrag das der Stammdaten; aufgelöst in OwnDesigns.chosen (#701).
+    @SerialName("design") val design: DesignName? = null,
     // ADR-0027
     @SerialName("umrechnung") val conversion: CurrencyConversion? = null,
     // BT-73/BT-74

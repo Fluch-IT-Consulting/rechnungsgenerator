@@ -36,9 +36,8 @@ data class SellerConfig(
     @SerialName("registergericht") val registerCourt: String? = null,
     @SerialName("handelsregister-nummer") val registerNumber: String? = null,
     @SerialName("geschaeftsfuehrer") val managingDirector: String? = null,
-    // ADR-0041. Nur der Name; welches Design er meint, entscheidet YamlLoader.loadSellerConfig (ADR-0036).
+    // Nur der Name, die Vorgabe für jede Rechnung ohne eigenes `design`; aufgelöst in OwnDesigns.chosen (#701).
     @SerialName("design") val designName: DesignName = DesignName.HELSINKI,
-    @Transient val design: Design = Design.HELSINKI,
     // Ohne Eintrag die Vorgabe der Vorlage (ADR-0024).
     @SerialName("akzentfarbe")
     @Serializable(with = AccentColorSerializer::class)

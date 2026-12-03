@@ -37,35 +37,14 @@ class YamlLoaderTest : FunSpec({
         checkNotNull(config.invoiceNumberPattern).matches("R26-042") shouldBe true
     }
 
-    test("ohne design gilt helsinki, mit design das genannte") {
+    test("ohne design nennen die Stammdaten helsinki, mit design das genannte") {
         // ADR-0041
-        YamlLoader.parseSellerConfig(resource("stammdaten.yaml")).design shouldBe Design.HELSINKI
-        YamlLoader.parseSellerConfig(resource("stammdaten.yaml") + "design: prag\n").design shouldBe Design.PRAG
+        YamlLoader.parseSellerConfig(resource("stammdaten.yaml")).designName shouldBe DesignName.HELSINKI
+        YamlLoader.parseSellerConfig(resource("stammdaten.yaml") + "design: prag\n").designName shouldBe DesignName.of("prag")
     }
 
-    test("ein unbekanntes design bricht ab und nennt die bekannten") {
-        val error =
-            shouldThrow<Exception> {
-                YamlLoader.parseSellerConfig(resource("stammdaten.yaml") + "design: gitter\n")
-            }
-
-        error.message!! shouldContain "gitter"
-        error.message!! shouldContain "helsinki, prag"
-    }
-
-    test("balken und raster sind unbekannte Designs wie jeder andere Wert") {
-        // Nachtrag zu ADR-0041
-        listOf("balken", "raster").forEach { old ->
-            withClue(old) {
-                val error =
-                    shouldThrow<Exception> {
-                        YamlLoader.parseSellerConfig(resource("stammdaten.yaml") + "design: $old\n")
-                    }
-
-                error.message!! shouldContain "Unbekanntes Design"
-                error.message!! shouldContain old
-            }
-        }
+    test("ein unbekanntes design lehnen erst die ab, die es setzen (#701)") {
+        YamlLoader.parseSellerConfig(resource("stammdaten.yaml") + "design: gitter\n").designName shouldBe DesignName.of("gitter")
     }
 
     context("schlusssatz (#377)") {

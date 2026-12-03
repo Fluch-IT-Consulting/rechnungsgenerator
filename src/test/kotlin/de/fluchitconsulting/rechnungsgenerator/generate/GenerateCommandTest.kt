@@ -160,19 +160,19 @@ class GenerateCommandTest : FunSpec({
             String(checkNotNull(typesetter.sources).files.getValue("marke.tex")) shouldBe "\\tikz{}"
         }
 
-        test("ein Mangel der design.yaml fällt beim Laden der Stammdaten auf, vor der Rechnungsdatei (#674)") {
+        // Seit #701 nach der Rechnungsdatei, die das Design wählen kann; vor der Prüfung bleibt es (#674).
+        test("ein Mangel der design.yaml fällt beim Auflösen des Designs auf, vor den Abbrüchen der Rechnung (#674)") {
             copyOf(Design.HELSINKI, "ohne-waehrung")
             val manifest = root.resolve("designs/ohne-waehrung/design.yaml")
             manifest.writeText(manifest.readText().withCurrencies("[]"))
-            val broken = root.resolve("kaputt.yaml").also { it.writeText(resource("rechnung.yaml") + "unbekannt: ja\n") }
+            val rejected = root.resolve("abbruch.yaml").also { it.writeText(resource("rechnung.yaml") + "zahlungsziel-tage: -5\n") }
 
             val error =
                 shouldThrow<InputFileException> {
-                    generate(FakeTypesetter(), invoiceFile = broken, sellerConfigFile = sellerConfigWith("ohne-waehrung"))
+                    generate(FakeTypesetter(), invoiceFile = rejected, sellerConfigFile = sellerConfigWith("ohne-waehrung"))
                 }
 
             error.message!! shouldContain "waehrungen: Ein Design setzt mindestens eine Währung."
-            error.message!! shouldNotContain "kaputt.yaml"
         }
 
         test("eine Datei unter dateien/ darf keinen Namen tragen, den der Satz selbst belegt, in keiner Schreibweise") {
