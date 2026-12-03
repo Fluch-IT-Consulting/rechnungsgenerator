@@ -43,6 +43,11 @@ class YamlLoaderTest : FunSpec({
         YamlLoader.parseSellerConfig(resource("stammdaten.yaml") + "design: prag\n").designName shouldBe DesignName.of("prag")
     }
 
+    test("eine Rechnungsdatei ohne design nennt keines, mit design das genannte (#701)") {
+        YamlLoader.parseInvoice(resource("rechnung.yaml")).design shouldBe null
+        YamlLoader.parseInvoice("design: Prag\n" + resource("rechnung.yaml")).design shouldBe DesignName.of("prag")
+    }
+
     test("ein unbekanntes design lehnen erst die ab, die es setzen (#701)") {
         YamlLoader.parseSellerConfig(resource("stammdaten.yaml") + "design: gitter\n").designName shouldBe DesignName.of("gitter")
     }

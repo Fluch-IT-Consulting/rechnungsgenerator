@@ -282,6 +282,16 @@ class ToolchainIntegrationTest : FunSpec({
 
     // #81; das LaTeX sähe richtig aus. Kurze Bezeichnungen, damit kein Umbruch
     // in der schmalen Spalte eine zerteilt.
+    // #701. „Rechnungsnr.:“ steht nur in der Sprachdatei von prag.
+    test("nennt die Rechnungsdatei ein anderes Design als die Stammdaten, wird in ihm gesetzt") {
+        val input = workDir.resolve("waehlt-prag.yaml")
+        input.writeText("design: prag\n" + Path.of("src/test/resources/rechnung.yaml").readText())
+
+        val (pdf, _) = run.generate("waehlt-prag", input = input, sellerConfig = sellerConfigFor(Design.HELSINKI))
+
+        run.textOf(pdf) shouldContain "Rechnungsnr.:"
+    }
+
     test("Zeichenfolgen, die TeX zu einem Zeichen zusammenzieht, stehen unverändert im PDF") {
         val names =
             listOf("Paket A--C", "Paket A---C", "Paket <<A>>", "Paket ``A''", "Paket ,,A''")

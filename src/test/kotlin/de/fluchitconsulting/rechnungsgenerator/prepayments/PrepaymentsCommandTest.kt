@@ -1,8 +1,11 @@
 package de.fluchitconsulting.rechnungsgenerator.prepayments
 
 import de.fluchitconsulting.rechnungsgenerator.core.calculation.CalculatedInvoice
+import de.fluchitconsulting.rechnungsgenerator.core.model.Design
 import de.fluchitconsulting.rechnungsgenerator.core.model.Root
 import de.fluchitconsulting.rechnungsgenerator.core.model.YamlLoader
+import de.fluchitconsulting.rechnungsgenerator.core.model.copyOfBuiltIn
+import de.fluchitconsulting.rechnungsgenerator.core.model.withCurrencies
 import de.fluchitconsulting.rechnungsgenerator.runCli
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
@@ -56,17 +59,17 @@ class PrepaymentsCommandTest : FunSpec({
         appended.prepayments.map { it.invoiceNumber } shouldBe listOf("R26-009", "R26-011")
     }
 
-    test("in Fremdwährung erinnert ein Hinweis auf stderr an die Währung der Schlussrechnung (#409)") {
-        // Ohne Umsatzsteuer, sonst bräche WAEHRUNG_MIT_UMSATZSTEUER_AUF_DIESER_ART_NICHT_MOEGLICH ab.
-        val inDollar =
-            createTempDirectory("abschlaege-dollar").resolve("abschlagsrechnung.yaml").also {
-                it.writeText(
-                    "waehrung: USD\n" + Path.of(june).readText() +
-                        "    ust-satz: 0\n    steuerkategorie: O\n    steuerbefreiungsgrund: Nicht im Inland steuerbar\n",
-                )
-            }
+    // Ohne Umsatzsteuer, sonst bräche WAEHRUNG_MIT_UMSATZSTEUER_AUF_DIESER_ART_NICHT_MOEGLICH ab.
+    fun prepaymentInDollar(): Path =
+        createTempDirectory("abschlaege-dollar").resolve("abschlagsrechnung.yaml").also {
+            it.writeText(
+                "waehrung: USD\n" + Path.of(june).readText() +
+                    "    ust-satz: 0\n    steuerkategorie: O\n    steuerbefreiungsgrund: Nicht im Inland steuerbar\n",
+            )
+        }
 
-        val result = runCli("abschlaege", inDollar.toString(), "-s", sellerConfig)
+    test("in Fremdwährung erinnert ein Hinweis auf stderr an die Währung der Schlussrechnung (#409)") {
+        val result = runCli("abschlaege", prepaymentInDollar().toString(), "-s", sellerConfig)
 
         result.exitCode shouldBe 0
         result.out shouldContain "R26-009"
@@ -107,6 +110,35 @@ class PrepaymentsCommandTest : FunSpec({
         result.out shouldBe ""
         result.err shouldContain broken.toString()
         result.err shouldContain "gibtsnicht"
+    }
+
+    // abschlaege setzt nichts und löst deshalb kein Design auf.
+    context("das Design der Stammdaten zählt nicht (#701)") {
+        val root = createTempDirectory("abschlaege-design")
+
+        fun sellerConfigWith(design: String): String =
+            root
+                .resolve("stammdaten-$design.yaml")
+                .also { it.writeText(Path.of(sellerConfig).readText() + "design: $design\n") }
+                .toString()
+
+        test("abschlaege läuft mit einem unbekannten Design in den Stammdaten") {
+            val result = runCli("abschlaege", june, august, "-s", sellerConfigWith("gitter"))
+
+            result.exitCode shouldBe 0
+            result.err shouldBe ""
+            result.out shouldBe runCli("abschlaege", june, august, "-s", sellerConfig).out
+        }
+
+        test("eine Abschlagsrechnung in einer Währung, die das Design der Stammdaten nicht setzt, wird übernommen") {
+            val manifest = copyOfBuiltIn(Design.HELSINKI, root.resolve("designs/nur-euro")).resolve(Design.MANIFEST)
+            manifest.writeText(manifest.readText().withCurrencies("[EUR]"))
+
+            val result = runCli("abschlaege", prepaymentInDollar().toString(), "-s", sellerConfigWith("nur-euro"))
+
+            result.exitCode shouldBe 0
+            result.out shouldContain "R26-009"
+        }
     }
 
     context("ohne -s kommen die Stammdaten aus der Wurzel (ADR-0015)") {

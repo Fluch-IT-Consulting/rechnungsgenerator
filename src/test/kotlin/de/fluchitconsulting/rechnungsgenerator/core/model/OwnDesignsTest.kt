@@ -113,6 +113,63 @@ class OwnDesignsTest : FunSpec({
         designOf(sellerConfigWith("PRAG")) shouldBe Design.PRAG
     }
 
+    context("die Rechnungsdatei wählt (#701)") {
+        val invoiceFile = Path.of("kunde-a/R26-001.yaml")
+
+        fun chosen(
+            sellerConfig: Path,
+            invoiceDesign: String?,
+        ): Design =
+            OwnDesigns.chosen(
+                sellerConfig,
+                YamlLoader.loadSellerConfig(sellerConfig),
+                invoiceFile,
+                testInvoice().copy(design = invoiceDesign?.let(DesignName::of)),
+            )
+
+        test("die Wahl der Rechnung geht vor") {
+            chosen(sellerConfigWith("helsinki"), invoiceDesign = "prag") shouldBe Design.PRAG
+        }
+
+        test("ohne Schlüssel gilt die Vorgabe der Stammdaten, ohne beide helsinki") {
+            chosen(sellerConfigWith("prag"), invoiceDesign = null) shouldBe Design.PRAG
+            val withoutEntry =
+                createTempDirectory("ohne-design").resolve("stammdaten.yaml").also { it.writeText(resource("stammdaten.yaml")) }
+            chosen(withoutEntry, invoiceDesign = null) shouldBe Design.HELSINKI
+        }
+
+        test("ein unbekannter Name nennt die Rechnungsdatei und den Schlüssel") {
+            val file = sellerConfigWith("prag")
+
+            val error = shouldThrow<InputFileException> { chosen(file, invoiceDesign = "gitter") }
+
+            error.message!! shouldStartWith "Die Rechnungsdatei $invoiceFile nennt unter design 'gitter'."
+            error.message!! shouldContain "helsinki, prag"
+            error.message!! shouldContain
+                file
+                    .resolveSibling("designs/gitter")
+                    .toAbsolutePath()
+                    .normalize()
+                    .toString()
+        }
+
+        test("ein eigenes Design wählt sie wie die Stammdaten") {
+            val file = sellerConfigWith("helsinki")
+            val folder = ownDesign(file, "eigenes")
+
+            chosen(file, invoiceDesign = "eigenes").shouldBeInstanceOf<Design.Own>().folder shouldBe
+                folder.toAbsolutePath().normalize()
+        }
+
+        test("ein unbekanntes oder kaputtes Design in den Stammdaten stört eine Rechnung nicht, die ein anderes wählt") {
+            chosen(sellerConfigWith("gitter"), invoiceDesign = "prag") shouldBe Design.PRAG
+
+            val broken = sellerConfigWith("kaputt")
+            ownDesign(broken, "kaputt", manifestTextOf(Design.PRAG).withCurrencies("[]"))
+            chosen(broken, invoiceDesign = "prag") shouldBe Design.PRAG
+        }
+    }
+
     context("ein eigenes Design als ZIP (#698)") {
         val megabyte = ByteArray(1024 * 1024)
 
