@@ -12,7 +12,7 @@ private fun CalculatedInvoice.findings(): List<Finding> = verdict().findings
 // über die Schreibweise der Meldungen: Werte in der Form ihres toString() (#4, #282),
 // und kein fehlender Wert (#490).
 fun CalculatedInvoice.verdict(): Verdict =
-    AcceptedInvoice.check(this).also { verdict ->
+    AcceptedInvoice.check(this, config.design).also { verdict ->
         verdict.findings.forEach { finding ->
             check(!REPORT_FORM.containsMatchIn(finding.message)) {
                 "Die Meldung zu ${finding.rule} schreibt eine Zahl wie auf dem Blatt statt wie toString(): " +

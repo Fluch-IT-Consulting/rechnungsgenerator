@@ -93,7 +93,7 @@ class GenerateCommand(
 
         // Alle Abbrüche auf einmal: Wer fünf Fehler hat, soll nicht fünfmal starten (#49).
         val acceptedInvoice =
-            when (val verdict = AcceptedInvoice.check(CalculatedInvoice(invoice, config))) {
+            when (val verdict = AcceptedInvoice.check(CalculatedInvoice(invoice, config), config.design)) {
                 is Verdict.Accepted -> verdict.invoice
                 is Verdict.Rejected -> throw RejectedException(verdict.aborts)
             }
