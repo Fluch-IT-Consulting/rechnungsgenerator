@@ -7,9 +7,9 @@ import kotlinx.serialization.Serializable
 import java.nio.file.Path
 
 /**
- * Gewählt in den Stammdaten (ADR-0041). Ein Design ist ein Ordner mit `design.yaml`, Vorlage und Sprachdateien;
- * [name] ist der Name des Ordners (#621). Ein eingebautes liegt im Klassenpfad, ein eigenes unter [Own.folder] (#625),
- * auch in einem ZIP (#698).
+ * Gewählt in den Stammdaten, abweichend in der Rechnungsdatei (ADR-0050). Ein Design ist ein Ordner mit `design.yaml`,
+ * Vorlage und Sprachdateien; [name] ist der Name des Ordners (#621). Ein eingebautes liegt im Klassenpfad, ein eigenes
+ * unter [Own.folder] (#625), auch in einem ZIP (#698).
  */
 sealed class Design {
     abstract val name: String

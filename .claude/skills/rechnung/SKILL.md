@@ -65,12 +65,12 @@ mv "$RECHNUNGEN_DIR/stammdaten.yaml" "$RECHNUNGEN_DIR/.rechnungsgenerator/"
 ```
 
 Wie die Rechnung aussieht, wählen die Stammdaten mit `design: helsinki` oder
-`design: prag` (ohne Eintrag `helsinki`, ADR-0041). Das gilt für alle
-Rechnungen gleich: In einer Rechnungsdatei gibt es den Schlüssel nicht, und
-ändere ihn nicht in den Stammdaten, nur weil eine einzelne Rechnung anders
-aussehen soll – frag dann nach. Dasselbe gilt für `logo:` (ADR-0046), die
-Datei eines Logos neben den Stammdaten; beide Designs setzen es. Und für
-`akzentfarbe:` (ADR-0024), die Farbe des Balkens in `helsinki`.
+`design: prag` (ohne Eintrag `helsinki`, ADR-0050). Ändere das nicht in den
+Stammdaten, nur weil ein Kunde anders aussehen soll: Eine Rechnungsdatei kann
+mit `design:` ein anderes nennen, siehe Schritt 2. `logo:` (ADR-0046), die
+Datei eines Logos neben den Stammdaten, und `akzentfarbe:` (ADR-0024), die
+Farbe des Balkens in `helsinki`, gibt es nur in den Stammdaten; sie gelten für
+jedes Design.
 
 Neben den beiden eingebauten kann es eigene Designs geben, je ein Ordner unter
 `designs/` neben den Stammdaten; `rechnungsgenerator design liste` zeigt sie.
@@ -214,6 +214,11 @@ Was du dir selbst beschaffen kannst, solltest du auch selbst beschaffen:
   Währung hängt nicht an der Sprache: `de-DE` in `USD` geht ebenso wie
   `en-GB` in `EUR`. Die Bankverbindung bleibt die aus den Stammdaten,
   gleich in welcher Währung.
+- **Design** (ADR-0050): Übernimm `design` still aus der letzten Rechnung an
+  denselben Kunden; steht dort keines, bleibt der Schlüssel weg. Frag nicht
+  danach. Setz ihn nur, wenn der Nutzer für einen Kunden ausdrücklich ein
+  anderes Aussehen verlangt, und dann oben neben `sprache`, nicht unter
+  `kunde`.
 - **Umrechnung** (ADR-0027): Trägt eine Rechnung in einer Fremdwährung eine
   Position der Kategorie `S`, nennt sie darunter den Kurs, mit dem die
   Umsatzsteuer in Euro umgerechnet wird, und den Monat, für den er gilt:

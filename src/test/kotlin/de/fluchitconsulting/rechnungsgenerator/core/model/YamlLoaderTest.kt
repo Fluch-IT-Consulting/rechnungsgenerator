@@ -38,7 +38,7 @@ class YamlLoaderTest : FunSpec({
     }
 
     test("ohne design nennen die Stammdaten helsinki, mit design das genannte") {
-        // ADR-0041
+        // ADR-0050
         YamlLoader.parseSellerConfig(resource("stammdaten.yaml")).designName shouldBe DesignName.HELSINKI
         YamlLoader.parseSellerConfig(resource("stammdaten.yaml") + "design: prag\n").designName shouldBe DesignName.of("prag")
     }

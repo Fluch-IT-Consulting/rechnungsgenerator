@@ -66,7 +66,8 @@ bank:
 # Beispiel: 'R\d{2}-\d{3}'
 #rechnungsnummer-muster:
 
-# Das Satzbild: helsinki oder prag (ADR-0041).
+# Das Satzbild: helsinki oder prag. Eine Rechnungsdatei kann ein anderes
+# nennen (ADR-0050).
 #design: helsinki
 
 # Die Farbe des Titelbalkens in helsinki, sechs Hexadezimalziffern ohne # –
