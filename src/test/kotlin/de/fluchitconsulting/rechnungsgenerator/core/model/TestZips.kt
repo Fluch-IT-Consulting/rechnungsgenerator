@@ -42,16 +42,15 @@ fun zipOf(
     return zipWith(target, files.associate { prefix + it.relativeTo(folder).invariantSeparatorsPathString to it.readBytes() } + extra)
 }
 
-/** Ein ZIP mit dem eingebauten [design] unter `designs/<name>.zip` neben [sellerConfig]. */
+/** Ein ZIP mit dem eingebauten Design prag unter `designs/<name>.zip` neben [sellerConfig]. */
 fun ownDesignZip(
     sellerConfig: Path,
     name: String,
-    design: Design.BuiltIn = Design.PRAG,
     prefix: String = "",
     extra: Map<String, ByteArray> = emptyMap(),
 ): Path =
     zipOf(
-        builtInDesignSources.resolve(design.name),
+        builtInDesignSources.resolve(Design.PRAG.name),
         sellerConfig.resolveSibling("designs").createDirectories().resolve("$name.zip"),
         prefix,
         extra,
