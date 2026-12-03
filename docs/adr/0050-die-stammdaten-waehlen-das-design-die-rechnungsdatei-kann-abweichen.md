@@ -12,9 +12,9 @@ jedes füllt derselbe Renderer mit denselben Werten und Makroaufrufen.
 
 Aufgelöst wird nur das Design, das gesetzt wird, und an einer Stelle,
 `OwnDesigns.chosen`: das der Rechnungsdatei, sonst das der Stammdaten. Ein
-unbekannter Name ist ein Eingabefehler, der die Datei nennt, in der er steht.
-Ein unbrauchbares Design in den Stammdaten stört eine Rechnung nicht, die ein
-anderes wählt. Das gewählte Design ist ein Eingang der Prüfung:
+unbekannter Name ist ein Eingabefehler, der Datei und Schlüssel nennt, in denen
+er steht. Ein unbrauchbares Design in den Stammdaten stört eine Rechnung nicht,
+die ein anderes wählt. Das gewählte Design ist ein Eingang der Prüfung:
 `AcceptedInvoice.check` nimmt es, `DesignRules` prüft es, und die angenommene
 Rechnung trägt es zum Satz. `abschlaege` setzt nichts und löst keines auf.
 
