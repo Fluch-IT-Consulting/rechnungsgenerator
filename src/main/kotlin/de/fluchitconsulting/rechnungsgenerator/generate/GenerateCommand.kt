@@ -11,6 +11,7 @@ import de.fluchitconsulting.rechnungsgenerator.core.accepted.AcceptedInvoice
 import de.fluchitconsulting.rechnungsgenerator.core.accepted.Verdict
 import de.fluchitconsulting.rechnungsgenerator.core.calculation.CalculatedInvoice
 import de.fluchitconsulting.rechnungsgenerator.core.model.Design
+import de.fluchitconsulting.rechnungsgenerator.core.model.InputFileException
 import de.fluchitconsulting.rechnungsgenerator.core.model.OwnDesigns
 import de.fluchitconsulting.rechnungsgenerator.core.model.Root
 import de.fluchitconsulting.rechnungsgenerator.core.model.YamlLoader
@@ -23,9 +24,13 @@ import de.fluchitconsulting.rechnungsgenerator.pdf.typesetting.TypesettingExcept
 import de.fluchitconsulting.rechnungsgenerator.toolchain.ToolchainException
 import de.fluchitconsulting.rechnungsgenerator.toolchain.process.ExternalTool
 import de.fluchitconsulting.rechnungsgenerator.toolchain.process.VeraPdf
+import de.fluchitconsulting.rechnungsgenerator.toolchain.signing.PdfSigner
+import de.fluchitconsulting.rechnungsgenerator.toolchain.signing.SigningKey
+import de.fluchitconsulting.rechnungsgenerator.toolchain.signing.SigningKeyException
 import de.fluchitconsulting.rechnungsgenerator.toolchain.validation.BuiltInPdfAValidator
 import de.fluchitconsulting.rechnungsgenerator.toolchain.validation.ExternalPdfAValidator
 import de.fluchitconsulting.rechnungsgenerator.toolchain.validation.PdfAValidator
+import de.fluchitconsulting.rechnungsgenerator.toolchain.validation.ValidationResult
 import java.io.IOException
 import java.nio.file.FileSystemException
 import java.nio.file.Path
@@ -34,13 +39,21 @@ import kotlin.io.path.exists
 import kotlin.io.path.isSameFileAs
 import kotlin.io.path.nameWithoutExtension
 
-/** `rechnungsgenerator erzeuge`. Typesetter und Viewer kommen herein, damit ein Test alles danach ohne Werkzeuge prüft. */
+// Nie aus den Stammdaten und nie vom Terminal: Der rechnung-Skill ruft erzeuge ohne Terminal auf (#706).
+private const val SIGNING_PASSWORD = "RECHNUNGSGENERATOR_SIGNATUR_PASSWORT"
+
+/**
+ * `rechnungsgenerator erzeuge`. Typesetter, Viewer und Umgebung kommen herein, damit ein Test alles danach ohne
+ * Werkzeuge prüft.
+ */
 class GenerateCommand(
     private val typesetterFor: TypesetterFactory = ::LuaLatexTypesetter,
     private val viewer: PdfViewer = SystemPdfViewer,
+    private val environment: (String) -> String? = System::getenv,
 ) : CoreCliktCommand(name = "erzeuge") {
     override fun help(context: Context) =
-        "Erzeugt aus einer YAML-Rechnung ein geprüftes PDF/A-1b, mit --zugferd eine E-Rechnung als PDF/A-3u."
+        "Erzeugt aus einer YAML-Rechnung ein geprüftes PDF/A-1b, mit --zugferd eine E-Rechnung als PDF/A-3u. Nennen " +
+            "die Stammdaten unter signatur einen Schlüssel, ist das PDF signiert."
 
     private val invoiceFile by argument("rechnung.yaml", help = "Die Rechnungsdatei").path(mustExist = true, canBeDir = false)
 
@@ -88,6 +101,8 @@ class GenerateCommand(
 
         val sellerConfig = configFile ?: Root.of(invoiceFile).sellerConfig
         val config = YamlLoader.loadSellerConfig(sellerConfig)
+        // Vor dem Satz: Ein Schlüssel, der sich nicht öffnen lässt, ist ein Fehler der Eingaben wie ein fehlendes Logo.
+        val signingKey = config.signingKey?.let { openSigningKey(sellerConfig, it) }
         val invoice = YamlLoader.loadInvoice(invoiceFile)
         val design = OwnDesigns.chosen(sellerConfig, config, invoiceFile, invoice)
         OwnDesigns.shadowWarning(sellerConfig, design)?.let { echo(it, err = true) }
@@ -122,15 +137,35 @@ class GenerateCommand(
             // Ein ungültiges PDF/A kommt nicht ans Ziel, auch nicht mit --ueberschreiben, und endet mit Exitcode 1.
             requireValidPdfA(typesetPdf, target, workFiles, logoNote)
             requireMandatoryDetails(typesetPdf, invoicePdf, target, workFiles)
-            copyToTarget(typesetPdf.pdf, target)
-            report(target, typesetPdf, acceptedInvoice, workFiles)
+            // Signiert wird erst, was beide Prüfungen bestanden hat (#706).
+            val finished = signingKey?.let { signed(typesetPdf, it, target, workFiles) } ?: Finished(typesetPdf)
+            copyToTarget(finished.pdf, target)
+            report(target, finished, acceptedInvoice, workFiles)
             // Zuletzt und nur für ein gültiges PDF am Ziel. Ein Fehlschlag ist ein Hinweis, der Exitcode bleibt 0.
             openIfAsked(target)
         }
     }
 
+    // Für das gesetzte und das signierte PDF dieselbe Wahl (#706).
     private fun validator(): PdfAValidator =
         if (externalPdfACheck) ExternalPdfAValidator(VeraPdf(ExternalTool)) else BuiltInPdfAValidator
+
+    private fun openSigningKey(
+        sellerConfig: Path,
+        file: Path,
+    ): SigningKey {
+        val named = "Die Stammdaten $sellerConfig nennen unter signatur die Datei $file."
+        val password =
+            environment(SIGNING_PASSWORD)
+                ?: throw InputFileException(
+                    "$named Ihr Passwort steht in der Umgebungsvariablen $SIGNING_PASSWORD, und die ist nicht gesetzt.",
+                )
+        return try {
+            SigningKey.open(file, password.toCharArray())
+        } catch (e: SigningKeyException) {
+            throw InputFileException("$named ${e.message}")
+        }
+    }
 
     private fun protectedTarget(): Path {
         // resolveSibling hält einen relativen Pfad relativ, so nennt die Ausgabe das Ziel wie die Eingabe (ADR-0018).
@@ -186,6 +221,25 @@ class GenerateCommand(
         )
     }
 
+    // Das signierte PDF noch einmal, mit derselben Wahl des Prüfers und gegen dasselbe Profil.
+    private fun signed(
+        typesetPdf: TypesetPdf,
+        key: SigningKey,
+        target: Path,
+        workFiles: WorkFiles,
+    ): Finished {
+        val pdf = typesetPdf.pdf.resolveSibling("${typesetPdf.pdf.nameWithoutExtension}-signiert.pdf")
+        PdfSigner.sign(typesetPdf.pdf, key, pdf)
+        val validation = validator().validate(pdf, typesetPdf.validation.profile)
+        if (!validation.valid) {
+            throw ToolchainException(
+                "Das signierte PDF ist kein gültiges ${validation.profile.label} mehr und wurde nicht nach $target " +
+                    "geschrieben.\n${validation.describe()}\n${workFiles.pdfNote(pdf)}",
+            )
+        }
+        return Finished(typesetPdf, pdf, validation, key)
+    }
+
     private fun copyToTarget(
         pdf: Path,
         target: Path,
@@ -202,16 +256,23 @@ class GenerateCommand(
 
     private fun report(
         target: Path,
-        typesetPdf: TypesetPdf,
+        finished: Finished,
         acceptedInvoice: AcceptedInvoice,
         workFiles: WorkFiles,
     ) {
         echo("$target")
-        echo(typesetPdf.validation.describe())
+        echo(finished.validation.describe())
+        finished.signedWith?.let { echo("Signiert mit dem Zertifikat ${it.describe()}.") }
         // Hinweise nach dem Ergebnis, damit sie nicht wie ein Fehler wirken.
         acceptedInvoice.hints.forEach { echo("Hinweis: ${it.describe()}") }
-        typesetPdf.overflowHint?.let { echo("Hinweis: $it\n\n${workFiles.texNote()}") }
-        typesetPdf.rerunHint?.let { echo("Hinweis: $it") }
+        if (finished.signedWith?.selfIssued == true) {
+            echo(
+                "Hinweis: Das Zertifikat ist selbst ausgestellt. Ein Reader zeigt, dass die Rechnung unverändert ist, " +
+                    "kann aber nicht bestätigen, von wem sie stammt.",
+            )
+        }
+        finished.typeset.overflowHint?.let { echo("Hinweis: $it\n\n${workFiles.texNote()}") }
+        finished.typeset.rerunHint?.let { echo("Hinweis: $it") }
         workFiles.summary?.let { echo(it) }
     }
 
@@ -224,3 +285,11 @@ class GenerateCommand(
         }
     }
 }
+
+/** Was ans Ziel kommt: das gesetzte PDF oder, mit Schlüssel, das signierte, jedes geprüft (#706). */
+private class Finished(
+    val typeset: TypesetPdf,
+    val pdf: Path = typeset.pdf,
+    val validation: ValidationResult = typeset.validation,
+    val signedWith: SigningKey? = null,
+)

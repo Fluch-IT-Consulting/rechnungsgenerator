@@ -34,6 +34,7 @@ class SigningKeyTest : FunSpec({
 
         key.certificate shouldBe entry.certificate
         key.selfIssued shouldBe true
+        key.describe() shouldStartWith "CN=Musterfirma GmbH, O=Musterfirma GmbH, C=DE, gültig bis "
     }
 
     test("ein Zertifikat ohne Schlüssel neben dem Schlüssel zählt nicht") {
@@ -41,6 +42,12 @@ class SigningKeyTest : FunSpec({
         val other = TestKeys.entry(algorithm = "EC", subject = "CN=Andere Stelle")
 
         TestKeys.open(file("mit-vertrautem.p12", entry, trusted = listOf(other.x509))).certificate shouldBe entry.certificate
+    }
+
+    test("ein Zertifikat, das eine andere Stelle ausgestellt hat, ist nicht selbst ausgestellt") {
+        val authority = TestKeys.entry(algorithm = "EC", subject = "CN=Muster-CA")
+
+        TestKeys.open(file("ausgestellt.p12", TestKeys.entry(issuedBy = authority))).selfIssued shouldBe false
     }
 
     test("auch ein EC-Schlüssel lässt sich öffnen") {

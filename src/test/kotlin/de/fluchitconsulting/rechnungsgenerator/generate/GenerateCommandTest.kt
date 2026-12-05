@@ -19,14 +19,18 @@ import de.fluchitconsulting.rechnungsgenerator.runCli
 import de.fluchitconsulting.rechnungsgenerator.setup.SetupCommand
 import de.fluchitconsulting.rechnungsgenerator.toolchain.ToolchainException
 import de.fluchitconsulting.rechnungsgenerator.toolchain.process.FakeProcessRunner
+import de.fluchitconsulting.rechnungsgenerator.toolchain.signing.TestKeys
 import de.fluchitconsulting.rechnungsgenerator.toolchain.validation.BuiltInPdfAValidator
 import de.fluchitconsulting.rechnungsgenerator.toolchain.validation.ExternalPdfAValidator
 import de.fluchitconsulting.rechnungsgenerator.toolchain.validation.PdfAValidator
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.withClue
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.datatest.withData
+import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainInOrder
+import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.ints.shouldBeLessThan
 import io.kotest.matchers.shouldBe
@@ -34,14 +38,19 @@ import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.string.shouldStartWith
 import io.kotest.matchers.types.shouldBeInstanceOf
+import org.apache.pdfbox.Loader
 import java.io.IOException
 import java.nio.file.Path
+import java.security.KeyStore
+import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 import kotlin.io.path.createDirectories
 import kotlin.io.path.createTempDirectory
 import kotlin.io.path.exists
 import kotlin.io.path.listDirectoryEntries
 import kotlin.io.path.name
+import kotlin.io.path.readBytes
 import kotlin.io.path.readLines
 import kotlin.io.path.readText
 import kotlin.io.path.writeText
@@ -61,8 +70,10 @@ class GenerateCommandTest : FunSpec({
         output: MutableList<String> = mutableListOf(),
         sellerConfigFile: Path = sellerConfig,
         invoiceFile: Path = invoice,
+        // Ohne Passwort, auch wenn die Shell eines gesetzt hat (#706).
+        environment: (String) -> String? = { null },
     ): List<String> {
-        val command = RechnungsgeneratorCommand({ typesetter }, viewer)
+        val command = RechnungsgeneratorCommand({ typesetter }, viewer, environment = environment)
         command.context { echoMessage = { _, message, _, _ -> output += message.toString() } }
         command.parse(arrayOf("erzeuge", invoiceFile.toString(), "-s", sellerConfigFile.toString()) + args)
         return output
@@ -393,6 +404,130 @@ class GenerateCommandTest : FunSpec({
             generate(typesetter, "-o", inputDir.resolve("schluss-zugferd.pdf").toString(), "--zugferd", invoiceFile = finalInvoice)
 
             String(checkNotNull(typesetter.sources?.einvoice)) shouldBe resource("schlussrechnung-erwartet.xml")
+        }
+    }
+
+    context("signatur (#706)") {
+        val dir = createTempDirectory("kommando-signatur")
+        val unsigned = Path.of("src/test/resources/rechnung-a1b.pdf")
+        val password: (String) -> String? = { if (it == "RECHNUNGSGENERATOR_SIGNATUR_PASSWORT") TestKeys.PASSWORD else null }
+
+        fun sellerConfigNaming(keyFile: String): Path =
+            dir.resolve("stammdaten-$keyFile.yaml").also { it.writeText(resource("stammdaten.yaml") + "signatur: $keyFile\n") }
+
+        fun sellerConfigWith(
+            name: String,
+            vararg keys: KeyStore.PrivateKeyEntry = arrayOf(TestKeys.entry()),
+        ): Path {
+            TestKeys.file(dir.resolve(name), *keys)
+            return sellerConfigNaming(name)
+        }
+
+        fun target(name: String) = dir.resolve("$name.pdf")
+
+        test("ohne signatur bleibt alles wie zuvor, und nach dem Passwort wird nicht gefragt") {
+            val asked = mutableListOf<String>()
+            val target = target("unsigniert")
+
+            val output =
+                generate(FakeTypesetter(), "-o", target.toString(), environment = {
+                    asked += it
+                    TestKeys.PASSWORD
+                })
+
+            target.readBytes().contentEquals(unsigned.readBytes()) shouldBe true
+            output.forEach { it shouldNotContain "Signiert" }
+            asked.shouldBeEmpty()
+        }
+
+        test("mit Schlüssel ist das Ziel signiert, und das geprüfte PDF steht unverändert davor") {
+            val target = target("signiert")
+
+            val output =
+                generate(
+                    FakeTypesetter(),
+                    "-o",
+                    target.toString(),
+                    sellerConfigFile = sellerConfigWith("signatur.p12"),
+                    environment = password,
+                )
+
+            val bytes = target.readBytes()
+            bytes.copyOf(unsigned.readBytes().size).contentEquals(unsigned.readBytes()) shouldBe true
+            Loader.loadPDF(bytes).use { it.signatureDictionaries shouldHaveSize 1 }
+            output[0] shouldBe target.toString()
+            output[1] shouldBe "PDF/A-1b: gültig"
+            output[2] shouldStartWith "Signiert mit dem Zertifikat ${TestKeys.SUBJECT}, gültig bis "
+        }
+
+        test("ein selbst ausgestelltes Zertifikat ergibt einen Hinweis, ein ausgestelltes nicht") {
+            val authority = TestKeys.entry(algorithm = "EC", subject = "CN=Muster-CA")
+            val selfIssued = sellerConfigWith("selbst.p12")
+            val issued = sellerConfigWith("ausgestellt.p12", TestKeys.entry(issuedBy = authority))
+
+            val withHint =
+                generate(FakeTypesetter(), "-o", target("selbst").toString(), sellerConfigFile = selfIssued, environment = password)
+            val withoutHint =
+                generate(FakeTypesetter(), "-o", target("ausgestellt").toString(), sellerConfigFile = issued, environment = password)
+
+            withHint.single { it.startsWith("Hinweis:") } shouldContain "selbst ausgestellt"
+            withoutHint.none { it.startsWith("Hinweis:") } shouldBe true
+        }
+
+        test("ist das signierte PDF kein gültiges PDF/A, kommt es nicht ans Ziel") {
+            // Der Fake erklärt das nicht konforme PDF für gültig; erst die Prüfung nach dem Signieren urteilt selbst.
+            val fake = FakeTypesetter(pdfFile = Path.of("src/test/resources/nicht-konform.pdf"))
+            val target = target("nicht-konform")
+
+            val failure =
+                shouldThrow<ToolchainException> {
+                    generate(
+                        fake,
+                        "-o",
+                        target.toString(),
+                        sellerConfigFile = sellerConfigWith("nicht-konform.p12"),
+                        environment = password,
+                    )
+                }
+
+            failure.message!! shouldStartWith "Das signierte PDF ist kein gültiges PDF/A-1b mehr"
+            target.exists() shouldBe false
+        }
+
+        context("ein unbrauchbarer Schlüssel bricht vor dem Satz ab, und die Meldung nennt Stammdaten und Datei") {
+            class Case(
+                val name: String,
+                val reason: String,
+                val environment: (String) -> String? = password,
+                val sellerConfig: (String) -> Path,
+            )
+
+            val past = Instant.now() - Duration.ofDays(60)
+            val future = Instant.now() + Duration.ofDays(60)
+            withData(
+                nameFn = { it.name },
+                Case("die Variable fehlt", "RECHNUNGSGENERATOR_SIGNATUR_PASSWORT", environment = { null }) { sellerConfigWith(it) },
+                Case("die Datei fehlt", "Es gibt sie nicht.") { sellerConfigNaming(it) },
+                Case("das Passwort passt nicht", "Das Passwort passt nicht.", environment = { "falsch" }) { sellerConfigWith(it) },
+                Case("kein Schlüssel", "keinen Schlüssel") { sellerConfigWith(it, keys = emptyArray()) },
+                Case("zwei Schlüssel", "2 Schlüssel") { sellerConfigWith(it, TestKeys.entry(), TestKeys.entry(algorithm = "EC")) },
+                Case("abgelaufen", "galt nur bis") { sellerConfigWith(it, TestKeys.entry(notBefore = past, notAfter = past)) },
+                Case("noch nicht gültig", "gilt erst ab") { sellerConfigWith(it, TestKeys.entry(notBefore = future, notAfter = future)) },
+            ) { case ->
+                val keyFile = "${case.name.replace(' ', '-')}.p12"
+                val config = case.sellerConfig(keyFile)
+                val fake = FakeTypesetter()
+
+                val failure =
+                    shouldThrow<InputFileException> {
+                        generate(fake, "-o", target(case.name).toString(), sellerConfigFile = config, environment = case.environment)
+                    }
+
+                failure.message!! shouldContain config.toString()
+                failure.message!! shouldContain dir.resolve(keyFile).toString()
+                failure.message!! shouldContain case.reason
+                fake.sources shouldBe null
+            }
         }
     }
 

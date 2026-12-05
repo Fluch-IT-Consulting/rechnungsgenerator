@@ -93,12 +93,14 @@ class RechnungsgeneratorCommand(
     viewer: PdfViewer = SystemPdfViewer,
     // Für xml, das Bytes schreibt und nicht Text über echo.
     standardOutput: OutputStream = System.out,
+    // Für das Passwort der Signatur, das nur erzeuge liest (#706).
+    environment: (String) -> String? = System::getenv,
 ) : CoreCliktCommand(name = "rechnungsgenerator") {
     override val invokeWithoutSubcommand = true
 
     init {
         subcommands(
-            GenerateCommand(typesetter, viewer),
+            GenerateCommand(typesetter, viewer, environment),
             DesignCommand(typesetter),
             PrepaymentsCommand(),
             SetupCommand(),

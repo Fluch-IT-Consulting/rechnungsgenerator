@@ -40,6 +40,7 @@ class PackageStructureTest : FunSpec({
                     "$pdf.typesetting",
                     "$root.toolchain",
                     "$root.toolchain.process",
+                    "$root.toolchain.signing",
                     "$root.toolchain.validation",
                     "$core.accepted",
                     "$core.rules",
