@@ -81,6 +81,14 @@ bank:
 # Beispiel: logo.tex
 #logo:
 
+# Der Schlüssel, mit dem erzeuge jede Rechnung signiert: eine PKCS#12-Datei
+# mit genau einem Schlüssel samt Zertifikat, ihr Pfad relativ zu dieser Datei
+# (ADR-0051). Das Passwort steht in der Umgebungsvariablen
+# RECHNUNGSGENERATOR_SIGNATUR_PASSWORT, nie hier. Ohne Eintrag wird nicht
+# signiert.
+# Beispiel: signatur.p12
+#signatur:
+
 # Der Satz über der Grußformel, je Sprache der Rechnung; eine Rechnung darf
 # davon abweichen. Ein Schlüssel darf auch nur die Sprache nennen, de oder en:
 # Dann gilt der Satz für jede ihrer Varianten ohne eigenen Eintrag. Fehlt eine

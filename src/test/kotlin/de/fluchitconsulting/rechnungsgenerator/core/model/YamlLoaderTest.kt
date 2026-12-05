@@ -526,6 +526,35 @@ class YamlLoaderTest : FunSpec({
         }
     }
 
+    // #706
+    context("signatur") {
+        fun sellerConfigWith(entry: String? = null): Path =
+            createTempDirectory("loader-test")
+                .resolve("stammdaten.yaml")
+                .also { it.writeText(resource("stammdaten.yaml") + (entry?.let { "signatur: $it\n" } ?: "")) }
+
+        test("ohne Eintrag gibt es keinen Schlüssel") {
+            YamlLoader.loadSellerConfig(sellerConfigWith()).signingKey shouldBe null
+        }
+
+        test("ein relativer Pfad gilt ab dem Verzeichnis der Stammdaten, und die Datei bleibt ungelesen") {
+            // Die Datei gibt es nicht einmal: Den Schlüssel öffnet erst erzeuge.
+            val file = sellerConfigWith("schluessel/../signatur.p12")
+
+            YamlLoader.loadSellerConfig(file).signingKey shouldBe file.resolveSibling("signatur.p12").toAbsolutePath()
+        }
+
+        test("parseSellerConfig lehnt einen Schlüssel ab, weil es keinen Ort kennt") {
+            val failure =
+                shouldThrow<SerializationException> {
+                    YamlLoader.parseSellerConfig(resource("stammdaten.yaml") + "signatur: signatur.p12\n")
+                }
+
+            failure.message!! shouldContain "signatur:"
+            failure.message!! shouldContain "loadSellerConfig"
+        }
+    }
+
     test("ein YAML-Fehler nennt die Datei") {
         val file = createTempDirectory("loader-test").resolve("kaputt.yaml")
         file.writeText("nummer: R26-001\ngibtsnicht: 1\n")
