@@ -1,9 +1,9 @@
 # Mitgelieferte Bibliotheken
 
-Das Release-Archiv enthält neben `rechnungsgenerator-<version>.jar` 49 fremde
+Das Release-Archiv enthält neben `rechnungsgenerator-<version>.jar` 52 fremde
 JAR-Dateien. Diese Datei nennt sie mit ihrer Lizenz – Apache-2.0 §4,
 BSD-3-Clause, MIT und MPL-2.0 §3.3 verlangen, dass die Vermerke mit der
-Binärfassung weitergegeben werden, und nur 25 der 49 tragen selbst einen.
+Binärfassung weitergegeben werden, und nur 28 der 52 tragen selbst einen.
 
 Keine dieser Bibliotheken ist verändert. Wo eine Lizenz den Quelltext
 verlangt, genügt deshalb der Verweis auf den Upstream.
@@ -94,6 +94,14 @@ Lizenz vom Eltern-POM `istack-commons`.
 
 Copyright (c) 2004-2023 QOS.ch; der Lizenztext liegt beiden JARs als
 `META-INF/LICENSE.txt` bei.
+
+- `bcpkix-jdk18on-1.87.jar` – Bouncy Castle PKIX/CMS
+- `bcprov-jdk18on-1.87.jar` – Bouncy Castle Provider
+- `bcutil-jdk18on-1.87.jar` – Bouncy Castle ASN.1 Utilities
+
+Copyright (c) 2000-2026 The Legion of the Bouncy Castle Inc.,
+<https://www.bouncycastle.org>; der Lizenztext liegt allen drei JARs als
+`META-INF/LICENSE.md` bei.
 
 ## GPL v3 oder höher **oder** MPL 2.0 oder höher
 
