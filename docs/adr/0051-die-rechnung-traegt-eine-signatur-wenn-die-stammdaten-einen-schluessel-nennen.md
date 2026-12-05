@@ -147,6 +147,9 @@ woher der Schlüssel kommt, nicht das Signieren.
   Rechnung in der Vorschau öffnet, sieht eine veränderte so wie eine
   unveränderte. Wie der Kunde erfährt, dass er eine Signatur erwarten darf und
   womit er sie prüft, ist eine eigene Frage.
+- **Das README nennt die Signatur nicht**, solange sie Unterbau ist. Sein
+  Satz, ein wiederholter Lauf ergebe dasselbe PDF Byte für Byte, gilt ohne
+  Schlüssel; mit Schlüssel gilt er für das unsignierte PDF davor.
 - **Das signierte PDF ist nicht reproduzierbar**, das unsignierte davor
   schon. Wird eine Vergleichsdatei rot, gilt der Abgleich über die Prüfsumme
   für das unsignierte PDF.
