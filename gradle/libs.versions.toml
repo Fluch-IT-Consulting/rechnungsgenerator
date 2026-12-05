@@ -15,6 +15,7 @@ ktlintCli = "1.8.0"      # ktlint selbst; ohne Eintrag wählte das Plugin 1.5.0 
 konsist = "0.18.1"       # Architekturtests: Schichten der Pakete, Importe (#112)
 verapdf = "1.30.4"       # PDF/A-Prüfung in derselben JVM (#226); dieselbe Fassung, die Homebrew als CLI führt
 mustang = "2.26.0"       # ZUGFeRD: bettet das XML ein und prüft es (ADR-0034)
+bouncycastle = "1.87"    # die CMS-Signatur des PDF (#706)
 # slf4j-nop hebt slf4j-api auf seine eigene Fassung. Nicht unter der, die Mustang
 # mitbringt: Sonst gewönne dessen API, und API und Anbindung liefen auseinander.
 slf4j = "2.0.20"
@@ -47,6 +48,10 @@ verapdf = { module = "org.verapdf:validation-model-jakarta", version.ref = "vera
 # weil Mustangs Modell keine Absetzung kennt und anders rundet (ADR-0034).
 mustang-library = { module = "org.mustangproject:library", version.ref = "mustang" }
 mustang-validator = { module = "org.mustangproject:validator", version.ref = "mustang" }
+# Die Signatur im PDF schreibt PDFBox, das über Mustang schon im Klassenpfad
+# liegt; bcpkix baut die CMS-Struktur darin und zieht bcprov und bcutil nach.
+# Lizenz: MIT (#706).
+bouncycastle-pkix = { module = "org.bouncycastle:bcpkix-jdk18on", version.ref = "bouncycastle" }
 # Mustang protokolliert über SLF4J; ohne Anbindung schriebe SLF4J bei jedem
 # ZUGFeRD-Lauf drei Warnzeilen auf stderr. nop ist die ausdrückliche Antwort
 # "kein Protokoll", und API und Anbindung müssen dieselbe Fassung haben.

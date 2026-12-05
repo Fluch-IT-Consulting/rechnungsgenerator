@@ -109,6 +109,8 @@ class PackageStructureTest : FunSpec({
             "$root.toolchain" to emptySet(),
             "$root.toolchain.process" to setOf("$root.toolchain"),
             "$root.toolchain.validation" to setOf("$root.toolchain", "$root.toolchain.process"),
+            // #706
+            "$root.toolchain.signing" to setOf("$root.toolchain"),
             "$root.prepayments" to setOf("$core.accepted", "$core.rules", "$core.calculation", "$core.model", "$core.values"),
             // #275
             "$root.setup" to setOf("$core.model"),
