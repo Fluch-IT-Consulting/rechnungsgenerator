@@ -242,6 +242,22 @@ class CheckDesignCommandTest : FunSpec({
         error.message!! shouldContain "Das Design prag besteht die Prüfung nicht"
     }
 
+    // #706: Ohne Namen, denn nur dann liest design pruefen die Stammdaten. Die Datei gibt es nicht.
+    test("ohne Namen läuft es mit einer Signatur in den Stammdaten, ohne Passwort") {
+        val stammdaten =
+            createTempDirectory("mit-signatur").resolve("stammdaten.yaml").also {
+                it.writeText(Path.of("src/test/resources/stammdaten.yaml").readText() + "signatur: fehlt.p12\n")
+            }
+        val output = mutableListOf<String>()
+        val command = DesignCommand({ FakeTypesetter() }, examples = listOf("rechnung"))
+        command.context { echoMessage = { _, message, _, _ -> output += message.toString() } }
+
+        // Der FakeTypesetter setzt jedes Blatt als deutsche rechnung: Es zählt, dass geprüft wird.
+        shouldThrow<ToolchainException> { command.parse(arrayOf("pruefen", "-s", stammdaten.toString())) }
+
+        output shouldContain "rechnung de-DE (PDF/A-1b): in Ordnung"
+    }
+
     test("verdrängt ein eingebautes Design ein eigenes, nennt eine Warnung auf stderr dessen Ordner, mit und ohne Namen") {
         val stammdaten =
             createTempDirectory("verdraengt").resolve("stammdaten.yaml").also {

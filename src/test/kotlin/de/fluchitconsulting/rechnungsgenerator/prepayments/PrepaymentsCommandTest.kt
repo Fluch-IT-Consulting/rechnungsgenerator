@@ -112,6 +112,18 @@ class PrepaymentsCommandTest : FunSpec({
         result.err shouldContain "gibtsnicht"
     }
 
+    // #706: Die Datei gibt es nicht. Öffnete abschlaege den Schlüssel, bräche es ab.
+    test("abschlaege läuft mit einer Signatur in den Stammdaten, ohne Passwort") {
+        val withSignature = createTempDirectory("abschlaege-signatur").resolve("stammdaten.yaml")
+        withSignature.writeText(Path.of(sellerConfig).readText() + "signatur: fehlt.p12\n")
+
+        val result = runCli("abschlaege", june, august, "-s", withSignature.toString())
+
+        result.exitCode shouldBe 0
+        result.err shouldBe ""
+        result.out shouldBe runCli("abschlaege", june, august, "-s", sellerConfig).out
+    }
+
     // abschlaege setzt nichts und löst deshalb kein Design auf.
     context("das Design der Stammdaten zählt nicht (#701)") {
         val root = createTempDirectory("abschlaege-design")

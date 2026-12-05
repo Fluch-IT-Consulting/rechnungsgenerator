@@ -29,11 +29,16 @@ object YamlLoader {
     // Nur für den Kopf eines Manifests, dessen übrige Schlüssel ein anderer Vertrag sein dürfen.
     private val lenientYaml = Yaml(configuration = YamlConfiguration(strictMode = false))
 
-    /** Ohne Logo: Ohne Datei gibt es kein Verzeichnis, gegen das sein Ort gälte. */
+    /** Ohne Logo und Signatur: Ohne Datei gibt es kein Verzeichnis, gegen das ihr Ort gälte. */
     fun parseSellerConfig(text: String): SellerConfig {
         val config = decodeSellerConfig(text)
         if (config.logoFile != null) {
             throw SerializationException("logo: Ein Logo lässt sich nur mit loadSellerConfig lesen, das den Ort der Stammdaten kennt.")
+        }
+        if (config.signingKeyFile != null) {
+            throw SerializationException(
+                "signatur: Ein Schlüssel lässt sich nur mit loadSellerConfig finden, das den Ort der Stammdaten kennt.",
+            )
         }
         return config
     }
@@ -42,8 +47,10 @@ object YamlLoader {
 
     fun loadSellerConfig(path: Path): SellerConfig {
         val config = read(path, parse = ::decodeSellerConfig)
-        val logoFile = config.logoFile ?: return config
-        return config.copy(logo = readLogo(path, logoFile))
+        return config.copy(
+            logo = config.logoFile?.let { readLogo(path, it) },
+            signingKey = config.signingKeyFile?.let { besideSellerConfig(path, it) },
+        )
     }
 
     fun loadInvoice(path: Path): Invoice = read(path, parse = ::parseInvoice)
@@ -166,17 +173,12 @@ object YamlLoader {
         return yaml.decodeFromYamlNode(deserializer, root)
     }
 
-    /** Relativ zu den Stammdaten, nicht zum Arbeitsverzeichnis. Jede Meldung nennt beide Dateien. */
+    /** Jede Meldung nennt beide Dateien. */
     private fun readLogo(
         sellerConfig: Path,
         logoFile: String,
     ): Logo {
-        val source =
-            sellerConfig
-                .toAbsolutePath()
-                .parent
-                .resolve(logoFile)
-                .normalize()
+        val source = besideSellerConfig(sellerConfig, logoFile)
         val named = "Die Stammdaten $sellerConfig nennen unter logo die Datei $source"
         if (!Logo.isAllowed(source)) {
             throw InputFileException("$named. ${Logo.unsupported(source)}")
@@ -189,6 +191,17 @@ object YamlLoader {
             }
         return Logo(source, content)
     }
+
+    /** Relativ zu den Stammdaten, nicht zum Arbeitsverzeichnis. */
+    private fun besideSellerConfig(
+        sellerConfig: Path,
+        entry: String,
+    ): Path =
+        sellerConfig
+            .toAbsolutePath()
+            .parent
+            .resolve(entry)
+            .normalize()
 
     /** Die zwei häufigen Fälle tragen als Meldung nur den Pfad. */
     private fun reasonFor(e: IOException): String =

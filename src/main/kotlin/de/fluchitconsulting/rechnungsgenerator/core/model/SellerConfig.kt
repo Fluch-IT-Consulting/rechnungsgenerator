@@ -16,6 +16,7 @@ import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
+import java.nio.file.Path
 
 @Serializable
 data class SellerConfig(
@@ -45,6 +46,10 @@ data class SellerConfig(
     // Nur der Pfad; gelesen wird in YamlLoader.loadSellerConfig, das den Ort der Stammdaten kennt (ADR-0046).
     @SerialName("logo") val logoFile: String? = null,
     @Transient val logo: Logo? = null,
+    // Nur der Pfad, aufgelöst wie logo. Den Schlüssel öffnet erst erzeuge: abschlaege und design pruefen brauchen
+    // kein Passwort (#706).
+    @SerialName("signatur") val signingKeyFile: String? = null,
+    @Transient val signingKey: Path? = null,
     // Privat: Nach draußen geht closingLine, das die Vorgabe kennt.
     @SerialName("schlusssatz")
     @Serializable(with = LanguageTableSerializer::class)
