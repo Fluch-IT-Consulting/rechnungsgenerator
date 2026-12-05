@@ -379,9 +379,10 @@ Neue Einträge kommen mit dem Pull Request des Umbaus, der sie gefunden hat
     Zeilen an sechs Stellen wiederholt, nur um unter die Schwelle zu kommen.
   - #706, `generate/GenerateCommandTest.kt` (Test): Drei lokale Helfer mit
     je einem `String`, dem Eintrag unter `signatur` und zwei Dateinamen,
-    hoben die Datei von 10 auf 13 primitive Argumente, 77 % und 76 % in
-    eigener Zählung; 9.38 → 9.09. Der Befund blieb: Die Strings sind der
-    passende Typ.
+    hoben die Datei von 10 primitiven unter 16 Argumenten auf 12 unter 19,
+    62.5 % und 63.2 % nach `analyze_change_set`; 9.38 → 9.09. Eine eigene
+    Zählung der Argumente kam auf weniger: CodeScene zählt mehr mit. Der
+    Befund blieb: Die Strings sind der passende Typ.
 
 ### Dateien ohne Wert
 

@@ -528,13 +528,16 @@ class YamlLoaderTest : FunSpec({
 
     // #706
     context("signatur") {
-        fun sellerConfigWith(entry: String? = null): Path =
+        fun sellerConfigWith(entry: String): Path =
             createTempDirectory("loader-test")
                 .resolve("stammdaten.yaml")
-                .also { it.writeText(resource("stammdaten.yaml") + (entry?.let { "signatur: $it\n" } ?: "")) }
+                .also { it.writeText(resource("stammdaten.yaml") + "signatur: $entry\n") }
 
         test("ohne Eintrag gibt es keinen Schlüssel") {
-            YamlLoader.loadSellerConfig(sellerConfigWith()).signingKey shouldBe null
+            val file = createTempDirectory("loader-test").resolve("stammdaten.yaml")
+            file.writeText(resource("stammdaten.yaml"))
+
+            YamlLoader.loadSellerConfig(file).signingKey shouldBe null
         }
 
         test("ein relativer Pfad gilt ab dem Verzeichnis der Stammdaten, und die Datei bleibt ungelesen") {
