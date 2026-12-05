@@ -208,7 +208,9 @@ tasks.test {
     // Klassen hintereinander auf einem Fork landen, hängt damit an N und an
     // den Namen der Klassen in pdf.typesetting, wo alle fünf liegen –
     // nicht an ihrer Dauer. Eine neue Klasse dort kann die Zuteilung
-    // verschieben.
+    // verschieben. SignedInvoiceTest, rund 25 s mit den Werkzeugen, liegt
+    // deshalb unter toolchain/signing, hinter allen fünf und auf einem Fork
+    // ohne schwere Klasse (#706).
     // Ebenso ein roter Lauf: Klassen, die zuletzt scheiterten, stellt Gradle
     // nach vorn (RunPreviousFailedFirstTestDefinitionProcessor) – gemessen
     // wird deshalb nach einem grünen Lauf, sonst gilt eine andere Zuteilung.
