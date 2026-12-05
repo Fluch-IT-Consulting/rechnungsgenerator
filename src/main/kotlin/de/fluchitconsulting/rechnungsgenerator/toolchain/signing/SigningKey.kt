@@ -13,6 +13,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Date
+import javax.security.auth.x500.X500Principal
 import kotlin.io.path.inputStream
 
 /** Warum sich ein Schlüssel nicht öffnen lässt, als Satz über die Datei. Wer sie nennt, sagt der Aufrufer. */
@@ -29,6 +30,11 @@ class SigningKey private constructor(
     val selfIssued: Boolean get() = certificate.subjectX500Principal == certificate.issuerX500Principal
 
     internal val signatureAlgorithm: String get() = SIGNATURE_ALGORITHMS.getValue(privateKey.algorithm)
+
+    /** Wem das Zertifikat gehört und bis wann es gilt. */
+    fun describe(): String = "${certificate.subjectX500Principal.getName(
+        X500Principal.RFC1779,
+    )}, gültig bis ${dateOf(certificate.notAfter)}"
 
     companion object {
         private val SIGNATURE_ALGORITHMS = mapOf("RSA" to "SHA256withRSA", "EC" to "SHA256withECDSA")
