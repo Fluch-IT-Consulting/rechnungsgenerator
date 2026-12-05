@@ -311,6 +311,13 @@ Datei `erzeuge` gebe es nicht, ist das installierte Programm älter als diese
 Anleitung und kennt das Unterkommando noch nicht. Sag in beiden Fällen, was
 fehlt, statt daran vorbeizuarbeiten.
 
+Nennen die Stammdaten unter `signatur` einen Schlüssel, signiert `erzeuge` die
+Rechnung mit dem Passwort aus der Umgebungsvariablen
+`RECHNUNGSGENERATOR_SIGNATUR_PASSWORT`. Meldet es, dass die Variable nicht
+gesetzt ist, sag dem Nutzer, dass er `RECHNUNGSGENERATOR_SIGNATUR_PASSWORT` in
+der Umgebung setzen muss, in der du läufst; die Rechnung entsteht erst danach.
+Das Passwort gibt der Nutzer nur seiner Umgebung, du fragst nie danach.
+
 Das Kommando gibt `PDF/A-1b: gültig` aus, mit `--zugferd` `PDF/A-3u: gültig`,
 und endet mit Exitcode 0. Bei jedem
 anderen Ergebnis ist die Rechnung **nicht** fertig: Melde den Fehler, statt ihn

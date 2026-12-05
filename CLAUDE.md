@@ -88,6 +88,7 @@ skill/            skill – importiert nichts aus dem Projekt
 toolchain/        gemeinsamer Rand: ToolchainException, XmlParser;
                   importiert nichts aus dem Projekt
   process/        Adapter auf ein Programm hinter ProcessRunner
+  signing/        Schlüssel und Signierer des PDF
   validation/     Prüfer für PDF/A und das XML der E-Rechnung
 core/             accepted → rules → calculation → model → localization → values
                   Blätter ohne Projektimporte: text, serialization

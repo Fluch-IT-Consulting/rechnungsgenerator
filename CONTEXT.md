@@ -89,6 +89,15 @@ Pflichtangaben und sind keine E-Rechnung (BMF-Schreiben vom 15.10.2024). Und
 ein PDF ohne XML ist keine, auch per E-Mail nicht – umsatzsteuerlich ist es
 eine *sonstige Rechnung*.
 
+**Signatur**:
+Die elektronische Signatur über das fertige PDF, mit dem Schlüssel, den die
+Stammdaten nennen. Sie zeigt einem Empfänger, der sie prüft, dass das Dokument
+seit dem Signieren unverändert ist, und mit einem Zertifikat, dem er vertraut,
+von wem es stammt. Sie ist keine Pflichtangabe, steht nicht auf dem Blatt und
+ändert das XML einer E-Rechnung nicht.
+_Vermeiden_: Unterschrift (die eigenhändige), Siegel (ein qualifiziertes ist
+eine eigene Stufe), Zertifizierung, Verschlüsselung
+
 **Stammdaten**:
 Die Angaben des Rechnungsstellers, die auf jeder Rechnung gleich sind.
 _Vermeiden_: Konfiguration, Absenderdaten, Profil
