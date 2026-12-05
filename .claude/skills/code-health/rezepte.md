@@ -304,6 +304,11 @@ Neue Einträge kommen mit dem Pull Request des Umbaus, der sie gefunden hat
   galten nicht als Kosmetik, weil jeder einen Grund ohne die Messung hat:
   `read_invoice` folgt dem Nachbarskript, `allocator_of` bündelt die
   Vorbedingungen der Ablage.
+  #706, `generate/GenerateCommand.kt`: `validator()` wurde eine Eigenschaft
+  `by lazy`, damit `signed` mit vier Argumenten auskam. Mit `openSigningKey`,
+  `signed` und den neuen Zweigen in `run` und `report` 10.0 → 9.38; wieder
+  eine Funktion, die `signed` selbst ruft, 10.0. Eine Eigenschaft `by lazy`
+  zählt nicht als Funktion.
 
 ### Mindestmaß für String Heavy Function Arguments
 
@@ -372,6 +377,11 @@ Neue Einträge kommen mit dem Pull Request des Umbaus, der sie gefunden hat
     expected)` statt `expect(condition, gap)` waren es 15 von 44, gemeldet
     als 34 %. Der Befund blieb: Den Helfer aufzulösen hätte dieselben drei
     Zeilen an sechs Stellen wiederholt, nur um unter die Schwelle zu kommen.
+  - #706, `generate/GenerateCommandTest.kt` (Test): Drei lokale Helfer mit
+    je einem `String`, dem Eintrag unter `signatur` und zwei Dateinamen,
+    hoben die Datei von 10 auf 13 primitive Argumente, 77 % und 76 % in
+    eigener Zählung; 9.38 → 9.09. Der Befund blieb: Die Strings sind der
+    passende Typ.
 
 ### Dateien ohne Wert
 

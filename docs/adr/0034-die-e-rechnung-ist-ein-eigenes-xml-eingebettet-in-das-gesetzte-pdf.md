@@ -193,7 +193,8 @@ wegzulassen.
 - **Kein Anlass für die aufgeschobenen Umbauten.** ZUGFeRD schafft keinen
   zweiten Weg zu einer Rechnungsdatei (#359), keinen zweiten Verbraucher des
   Kerns (`docs/notizen/2026-09-14-umbauten-vor-dem-wachsen.md`) und keinen
-  Grund zu signieren (`docs/notizen/2026-09-14-pdf-signieren.md`).
+  Grund zu signieren. Signiert wird aus anderem Anlass, mit und ohne
+  `--zugferd` (ADR-0051).
 
 ## Aus ADR-0023
 
