@@ -21,16 +21,19 @@ class ToolchainRun(
         targetName: String = example,
         input: Path = Path.of("src/test/resources/$example.yaml"),
         sellerConfig: Path = Path.of("src/test/resources/stammdaten.yaml"),
+        flags: List<String> = emptyList(),
+        // Ohne Passwort der Signatur, auch wenn die Shell eines gesetzt hat (#706).
+        environment: (String) -> String? = { null },
     ): Pair<Path, List<String>> {
         val target = workDir.resolve("$targetName.pdf")
         val output = mutableListOf<String>()
-        val command = RechnungsgeneratorCommand()
+        val command = RechnungsgeneratorCommand(environment = environment)
         command.context { echoMessage = { _, message, _, _ -> output += message.toString() } }
 
         val error =
             runCatching {
                 command.parse(
-                    arrayOf("erzeuge", input.toString(), "-s", sellerConfig.toString(), "-o", target.toString()),
+                    arrayOf("erzeuge", input.toString(), "-s", sellerConfig.toString(), "-o", target.toString()) + flags,
                 )
             }.exceptionOrNull()
 
