@@ -14,7 +14,7 @@ ktlintPlugin = "15.0.1"  # Gradle-Plugin; welche ktlint-CLI es startet, sagt ktl
 ktlintCli = "1.8.0"      # ktlint selbst; ohne Eintrag wählte das Plugin 1.5.0 (#159)
 konsist = "0.18.1"       # Architekturtests: Schichten der Pakete, Importe (#112)
 verapdf = "1.30.4"       # PDF/A-Prüfung in derselben JVM (#226); dieselbe Fassung, die Homebrew als CLI führt
-mustang = "2.26.0"       # ZUGFeRD: bettet das XML ein und prüft es (ADR-0034)
+mustang = "2.27.0"       # ZUGFeRD: bettet das XML ein und prüft es (ADR-0034)
 bouncycastle = "1.87"    # die CMS-Signatur des PDF (#706)
 # slf4j-nop hebt slf4j-api auf seine eigene Fassung. Nicht unter der, die Mustang
 # mitbringt: Sonst gewönne dessen API, und API und Anbindung liefen auseinander.
