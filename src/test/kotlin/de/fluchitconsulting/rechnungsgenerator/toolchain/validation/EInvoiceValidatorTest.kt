@@ -92,11 +92,9 @@ class EInvoiceValidatorTest : FunSpec({
         }
     }
 
-    // #488: Mustang liefert dann einen Bericht, der nur aus der XML-Deklaration besteht.
+    // #488: So sah der Bericht von Mustang 2.26.0 bei `&amp;` in BT-24 aus.
     test("ein Bericht, den Mustang nicht lesbar liefert, ist ein Fehler und keine Ausnahme") {
-        val withAmpersand = xml.replaceFirst("#conformant#", "#conformant&amp;#")
-
-        val result = EInvoiceValidator.validate(withAmpersand.toByteArray())
+        val result = EInvoiceValidator.evaluate("""<?xml version="1.0" encoding="UTF-8"?>""", completelyValid = false)
 
         result.valid shouldBe false
         result.errors.single() shouldContain "Mustang lieferte keinen lesbaren Bericht"
