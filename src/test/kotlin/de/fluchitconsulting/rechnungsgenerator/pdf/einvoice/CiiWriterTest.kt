@@ -662,7 +662,7 @@ private fun String.shouldBeValidExtended() {
     schematronReports(this).shouldBeEmpty()
 }
 
-private const val EXTENDED_SCHEMATRON = "/xslt/ZF_250/FACTUR-X_EXTENDED.xslt"
+private const val EXTENDED_SCHEMATRON = "/xslt/ZF_260/FACTUR-X_EXTENDED.xslt"
 
 private val extendedSchematron: SchematronResourceXSLT by lazy {
     checkNotNull(CiiWriterTest::class.java.getResource(EXTENDED_SCHEMATRON)) {

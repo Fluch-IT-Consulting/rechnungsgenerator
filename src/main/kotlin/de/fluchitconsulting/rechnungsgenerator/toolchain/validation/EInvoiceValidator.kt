@@ -25,7 +25,14 @@ object EInvoiceValidator {
         unfitForMustang(xml)?.let { return EInvoiceValidationResult(errors = listOf(it), warnings = emptyList()) }
         val validator = ZUGFeRDValidator()
         val report = validator.validate(xml, "factur-x.xml")
-        // Bei `&amp;` in BT-24 besteht der Bericht nur aus der XML-Deklaration (#488).
+        return evaluate(report, validator.wasCompletelyValid())
+    }
+
+    internal fun evaluate(
+        report: String,
+        completelyValid: Boolean,
+    ): EInvoiceValidationResult {
+        // Mustang 2.26.0 lieferte bei `&amp;` in BT-24 nur die XML-Deklaration (#488); 2.27.0 nicht mehr.
         val document =
             try {
                 parse(report)
@@ -39,7 +46,7 @@ object EInvoiceValidator {
         val errors = messages(document, "error") + messages(document, "exception")
         return EInvoiceValidationResult(
             // Ungültig ohne genannten Fehler: Dann steht der Bericht selbst da.
-            errors = if (!validator.wasCompletelyValid() && errors.isEmpty()) listOf(report) else errors,
+            errors = if (!completelyValid && errors.isEmpty()) listOf(report) else errors,
             warnings = messages(document, "warning"),
         )
     }
