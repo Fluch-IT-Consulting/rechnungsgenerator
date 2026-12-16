@@ -31,7 +31,7 @@ fällt eines weg, wird er rot.
 - `jackson-databind-2.23.0.jar` – Jackson
 - `jsr305-3.0.2.jar` – JSR 305 Annotations
 - `kaml-jvm-0.104.0.jar` – kaml
-- `kotlin-stdlib-2.4.21.jar` – Kotlin Standard Library
+- `kotlin-stdlib-2.5.0.jar` – Kotlin Standard Library
 - `kotlinx-serialization-core-jvm-1.9.0.jar` – kotlinx.serialization
 - `library-2.26.0.jar` – Mustang, <https://www.mustangproject.org/>
 - `okio-jvm-3.16.4.jar` – Okio
