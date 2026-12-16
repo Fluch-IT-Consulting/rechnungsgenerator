@@ -33,7 +33,7 @@ fällt eines weg, wird er rot.
 - `kaml-jvm-0.104.0.jar` – kaml
 - `kotlin-stdlib-2.5.0.jar` – Kotlin Standard Library
 - `kotlinx-serialization-core-jvm-1.9.0.jar` – kotlinx.serialization
-- `library-2.26.0.jar` – Mustang, <https://www.mustangproject.org/>
+- `library-2.27.0.jar` – Mustang, <https://www.mustangproject.org/>
 - `okio-jvm-3.16.4.jar` – Okio
 - `pdfbox-3.0.8.jar` – Apache PDFBox
 - `pdfbox-io-3.0.8.jar` – Apache PDFBox IO
@@ -46,7 +46,7 @@ fällt eines weg, wird er rot.
 - `preflight-3.0.8.jar` – Apache PDFBox Preflight
 - `snakeyaml-engine-kmp-jvm-4.0.1.jar` – snakeyaml-engine-kmp
 - `urlencoder-lib-jvm-1.6.0.jar` – UrlEncoder
-- `validator-2.26.0.jar` – Mustang Validator, <https://www.mustangproject.org/>
+- `validator-2.27.0.jar` – Mustang Validator, <https://www.mustangproject.org/>
 - `xmpbox-3.0.8.jar` – Apache PDFBox XmpBox
 - `xmlresolver-5.3.3.jar` – XML Resolver
 - `xmlresolver-5.3.3-data.jar` – XML Resolver (Daten)
