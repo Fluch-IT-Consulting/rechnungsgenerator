@@ -22,7 +22,7 @@ class Iban(raw: String) {
         if (!Regex("^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$").matches(value)) {
             throw InvalidIdentifierException("Keine gültige IBAN: '$raw'")
         }
-        if (checksum(value) != BigInteger.ONE) {
+        if (ibanChecksum(value) != BigInteger.ONE) {
             throw InvalidIdentifierException("IBAN mit falscher Prüfsumme: '$raw' – bitte Ziffern prüfen.")
         }
     }
@@ -35,15 +35,13 @@ class Iban(raw: String) {
     override fun hashCode(): Int = value.hashCode()
 
     override fun toString(): String = formatted()
+}
 
-    private companion object {
-        /** Die ersten vier Zeichen ans Ende, Buchstaben zu Zahlen, modulo 97 muss 1 ergeben; BigInteger bei 38 Stellen. */
-        fun checksum(iban: String): BigInteger {
-            val rearranged = iban.substring(4) + iban.substring(0, 4)
-            val digits = rearranged.map { if (it.isDigit()) it.toString() else (it - 'A' + 10).toString() }
-            return BigInteger(digits.joinToString("")).mod(BigInteger.valueOf(97))
-        }
-    }
+/** Die ersten vier Zeichen ans Ende, Buchstaben zu Zahlen, modulo 97 muss 1 ergeben; BigInteger bei 38 Stellen. */
+private fun ibanChecksum(iban: String): BigInteger {
+    val rearranged = iban.substring(4) + iban.substring(0, 4)
+    val digits = rearranged.map { if (it.isDigit()) it.toString() else (it - 'A' + 10).toString() }
+    return BigInteger(digits.joinToString("")).mod(BigInteger.valueOf(97))
 }
 
 /** BIC nach ISO 9362: 4 Zeichen Bank, 2 Land, 2 Ort, optional 3 für die Filiale. */
@@ -100,18 +98,16 @@ class VatId(raw: String) {
     override fun hashCode(): Int = value.hashCode()
 
     override fun toString(): String = formatted()
+}
 
-    private companion object {
-        /** Verfahren des Bundeszentralamts für Steuern: verschachteltes mod 10 / mod 11. */
-        fun germanCheckDigit(first8: String): Int {
-            var p = 10
-            for (c in first8) {
-                val m = ((c.digitToInt() + p) % 10).let { if (it == 0) 10 else it }
-                p = (2 * m) % 11
-            }
-            return (11 - p).let { if (it == 10) 0 else it }
-        }
+/** Verfahren des Bundeszentralamts für Steuern: verschachteltes mod 10 / mod 11. */
+private fun germanCheckDigit(first8: String): Int {
+    var p = 10
+    for (c in first8) {
+        val m = ((c.digitToInt() + p) % 10).let { if (it == 0) 10 else it }
+        p = (2 * m) % 11
     }
+    return (11 - p).let { if (it == 10) 0 else it }
 }
 
 /**
